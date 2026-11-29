@@ -82,6 +82,13 @@ CARTES (mini-jeu)
     Les doublons se recyclent en poussière, qui sert à fabriquer les cartes
     manquantes. Si le mauvais wiki a été trouvé, indique la bonne adresse
     et clique « Refaire le set ».
+  - Les cartes ont le format d'une vraie carte (cadre métal selon la
+    rareté, numéro dans le set, reflets holographiques) et les boosters
+    sont de vrais sachets en aluminium qu'on déchire en haut.
+  - Examiner une carte : clique sur une carte déjà retournée dans le
+    booster, ou sur une carte de ton classeur. Elle s'affiche en grand ;
+    bouge la souris pour l'incliner, Espace (ou clic) pour la retourner et
+    lire sa fiche, flèches ← → pour passer à la suivante, Échap pour fermer.
   Les images restent sur ton PC, pour ton usage perso ; chaque carte garde
   le lien vers sa page d'origine.
 

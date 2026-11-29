@@ -2062,7 +2062,7 @@ def queue_card_sets():
     return {"queued": len(ids)}
 
 
-def card_json(d, g, n=0):
+def card_json(d, g, n=0, num=None, total=None):
     img = f"/covers/cards/{d['image_file']}" if d.get("image_file") else d.get("image_url")
     cover = f"/covers/{g['cover_file']}" if g.get("cover_file") else None
     if d["kind"] in ("jaquette", "couverture", "doree"):
@@ -2071,7 +2071,8 @@ def card_json(d, g, n=0):
         img = f"/covers/{g['hero_file']}" if g.get("hero_file") else cover
     return {"def_id": d["id"], "game_id": g["id"], "game": g["name"], "kind": d["kind"], "kind_label": KIND_LABEL.get(d["kind"], ""),
             "name": d["name"], "image": img, "cover": cover, "rarity": d["rarity"], "source": d.get("source") or "",
-            "source_url": d.get("source_url") or "", "platform": g["platform"], "count": n}
+            "source_url": d.get("source_url") or "", "platform": g["platform"], "count": n,
+            "num": num or (d.get("ord", 0) + 1), "total": total}
 
 
 def cards_counts():
@@ -2107,7 +2108,7 @@ def cards_state():
         if g["status"] == "wishlist":
             continue
         gd = by_game.get(g["id"], [])
-        cards = [card_json(d, g, owned.get(d["id"], 0)) for d in gd]
+        cards = [card_json(d, g, owned.get(d["id"], 0), i + 1, len(gd)) for i, d in enumerate(gd)]
         have = sum(1 for c in cards if c["count"])
         total_defs += len(cards)
         owned_defs += have
@@ -2158,7 +2159,7 @@ def _draw(con, g, defs, rarity, owned):
     d = pick_def(defs, rarity)
     con.execute("INSERT INTO cards(game_id,def_id,rarity,obtained_at,source) VALUES(?,?,?,?,'booster')",
                 (g["id"], d["id"], d["rarity"], now()))
-    c = card_json(d, g)
+    c = card_json(d, g, 0, defs.index(d) + 1, len(defs))
     c["new"] = d["id"] not in owned
     owned.add(d["id"])
     return c

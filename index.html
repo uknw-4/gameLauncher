@@ -270,57 +270,14 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .cprog{height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
 .cprog i{display:block;height:100%;border-radius:99px;background:var(--c);box-shadow:0 0 8px var(--c)}
 /* --- cartes à collectionner */
-.gcard{--rc:#aeb6c4;--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;aspect-ratio:5/7;perspective:900px;cursor:pointer;user-select:none}
-.gcard .gc-in{position:absolute;inset:0;border-radius:14px;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease-out,box-shadow .2s;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 55%,#222),#14171f 55%,color-mix(in srgb,var(--rc) 35%,#111));
-  padding:7px;box-shadow:0 0 0 2px color-mix(in srgb,var(--rc) 70%,transparent),0 12px 30px rgba(0,0,0,.5)}
-.gcard:not(.hov) .gc-in{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.gcard.hov .gc-in{box-shadow:0 0 0 2px var(--rc),0 0 28px color-mix(in srgb,var(--rc) 55%,transparent),0 18px 40px rgba(0,0,0,.6)}
-.gc-art{position:absolute;inset:7px;border-radius:9px;overflow:hidden;background:#1d2230}
-.gc-art img{width:100%;height:100%;object-fit:cover;display:block}
-.gc-ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font:700 14px var(--head);color:var(--muted);background:linear-gradient(160deg,#283040,#141822)}
-.gc-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
-.gc-rar{font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);backdrop-filter:blur(6px)}
-.gc-n{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--rc);color:#111}
-.gc-bot{position:absolute;left:7px;right:7px;bottom:7px;z-index:2;padding:26px 9px 8px;border-radius:0 0 9px 9px;background:linear-gradient(transparent,rgba(0,0,0,.92) 45%)}
-.gc-bot b{display:block;font:700 13.5px var(--head);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gc-stats{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:10.5px;color:#d7dce6}
-.gc-pf{margin-left:auto;color:var(--rc)}
-.gc-glare{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .2s;
-  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.35),transparent 45%)}
-.gcard.hov .gc-glare,.pack:hover .gc-glare{opacity:1}
-.gc-foil{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:color-dodge;opacity:.35;border-radius:inherit;
-  background:repeating-linear-gradient(115deg,#ff006a 0%,#ffcc00 7%,#00ffa2 14%,#00b3ff 21%,#b300ff 28%,#ff006a 35%);background-size:300% 300%;
-  background-position:var(--mx) var(--my);filter:saturate(1.4)}
-.gcard.epique .gc-foil{opacity:.18}
-.gcard.legendaire .gc-in{background:conic-gradient(from 0deg,#ffd86b,#fff3c4,#e0a422,#ffd86b,#fff8dc,#c98a12,#ffd86b);animation:legend 6s linear infinite}
-.gcard.legendaire .gc-foil{animation:foil 5s linear infinite}
-.gcard.legendaire::after{content:"";position:absolute;inset:-6px;z-index:-1;border-radius:18px;background:radial-gradient(closest-side,rgba(255,200,60,.45),transparent);filter:blur(10px)}
 @keyframes legend{50%{filter:hue-rotate(-12deg) brightness(1.1)}}
 @keyframes foil{to{background-position:300% 300%}}
-.gcard.small{width:120px}
-.gcard.ghost{cursor:default}
-.gcard.ghost .gc-in{background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 10px,transparent 10px 20px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 40%,transparent);display:grid;place-content:center;text-align:center;gap:4px}
-.gcard.ghost span{color:var(--rc);font-weight:800;font-size:13px}
-.gcard.ghost small{color:var(--dim);font-size:12px}
 .cardhero{display:flex;gap:40px;align-items:center;margin:4px 0 26px;padding:26px 30px;border-radius:22px;
   background:radial-gradient(600px 260px at 15% 50%,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%),radial-gradient(600px 260px at 85% 0%,rgba(176,107,255,.2),transparent 70%),var(--surface);border:1px solid var(--line)}
 .ch-txt{flex:1}
 .ch-txt p{color:var(--muted);margin:6px 0 0;max-width:560px}
 .ch-stats{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:16px;font-size:13.5px;color:var(--muted);align-items:center}
 .ch-stats b{color:var(--text)}
-.pack{position:relative;width:150px;aspect-ratio:5/7;perspective:900px;cursor:pointer;flex:none;--rx:0deg;--ry:0deg;--mx:50%;--my:50%}
-.pack-in{position:absolute;inset:0;border-radius:14px;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s;
-  background:linear-gradient(135deg,var(--a1),#7a3cff 55%,var(--a2));box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.25)}
-.pack-in::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.0) 0 14px,rgba(255,255,255,.12) 14px 16px);mix-blend-mode:overlay}
-.pack-top{position:absolute;left:0;right:0;top:0;height:16%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 4px,rgba(255,255,255,.15) 4px 8px);border-bottom:2px dashed rgba(255,255,255,.45)}
-.pack-logo{position:absolute;inset:16% 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-shadow:0 2px 10px rgba(0,0,0,.4)}
-.pack-logo i{font:800 46px var(--head);font-style:normal;width:70px;height:70px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5)}
-.pack-logo b{font:800 17px var(--head);letter-spacing:3px}
-.pack-logo small{font-size:10px;opacity:.85}
-.pack.empty{filter:grayscale(1) brightness(.5);cursor:default}
-.pack-n{position:absolute;right:-10px;top:-10px;z-index:4;background:var(--danger);color:#fff;font-weight:800;font-size:14px;padding:3px 10px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.pack:not(.empty)::after{content:"";position:absolute;inset:-14px;z-index:-1;border-radius:24px;background:radial-gradient(closest-side,color-mix(in srgb,var(--a1) 55%,transparent),transparent);filter:blur(12px);animation:pulse 2.4s infinite}
 .earn{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:30px}
 .earn-i{display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:var(--rs);background:var(--surface);border:1px solid var(--line)}
 .earn-i i{font-style:normal;font-size:20px}
@@ -338,9 +295,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .var-ok{color:var(--good);font-size:12.5px}
 .hub-boost{display:flex;align-items:center;gap:20px;padding:14px 22px 14px 18px;margin-bottom:30px;border-radius:18px;cursor:pointer;
   background:linear-gradient(100deg,color-mix(in srgb,var(--a1) 22%,transparent),rgba(122,60,255,.18) 60%,var(--surface));border:1px solid color-mix(in srgb,var(--a1) 40%,transparent)}
-.hub-boost .pack{width:62px}
-.hub-boost .pack-logo i{width:30px;height:30px;font-size:18px;border-radius:9px}
-.hub-boost .pack-logo b,.hub-boost .pack-logo small,.hub-boost .pack-n{display:none}
 .hub-boost>div:nth-child(2){flex:1}
 .hub-boost b{display:block;font:700 18px var(--head)}
 .hub-boost span{color:var(--muted);font-size:13.5px}
@@ -348,17 +302,8 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .shelf-txt{color:var(--muted);font-size:13.5px;margin:6px 0 14px}
 .shelf{display:flex;gap:26px;overflow-x:auto;padding:14px 6px 18px;margin-bottom:22px}
 .shelf-i{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;flex:none;width:130px}
-.shelf-i .pack{width:118px}
 .shelf-i b{font-size:12.5px;text-align:center;line-height:1.25;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shelf-i:hover .pack-in{transform:translateY(-6px) rotate(-2deg)}
-.pack.game .pack-in{background:#1d2230}
-.pack-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.2)}
-.pack.game .pack-in::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.25) 40%,rgba(10,5,30,.85));z-index:0}
-.pack.game .pack-logo,.pack.game .pack-top{z-index:1}
-.pack.game .pack-logo{justify-content:flex-end;padding-bottom:12%}
-.pack.game .pack-logo i{width:44px;height:44px;font-size:26px;border-radius:13px;background:var(--grad);border:0}
-.pack.game .pack-logo b{font-size:13px}
-.pack.game .pack-logo small{max-width:90%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf-i:hover .pack{transform:translateY(-6px) rotate(-2deg);transition:transform .3s}
 .pk-pack{display:inline-block!important;margin-top:5px;font-size:10.5px!important;font-weight:700;color:#1a0d05!important;background:var(--grad);padding:2px 8px;border-radius:99px;cursor:pointer}
 /* classeur */
 .drops-bar{display:flex;align-items:center;gap:18px;padding:14px 18px;margin:-8px 0 22px;border-radius:16px;background:linear-gradient(100deg,rgba(62,226,160,.16),var(--surface) 70%);border:1px solid rgba(62,226,160,.35)}
@@ -403,11 +348,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .bcount{text-align:center;color:var(--dim);font-size:12.5px;margin-top:22px}
 @media (max-width:980px){ .spread{grid-template-columns:1fr} .rings{display:none} .bpage+ .rings + .bpage{margin-top:12px} }
 /* cartes : nouveautés v1.7 */
-.gc-bot{padding-top:34px}
-.gc-kind{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--rc);margin-bottom:2px}
-.gc-bot small{display:block;font-size:10.5px;color:#aeb6c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.gcard.k-jaquette .gc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,transparent 30%,rgba(255,255,255,.25) 45%,transparent 60%);background-size:300% 100%;animation:shine 3s infinite}
-.gcard.ghost .gc-in{display:block;padding:0;background:#11141b}
 .gh-img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:cover;border-radius:9px;filter:grayscale(1) brightness(.28) blur(1.5px)}
 .gh-txt{position:absolute;inset:auto 10px 12px;text-align:left}
 .gh-txt span{font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--rc);opacity:.8}
@@ -430,9 +370,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .spread.inL{animation:pgin2 .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes pgin{from{transform:perspective(1400px) rotateY(8deg) translateX(14px);opacity:.3}}
 @keyframes pgin2{from{transform:perspective(1400px) rotateY(-8deg) translateX(-14px);opacity:.3}}
-.gcard.k-doree .gc-in{background:linear-gradient(160deg,#fff1b8,#d9a520 30%,#8a5a06 60%,#f5d36b)}
-.gcard.k-doree .gc-art img{filter:sepia(.55) saturate(1.6) brightness(1.05) contrast(1.05)}
-.gcard.k-affiche .gc-art img{object-position:center 30%}
 /* badges secrets + notification de badge */
 .badge-c.secret{border-style:dashed}
 .medal.secretm{--c1:#3a4152;--c2:#262b37;--c3:#171a22;--hi:#5a6377;filter:none;opacity:1}
@@ -453,23 +390,146 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .box.transparent{background:transparent;border:0;box-shadow:none;max-width:1100px}
 .box.transparent .close{top:0;right:0}
 .opening{min-height:78vh;display:grid;place-items:center}
+/* ================= CARTE RÉALISTE (format TCG 63×88) ================= */
+.gcard{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;container-type:inline-size;aspect-ratio:63/88;width:100%;perspective:900px;user-select:none}
+.gc-in{position:absolute;inset:0;border-radius:4.8cqw;padding:3.6cqw;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .25s;
+  background:linear-gradient(145deg,#f4f6f9,#a9b0bb 30%,#e6e9ee 48%,#8a929e 70%,#d9dde3);
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 2.5cqw 6cqw rgba(0,0,0,.55),0 .6cqw 1.2cqw rgba(0,0,0,.4);overflow:hidden}
+.gcard.hov .gc-in{transition:transform .06s linear,box-shadow .25s}
+.gcard.rare .gc-in{background:linear-gradient(145deg,#cfe6ff,#3d79c9 28%,#9cc8ff 48%,#24508f 72%,#7fb2f0)}
+.gcard.epique .gc-in{background:linear-gradient(145deg,#ecd7ff,#7a3fc4 28%,#cf9cff 48%,#4b1f86 72%,#b27cf0)}
+.gcard.legendaire .gc-in{background:conic-gradient(from 210deg at 50% 50%,#fff3b8,#e2a417,#fff1a6,#b9770b,#ffe58a,#d9930f,#fff3b8);animation:legend 4s ease-in-out infinite}
+.gc-face{position:relative;height:100%;display:flex;flex-direction:column;gap:1.6cqw;padding:2.4cqw;border-radius:2.6cqw;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.08),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),linear-gradient(170deg,#1d2230,#10131b);
+  box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.55),inset 0 0 0 .9cqw color-mix(in srgb,var(--rc) 45%,transparent)}
+.gc-head{display:flex;align-items:center;gap:2cqw;padding:1.4cqw 2.6cqw;border-radius:2cqw;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 0 .4cqw rgba(255,255,255,.08)}
+.gc-head b{flex:1;min-width:0;font:700 7.4cqw/1.15 var(--head);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .4cqw 1cqw #000}
+.gc-gem{flex:none;display:grid;place-items:center;width:8.5cqw;height:8.5cqw;border-radius:50%;font-size:5.4cqw;color:#fff;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--rc) 45%,color-mix(in srgb,var(--rc) 50%,#000));box-shadow:0 0 2.5cqw color-mix(in srgb,var(--rc) 70%,transparent)}
+.gc-art{position:relative;flex:1 1 auto;min-height:0;border-radius:1.6cqw;overflow:hidden;background:#05070b;
+  box-shadow:0 0 0 .7cqw #0a0c11,0 0 0 1.3cqw color-mix(in srgb,var(--rc) 60%,#777),inset 0 0 4cqw rgba(0,0,0,.7)}
+.gc-art img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04);transition:transform .4s}
+.gc-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 5cqw rgba(0,0,0,.55);pointer-events:none}
+.gc-ph{display:grid;place-items:center;height:100%;padding:6cqw;text-align:center;font:700 8cqw var(--head);color:#cfd6e4;background:linear-gradient(135deg,#1b2233,#0b0e15)}
+.gc-type{display:flex;padding:.9cqw 2.6cqw;margin:0 -1cqw;border-radius:1.2cqw;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 55%,#0000),color-mix(in srgb,var(--rc) 15%,#0000));font-size:4.6cqw;font-weight:700;line-height:1.3;color:#fff;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 .3cqw .8cqw #000}
+.gc-text{padding:1.6cqw 2.8cqw;min-height:13cqw;border-radius:1.4cqw;background:linear-gradient(180deg,#e9e3d3,#cdc5b0);color:#2a2418;font-size:4.5cqw;line-height:1.3;box-shadow:inset 0 0 0 .4cqw rgba(0,0,0,.25);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc-text b{font-weight:700}
+.gc-foot{display:flex;justify-content:space-between;align-items:center;padding:0 1cqw;font:600 3.7cqw var(--mono,monospace);color:rgba(255,255,255,.62);letter-spacing:.04em}
+.gc-foot>span:last-child{color:var(--rc);text-transform:uppercase}
+.gc-set{display:flex;align-items:center;gap:1.2cqw}
+.gc-set i{display:grid;place-items:center;width:5cqw;height:5cqw;border-radius:1cqw;font:800 3.6cqw var(--head);font-style:normal;color:#10131b;background:var(--rc)}
+.gc-n{position:absolute;top:1.4cqw;right:1.4cqw;z-index:4;padding:.6cqw 2.4cqw;border-radius:99px;background:#10131b;color:#fff;font:800 5cqw var(--head);box-shadow:0 0 0 .5cqw var(--rc),0 1cqw 2cqw rgba(0,0,0,.6);transform:translateZ(20px)}
+.gc-foil{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color-dodge;opacity:.45;border-radius:inherit;
+  background:repeating-linear-gradient(115deg,#ff006a 0%,#ffd000 6%,#3dff7a 12%,#00d0ff 18%,#a24bff 24%,#ff006a 30%);background-size:220% 220%;background-position:var(--mx) var(--my);
+  -webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.35) 45%,transparent 80%);mask:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.35) 45%,transparent 80%);transition:opacity .3s}
+.gcard.legendaire .gc-foil{opacity:.6}
+.gcard:not(.hov) .gc-foil{animation:foil 9s linear infinite}
+.gc-glare{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,.08) 30%,transparent 60%);mix-blend-mode:overlay}
+.gcard.hov .gc-glare{opacity:1}
+.gcard[onclick]{cursor:zoom-in}
+/* variantes spéciales */
+.gcard.k-doree .gc-face{background:radial-gradient(120% 70% at 50% 0%,rgba(255,230,140,.25),transparent 60%),linear-gradient(170deg,#3a2a08,#1a1204)}
+.gcard.k-doree .gc-art img{filter:sepia(.55) saturate(1.6) hue-rotate(-8deg) contrast(1.05)}
+.gcard.k-doree .gc-text{background:linear-gradient(180deg,#f7e3a3,#d8b45a)}
+.gcard.k-affiche .gc-art,.gcard.k-jaquette .gc-art{flex-grow:1.4}
+.gcard.k-jaquette .gc-face{background:radial-gradient(120% 80% at 50% 0%,rgba(255,200,90,.22),transparent 60%),repeating-linear-gradient(-45deg,rgba(255,215,120,.05) 0 3px,transparent 3px 7px),linear-gradient(170deg,#241a2e,#0e0a14)}
+/* carte manquante */
+.gcard.ghost .gc-in{background:linear-gradient(145deg,#3a3f4b,#22262f);box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.45)}
+.gcard.ghost .gc-face{justify-content:flex-end;padding:4cqw;background:#0c0e14;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.06)}
+.gh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.28) blur(1px);opacity:.9}
+.gh-txt{position:relative;display:flex;flex-direction:column;gap:1.2cqw;text-shadow:0 .4cqw 1.2cqw #000}
+.gh-txt span{font-size:4.6cqw;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.05em}
+.gh-txt b{font:700 7.5cqw/1.15 var(--head);color:rgba(255,255,255,.8)}
+.gh-txt small{font-size:4.3cqw;color:var(--rc);opacity:.75}
+/* dos de carte */
+.cardback{position:relative;container-type:inline-size;width:100%;height:100%;border-radius:4.8%/3.4%;padding:3.6%;background:linear-gradient(145deg,#2a3550,#141a2a);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 2.5cqw 6cqw rgba(0,0,0,.55);overflow:hidden}
+.cb-in{position:relative;height:100%;border-radius:2.6cqw;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 50%,rgba(122,162,255,.35),transparent 55%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.05) 0 6deg,transparent 6deg 12deg),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 3px,transparent 3px 9px),linear-gradient(160deg,#18223d,#0a0f1d);
+  box-shadow:inset 0 0 0 .8cqw rgba(160,190,255,.35),inset 0 0 0 1.6cqw rgba(0,0,0,.4),inset 0 0 0 2.2cqw rgba(160,190,255,.18)}
+.cb-ring{position:absolute;width:62cqw;height:62cqw;border-radius:50%;border:1cqw solid rgba(170,200,255,.25);box-shadow:0 0 0 3cqw rgba(170,200,255,.06),inset 0 0 8cqw rgba(122,162,255,.3)}
+.cb-logo{position:relative;display:flex;flex-direction:column;align-items:center;gap:2cqw}
+.cb-logo i{display:grid;place-items:center;width:30cqw;height:30cqw;border-radius:8cqw;font:800 20cqw var(--head);font-style:normal;color:#0d1426;background:linear-gradient(145deg,#eef3ff,#8fb0ff 50%,#4f73d8);box-shadow:0 0 8cqw rgba(122,162,255,.6),inset 0 -1cqw 0 rgba(0,0,0,.2);transform:rotate(-8deg)}
+.cb-logo span{font:700 6cqw var(--head);color:#c9d7ff;letter-spacing:.06em;text-shadow:0 0 3cqw rgba(122,162,255,.7)}
+.cb-info{position:absolute;inset:6cqw;display:flex;flex-direction:column;gap:2.4cqw;padding:6cqw;border-radius:3cqw;background:rgba(8,11,20,.88);backdrop-filter:blur(4px);box-shadow:inset 0 0 0 .5cqw var(--rc);color:#e6ebf5;font-size:4.6cqw}
+.cb-info small{color:var(--rc);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.cb-info b{font:700 8cqw/1.15 var(--head)}
+.cb-info dl{display:grid;grid-template-columns:auto 1fr;gap:1.8cqw 4cqw;margin:2cqw 0}
+.cb-info dt{color:rgba(255,255,255,.5)}.cb-info dd{margin:0;font-weight:600}
+.cb-info a{margin-top:auto;color:#9cc0ff;font-weight:600}.cb-info span{margin-top:auto;color:rgba(255,255,255,.5)}
+.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:4.8%/3.4%}
+.flip-front{position:absolute;inset:0;backface-visibility:hidden}
+
+/* ================= BOOSTER EN ALUMINIUM ================= */
+.pack{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;container-type:inline-size;width:150px;aspect-ratio:5/8.4;flex:none;perspective:900px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.pack-in{position:absolute;inset:0;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .3s ease-out;background:linear-gradient(160deg,#3b4a7a,#1a2140)}
+.pack.mix .pack-in{background:linear-gradient(160deg,#7a3fc4,#2a1752 60%,#13203f)}
+.pk-foil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.18) 35%,transparent 45%,rgba(255,255,255,.1) 60%,transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.pk-art{position:absolute;left:8%;right:8%;top:24%;height:46%;width:84%;object-fit:cover;border-radius:3cqw;box-shadow:0 0 0 1.4cqw rgba(255,255,255,.85),0 0 0 2.2cqw rgba(0,0,0,.35),0 4cqw 8cqw rgba(0,0,0,.5);transform:rotate(-3deg)}
+.pk-burst{background:radial-gradient(circle,#ffe38a 0 10%,transparent 11%),repeating-conic-gradient(from 0deg,#ffcf4d 0 10deg,#ff8a3d 10deg 20deg);box-shadow:0 0 0 1.4cqw rgba(255,255,255,.85),0 4cqw 8cqw rgba(0,0,0,.5)}
+.pk-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 14%,transparent 86%,rgba(0,0,0,.45)),linear-gradient(180deg,rgba(255,255,255,.12),transparent 18%,transparent 80%,rgba(0,0,0,.35)),radial-gradient(90% 60% at 50% 45%,rgba(255,255,255,.12),transparent 70%)}
+.pk-crimp{position:absolute;left:0;right:0;height:7.5%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1.5px,rgba(0,0,0,.25) 1.5px 3px),linear-gradient(180deg,#d9dee8,#8b93a3);opacity:.9}
+.pk-crimp.top{top:0;box-shadow:0 1px 0 rgba(0,0,0,.4)}.pk-crimp.bot{bottom:0;box-shadow:0 -1px 0 rgba(0,0,0,.4)}
+.pk-tearline{position:absolute;left:4%;right:4%;top:13.5%;border-top:1.2px dashed rgba(255,255,255,.35)}
+.pk-brand{position:absolute;top:8.5%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2cqw;font:700 6.4cqw var(--head);color:#fff;letter-spacing:.04em;opacity:.9}
+.pk-brand i{display:grid;place-items:center;width:8cqw;height:8cqw;margin-top:4cqw;border-radius:2cqw;font:800 6cqw var(--head);font-style:normal;background:#fff;color:#1a2140}
+.pk-brand{top:13%}
+.pk-title{position:absolute;left:0;right:0;bottom:15%;display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:0 8cqw;text-align:center}
+.pk-title b{font:900 14cqw/1 var(--head);letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#fff,#ffd86b 55%,#e09a1a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1cqw 0 rgba(0,0,0,.45))}
+.pk-title small{max-width:100%;font:700 6.2cqw/1.2 var(--head);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .6cqw 1.6cqw #000}
+.pk-count{position:absolute;bottom:9%;left:0;right:0;text-align:center;font:800 4.6cqw var(--head);letter-spacing:.2em;color:rgba(255,255,255,.75)}
+.pk-sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(105deg,transparent calc(var(--mx) - 25%),rgba(255,255,255,.35) var(--mx),transparent calc(var(--mx) + 25%)),repeating-linear-gradient(115deg,rgba(255,0,120,.07) 0 8%,rgba(0,220,255,.07) 8% 16%,rgba(255,220,0,.07) 16% 24%);opacity:.8}
+.pack:not(.hov) .pk-sheen{animation:packsheen 5s ease-in-out infinite}
+@keyframes packsheen{0%,100%{--mx:20%}50%{--mx:80%}}
+@property --mx{syntax:"<percentage>";inherits:true;initial-value:50%}
+.pack.empty{filter:grayscale(.85) brightness(.6) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.pack-n{position:absolute;top:-8px;right:-10px;z-index:3;min-width:34px;padding:4px 10px;border-radius:99px;background:linear-gradient(180deg,#ff5d6c,#d61f3a);color:#fff;font:800 14px var(--head);text-align:center;box-shadow:0 0 0 3px #10131b,0 6px 14px rgba(214,31,58,.5)}
+.hub-boost .pack{width:66px}.hub-boost .pack-n{font-size:11px;min-width:24px;padding:2px 7px;top:-6px;right:-8px}
+.shelf-i .pack{width:120px}
+/* ouverture */
+.pack.shake{animation:shake .55s ease-in-out infinite}
+.pk-strip{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 0 86% 0);animation:tearoff .75s cubic-bezier(.3,.6,.4,1) forwards;transform-origin:100% 0}
+
+@keyframes tearoff{0%{transform:none}25%{transform:translate(4%,-3%) rotate(4deg)}100%{transform:translate(70%,-90%) rotate(38deg);opacity:0}}
+.pack.torn{animation:none}
+.pack.emptying{animation:packdrop .45s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes packdrop{to{transform:translateY(60%) scale(.85);opacity:0}}
+.pack.burst{animation:burst .4s forwards}
+
+/* ================= VISIONNEUSE ================= */
+.inspect{position:fixed;inset:0;z-index:300;display:grid;place-items:center;animation:fade .25s}
+.inspect.out{animation:insout .25s forwards}
+@keyframes insout{to{opacity:0}}
+.ins-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(30,40,70,.75),rgba(3,5,10,.94));backdrop-filter:blur(10px)}
+.ins-stage{position:relative;display:grid;place-items:center;width:min(92vw,720px);height:min(86vh,720px);perspective:1400px}
+.ins-flip{--irx:0deg;--iry:0deg;position:relative;width:min(380px,62vh*.716);aspect-ratio:63/88;transform-style:preserve-3d;transform:rotateX(var(--irx)) rotateY(calc(var(--iry) + 0deg));transition:transform .12s linear;cursor:pointer;animation:insin .45s cubic-bezier(.2,.9,.25,1.15)}
+.ins-flip.on{transform:rotateX(var(--irx)) rotateY(calc(var(--iry) + 180deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ins-flip.slideR{animation:insR .35s ease-out}.ins-flip.slideL{animation:insL .35s ease-out}
+@keyframes insin{from{transform:scale(.6) rotateY(-25deg);opacity:0}}
+@keyframes insR{from{transform:translateX(80px) rotateY(-20deg);opacity:0}}
+@keyframes insL{from{transform:translateX(-80px) rotateY(20deg);opacity:0}}
+.ins-front,.ins-back{position:absolute;inset:0;backface-visibility:hidden}
+.ins-back{transform:rotateY(180deg)}
+.ins-front .gcard{height:100%}
+.ins-front .gc-in{transform:none;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 60px color-mix(in srgb,var(--rc) 30%,transparent)}
+.ins-front .gc-foil{opacity:.55}
+.ins-x{position:absolute;top:22px;right:26px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
+.ins-x:hover{background:rgba(255,255,255,.2)}
+.ins-nav{position:absolute;top:50%;z-index:2;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:34px;line-height:1;cursor:pointer}
+.ins-nav.prev{left:4vw}.ins-nav.next{right:4vw}.ins-nav:disabled{opacity:.2;cursor:default}
+.ins-nav:not(:disabled):hover{background:rgba(255,255,255,.22)}
+.ins-bar{position:absolute;bottom:26px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:16px;color:#c8cfdc;font-size:13.5px}
+.ins-help{opacity:.6}
 .op-stage{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
-.op-stage>.pack{width:230px}
+.op-stage>.pack{width:220px}
 .op-hint{color:#d7dce6;font-size:15px;margin:0;text-shadow:0 2px 10px #000}
-.pack.shake{animation:shake .75s cubic-bezier(.36,.07,.19,.97) both}
 @keyframes shake{10%,90%{transform:translateX(-2px) rotate(-1deg)}20%,80%{transform:translateX(4px) rotate(2deg)}30%,50%,70%{transform:translateX(-8px) rotate(-3deg)}40%,60%{transform:translateX(8px) rotate(3deg)}}
-.pack.burst{animation:burst .38s ease-in forwards}
 @keyframes burst{to{transform:scale(1.35);opacity:0;filter:brightness(3) blur(4px)}}
 .op-cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.flip{width:180px;aspect-ratio:5/7;perspective:1200px;cursor:pointer;animation:deal .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 90ms)}
+.flip{width:190px;aspect-ratio:63/88;perspective:1200px;cursor:pointer;animation:deal .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 90ms)}
 @keyframes deal{from{opacity:0;transform:translateY(60px) scale(.7) rotate(-8deg)}}
 .flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .flip.on .flip-in{transform:rotateY(180deg)}
-.flip-back,.flip-front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip-front{transform:rotateY(180deg)}
 .flip-front .gcard{width:100%;height:100%}
-.flip-back{border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2a2f3d,#151820);box-shadow:0 0 0 2px rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.6)}
-.flip-back i{font:800 54px var(--head);font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .flip:not(.on):hover .flip-in{transform:translateY(-8px) rotate(-1deg)}
 .flip[data-r="epique"]:not(.on) .flip-back{box-shadow:0 0 0 2px rgba(180,107,255,.4),0 0 26px rgba(180,107,255,.35),0 14px 30px rgba(0,0,0,.6)}
 .flip[data-r="legendaire"]:not(.on) .flip-back{box-shadow:0 0 0 2px rgba(255,197,61,.6),0 0 40px rgba(255,197,61,.55),0 14px 30px rgba(0,0,0,.6);animation:pulse 1.2s infinite}
@@ -1128,25 +1188,32 @@ async function loadGameNews(g){
 const RAR = {commune:{l:"Commune",c:"#aeb6c4"}, rare:{l:"Rare",c:"#4ea8ff"}, epique:{l:"Épique",c:"#b46bff"}, legendaire:{l:"Légendaire",c:"#ffc53d"}};
 const RAR_ORDER = ["commune","rare","epique","legendaire"];
 const KIND_ICON = {perso:"🎭", boss:"🐉", arme:"⚔️", lieu:"🗺️", ennemi:"👾", objet:"💎", succes:"🏆", scene:"🌄", jaquette:"💿", couverture:"📀", affiche:"🖼️", doree:"🥇"};
+const GEM = {commune:"●", rare:"◆", epique:"✦", legendaire:"★"};
+const FLAVOR = {perso:"Personnage de", boss:"Boss redoutable de", arme:"Arme tirée de", lieu:"Un lieu de", ennemi:"Ennemi de", objet:"Objet de",
+  succes:"Succès de", scene:"Capture de", jaquette:"Édition collector de", couverture:"Jaquette de", affiche:"Affiche de", doree:"Édition dorée de"};
 function cardHTML(c, opts={}){
   const r = RAR[c.rarity] || RAR.commune, img = c.image || c.cover;
-  return `<div class="gcard ${c.rarity} k-${c.kind} ${opts.small ? "small" : ""}" data-tilt style="--rc:${r.c}" ${opts.click ? `onclick="${opts.click}"` : ""}>
+  return `<div class="gcard ${c.rarity} k-${c.kind}" data-tilt style="--rc:${r.c}" ${opts.click ? `onclick="${opts.click}"` : ""}>
     <div class="gc-in">
-      <div class="gc-art">${img ? `<img src="${esc(img)}" alt="" draggable="false" loading="lazy" onerror="this.src='${esc(c.cover || "")}';this.onerror=null">` : `<div class="gc-ph">${esc(c.name)}</div>`}</div>
-      <div class="gc-top"><span class="gc-rar">${r.l}</span>${c.count > 1 ? `<span class="gc-n">×${c.count}</span>` : ""}</div>
-      <div class="gc-bot">
-        <span class="gc-kind">${KIND_ICON[c.kind] || ""} ${esc(c.kind_label || "")}</span>
-        <b title="${esc(c.name)}">${esc(c.name)}</b>
-        <small>${esc(c.game)}</small>
+      <div class="gc-face">
+        <div class="gc-head"><b title="${esc(c.name)}">${esc(c.name)}</b><span class="gc-gem">${GEM[c.rarity]}</span></div>
+        <div class="gc-art">${img ? `<img src="${esc(img)}" alt="" draggable="false" loading="lazy" onerror="this.src='${esc(c.cover || "")}';this.onerror=null">` : `<div class="gc-ph">${esc(c.name)}</div>`}</div>
+        <div class="gc-type"><span>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label || "")}</span></div>
+        <div class="gc-text"><i>${esc(FLAVOR[c.kind] || "Tiré de")} <b>${esc(c.game)}</b>.</i></div>
+        <div class="gc-foot"><span class="gc-set"><i>G</i>${String(c.num || 1).padStart(3,"0")}${c.total ? `/${String(c.total).padStart(3,"0")}` : ""}</span><span>${r.l}</span></div>
       </div>
-      ${c.rarity === "legendaire" || c.rarity === "epique" ? `<div class="gc-foil"></div>` : ""}<div class="gc-glare"></div>
+      ${c.count > 1 ? `<span class="gc-n">×${c.count}</span>` : ""}
+      ${c.rarity === "legendaire" || c.rarity === "epique" || c.kind === "doree" ? `<div class="gc-foil"></div>` : ""}<div class="gc-glare"></div>
     </div></div>`;
+}
+function cardBack(extra=""){
+  return `<div class="cardback"><div class="cb-in"><div class="cb-ring"></div><div class="cb-logo"><i>G</i><span>gameLauncher</span></div>${extra}</div></div>`;
 }
 function ghostCard(c){
   const r = RAR[c.rarity];
-  return `<div class="gcard ghost" style="--rc:${r.c}"><div class="gc-in">
+  return `<div class="gcard ghost" style="--rc:${r.c}"><div class="gc-in"><div class="gc-face">
     ${c.image || c.cover ? `<img class="gh-img" src="${esc(c.image || c.cover)}" alt="" loading="lazy">` : ""}
-    <div class="gh-txt"><span>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label)}</span><b>${esc(c.name)}</b><small>${r.l} · manquante</small></div></div></div>`;
+    <div class="gh-txt"><span>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label)}</span><b>${esc(c.name)}</b><small>${GEM[c.rarity]} ${r.l} · manquante</small></div></div></div></div>`;
 }
 function bindTilt(root){
   (root || document).querySelectorAll("[data-tilt]").forEach(el => {
@@ -1157,10 +1224,64 @@ function bindTilt(root){
     el.addEventListener("mouseleave", () => { el.style.setProperty("--rx","0deg"); el.style.setProperty("--ry","0deg"); el.classList.remove("hov"); });
   });
 }
+// bords sertis (dents de scie) d'un sachet de booster
+const CRIMP = (() => { const n = 18, t = [], b = [];
+  for(let i = 0; i <= n * 2; i++){ const x = (i / (n * 2) * 100).toFixed(2); t.push(`${x}% ${i % 2 ? 0 : 1.6}%`); b.unshift(`${x}% ${i % 2 ? 100 : 98.4}%`); }
+  return `polygon(${t.join(",")},${b.join(",")})`; })();
+const TORN = (() => { const pts = [], n = 26; for(let i = 0; i <= n; i++){ pts.push(`${(i/n*100).toFixed(2)}% ${(14 + (i % 3 === 1 ? 1.4 : i % 3 === 2 ? -.6 : .4)).toFixed(2)}%`); }
+  const n2 = 18, b = []; for(let i = 0; i <= n2 * 2; i++) b.unshift(`${(i/(n2*2)*100).toFixed(2)}% ${i % 2 ? 100 : 98.4}%`);
+  return `polygon(${pts.join(",")},${b.join(",")})`; })();
 function packHTML(n, game){
-  if(game) return `<div class="pack game ${n ? "" : "empty"}" data-tilt><div class="pack-in">${game.cover ? `<img class="pack-art" src="${esc(game.cover)}" alt="">` : ""}<div class="pack-top"></div>
-    <div class="pack-logo"><i>G</i><b>BOOSTER</b><small>${esc(game.game || game.name || "")} · 3 cartes</small></div><div class="gc-glare"></div></div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
-  return `<div class="pack ${n ? "" : "empty"}" data-tilt><div class="pack-in"><div class="pack-top"></div><div class="pack-logo"><i>G</i><b>BOOSTER</b><small>gameLauncher · 5 cartes</small></div><div class="gc-glare"></div></div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
+  const name = game ? (game.game || game.name || "") : "Booster mixte", cnt = game ? 3 : 5;
+  return `<div class="pack ${game ? "game" : "mix"} ${n ? "" : "empty"}" data-tilt>
+    <div class="pack-in" style="clip-path:${CRIMP}">
+      <div class="pk-foil"></div>
+      ${game && game.cover ? `<img class="pk-art" src="${esc(game.cover)}" alt="" draggable="false" onerror="this.outerHTML='<div class=&quot;pk-art pk-burst&quot;></div>'">` : `<div class="pk-art pk-burst"></div>`}
+      <div class="pk-shade"></div>
+      <div class="pk-crimp top"></div><div class="pk-crimp bot"></div><div class="pk-tearline"></div>
+      <div class="pk-brand"><i>G</i><span>gameLauncher</span></div>
+      <div class="pk-title"><b>BOOSTER</b><small>${esc(name)}</small></div>
+      <div class="pk-count">${cnt} CARTES</div>
+      <div class="pk-sheen"></div>
+    </div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
+}
+// --------- visionneuse : examiner une carte en grand, l'incliner, la retourner
+function inspectCards(list, idx){
+  if(!list || !list.length) return;
+  document.querySelector(".inspect")?.remove();
+  const ov = document.createElement("div"); ov.className = "inspect";
+  let i = idx || 0, flipped = false;
+  const draw = () => {
+    const c = list[i], r = RAR[c.rarity];
+    ov.innerHTML = `<div class="ins-bg"></div>
+      <button class="ins-x" title="Fermer (Échap)">×</button>
+      ${list.length > 1 ? `<button class="ins-nav prev" ${i === 0 ? "disabled" : ""}>‹</button><button class="ins-nav next" ${i === list.length - 1 ? "disabled" : ""}>›</button>` : ""}
+      <div class="ins-stage"><div class="ins-flip ${flipped ? "on" : ""}" data-tilt>
+        <div class="ins-front">${cardHTML(c)}</div>
+        <div class="ins-back">${cardBack(`<div class="cb-info" style="--rc:${r.c}">
+          <small>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label || "")}</small><b>${esc(c.name)}</b>
+          <dl><dt>Jeu</dt><dd>${esc(c.game)}</dd><dt>Rareté</dt><dd style="color:${r.c}">${GEM[c.rarity]} ${r.l}</dd>
+          <dt>N°</dt><dd>${c.num || 1}${c.total ? ` / ${c.total}` : ""}</dd>${c.count ? `<dt>Exemplaires</dt><dd>${c.count}</dd>` : ""}</dl>
+          ${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">Voir sur ${esc(c.source || "le wiki")} ↗</a>` : c.source ? `<span>Source : ${esc(c.source)}</span>` : ""}</div>`)}</div>
+      </div></div>
+      <div class="ins-bar"><span>${i + 1} / ${list.length}</span><button class="btn small" id="insFlip">↻ Retourner</button><span class="ins-help">Bouge la souris pour l'incliner · Espace : retourner · ← → : changer</span></div>`;
+    const card = ov.querySelector(".ins-flip");
+    ov.querySelector(".ins-stage").addEventListener("mousemove", e => {
+      const rr = card.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width, y = (e.clientY - rr.top) / rr.height;
+      card.style.setProperty("--irx", `${(0.5 - y) * 26}deg`); card.style.setProperty("--iry", `${(x - 0.5) * 30}deg`);
+      ov.querySelectorAll(".gcard, .cardback").forEach(el => { el.style.setProperty("--mx", `${Math.max(0, Math.min(100, x*100))}%`); el.style.setProperty("--my", `${Math.max(0, Math.min(100, y*100))}%`); el.classList.add("hov"); });
+    });
+    ov.querySelector(".ins-stage").addEventListener("mouseleave", () => { card.style.setProperty("--irx","0deg"); card.style.setProperty("--iry","0deg"); });
+    card.onclick = () => { flipped = !flipped; card.classList.toggle("on", flipped); };
+    ov.querySelector("#insFlip").onclick = () => card.onclick();
+    ov.querySelector(".ins-x").onclick = close; ov.querySelector(".ins-bg").onclick = close;
+    ov.querySelector(".prev")?.addEventListener("click", () => go2(-1)); ov.querySelector(".next")?.addEventListener("click", () => go2(1));
+  };
+  const go2 = d => { const j = i + d; if(j < 0 || j >= list.length) return; i = j; flipped = false; draw(); ov.querySelector(".ins-flip").classList.add(d > 0 ? "slideR" : "slideL"); };
+  const key = e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } else if(e.key === "ArrowRight") go2(1); else if(e.key === "ArrowLeft") go2(-1); else if(e.key === " "){ e.preventDefault(); ov.querySelector(".ins-flip").onclick(); } };
+  function close(){ ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 250); }
+  document.addEventListener("keydown", key, true);
+  document.body.appendChild(ov); draw();
 }
 
 async function renderCards(){
@@ -1257,8 +1378,9 @@ async function cardDetail(gid){
   const kinds = [...new Set(b.cards.map(c => c.kind))];
   const draw = () => {
     const list = b.cards.filter(c => STATE.cdKind === "all" || c.kind === STATE.cdKind).sort((x,y) => RAR_ORDER.indexOf(y.rarity) - RAR_ORDER.indexOf(x.rarity));
+    const owned = list.filter(c => c.count); window._owned = owned;
     $("#setGrid").innerHTML = list.map(c => `<div class="var">
-      ${c.count ? cardHTML(c) : ghostCard(c)}
+      ${c.count ? cardHTML(c, {click:`inspectCards(window._owned, ${owned.indexOf(c)})`}) : ghostCard(c)}
       ${c.count ? (c.count > 1 ? `<button class="btn small ghost" onclick="recycleOne(${c.def_id},${gid})">♻ ${c.count-1} doublon${c.count>2?"s":""} · +${(c.count-1)*st.dust_value[c.rarity]} ✨</button>` : `<small class="var-ok">✓ obtenue</small>`)
         : `<button class="btn small ${st.dust >= st.craft_cost[c.rarity] ? "primary" : ""}" ${st.dust >= st.craft_cost[c.rarity] ? "" : "disabled"} onclick="craftOne(${c.def_id},${gid})">🔨 ${st.craft_cost[c.rarity]} ✨</button>`}
       ${c.source_url ? `<a class="var-src" href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source)} ↗</a>` : ""}</div>`).join("");
@@ -1305,20 +1427,27 @@ async function openBoosterFlow(gid){
     pack.classList.add("shake");
     $("#opStage .op-hint").textContent = gid ? "Préparation des cartes du jeu…" : "…";
     let r; try{ r = await api("POST","/api/cards/open", gid ? {game_id: gid} : {}); }catch(e){ closeModal(); return fail(e); }
+    await new Promise(ok => setTimeout(ok, 600));
+    // la bande du haut se déchire et s'envole
+    const pin = pack.querySelector(".pack-in"), strip = document.createElement("div");
+    strip.className = "pk-strip"; strip.appendChild(pin.cloneNode(true)); pack.appendChild(strip);
+    pin.style.clipPath = TORN; pack.classList.remove("shake"); pack.classList.add("torn");
+    $("#opStage .op-hint").textContent = "";
     await new Promise(ok => setTimeout(ok, 650));
-    pack.classList.add("burst");
-    await new Promise(ok => setTimeout(ok, 380));
+    pack.classList.add("emptying");
+    await new Promise(ok => setTimeout(ok, 420));
     const best = r.cards[r.cards.length - 1].rarity;
     $("#opStage").innerHTML = `<div class="op-cards">${r.cards.map((c,i) => `<div class="flip" style="--i:${i}" data-r="${c.rarity}">
-        <div class="flip-in"><div class="flip-back" style="--rc:${RAR[c.rarity].c}"><i>G</i></div><div class="flip-front">${cardHTML(c)}${c.new ? `<span class="newb">NOUVEAU</span>` : ""}</div></div></div>`).join("")}</div>
+        <div class="flip-in"><div class="flip-back" style="--rc:${RAR[c.rarity].c}">${cardBack()}</div><div class="flip-front">${cardHTML(c)}${c.new ? `<span class="newb">NOUVEAU</span>` : ""}</div></div></div>`).join("")}</div>
       <p class="op-hint" id="opHint">Retourne tes cartes ${best === "legendaire" ? "… quelque chose brille 👀" : best === "epique" ? "… ça sent l'épique" : ""}</p>
       <div class="row op-actions"><button class="btn" id="revAll">Tout révéler</button>
         ${r.available ? `<button class="btn primary hidden" id="again">🎁 Ouvrir un autre (${r.available})</button>` : ""}<button class="btn ghost hidden" id="done">Ranger dans le classeur</button></div>`;
     bindTilt($("#opStage"));
     const flips = [...document.querySelectorAll(".flip")];
-    const check = () => { if(flips.every(f => f.classList.contains("on"))){ $("#revAll").classList.add("hidden"); $("#done").classList.remove("hidden"); $("#again")?.classList.remove("hidden"); } };
+    const check = () => { if(flips.every(f => f.classList.contains("on"))){ $("#revAll").classList.add("hidden"); $("#done").classList.remove("hidden"); $("#again")?.classList.remove("hidden");
+      $("#opHint").textContent = "Clique sur une carte pour l'examiner"; } };
     const reveal = f => { if(f.classList.contains("on")) return; f.classList.add("on"); if(f.dataset.r === "legendaire" || f.dataset.r === "epique") f.classList.add("boom"); check(); };
-    flips.forEach(f => f.onclick = () => reveal(f));
+    flips.forEach((f, k) => f.onclick = () => f.classList.contains("on") ? inspectCards(r.cards, k) : reveal(f));
     $("#revAll").onclick = () => flips.forEach((f,i) => setTimeout(() => reveal(f), i * 220));
     $("#done").onclick = () => closeModal();
     if($("#again")) $("#again").onclick = () => { STATE.afterClose = null; openBoosterFlow(gid); };
@@ -2278,7 +2407,7 @@ async function quitApp(){
 /* ======================================================= fenêtres + direct */
 function modal(html, size){ const b = $("#box"); b.className = "box" + (size ? " " + size : ""); b.innerHTML = `<button class="close" onclick="closeModal()">×</button>` + html; $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden"; document.body.classList.add("modal-open"); $("#modal").scrollTop = 0; }
 function closeModal(){ $("#modal").classList.add("hidden"); document.body.style.overflow = ""; document.body.classList.remove("modal-open"); const f = STATE.afterClose; STATE.afterClose = null; if(f) f(); }
-document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").classList.contains("hidden")) closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.querySelector(".inspect") && !$("#modal").classList.contains("hidden")) closeModal(); });
 
 let lastPending = 0;
 async function pollLive(){

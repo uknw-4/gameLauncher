@@ -118,7 +118,10 @@ CREATE TABLE IF NOT EXISTS list_items(
 # colonnes ajoutées après coup (les anciennes bases sont mises à jour toutes seules)
 MIGRATIONS = {"games": {"finished_at": "TEXT", "reviewed_at": "TEXT", "hero_file": "TEXT", "hero_url": "TEXT",
                         "ach_total": "INTEGER", "ach_unlocked": "INTEGER", "ach_synced_at": "TEXT",
-                        "steam_2weeks": "INTEGER", "steam_last_played": "INTEGER", "steam_synced_at": "TEXT"}}
+                        "steam_2weeks": "INTEGER", "steam_last_played": "INTEGER", "steam_synced_at": "TEXT",
+                        "ttb_main": "INTEGER", "ttb_extra": "INTEGER", "ttb_complete": "INTEGER",
+                        "ttb_source": "TEXT", "ttb_id": "INTEGER", "ttb_checked_at": "TEXT"},
+              "achievements": {"source": "TEXT"}}
 
 
 @contextmanager
@@ -382,6 +385,7 @@ def catalog_search(q, platform="PC"):
                     "thumb": it.get("background_image"),
                     "covers": [it.get("background_image")] if it.get("background_image") else [],
                     "heroes": [it.get("background_image")] if it.get("background_image") else [],
+                    "playtime": it.get("playtime") or None,
                     "source": "RAWG",
                 })
         except Exception as e:
@@ -606,6 +610,7 @@ def save_scanned(items):
             con.execute("UPDATE games SET installed=? WHERE id=?",
                         (1 if r["install_dir"] and os.path.isdir(r["install_dir"]) else 0, r["id"]))
     covers_worker.event.set()
+    queue_missing_ttb()
     return added, updated
 
 
@@ -838,19 +843,109 @@ def sync_achievements(gid):
             pass
     unlocked = 0
     with conn() as con:
-        con.execute("DELETE FROM achievements WHERE game_id=?", (gid,))
+        manual = {r["name"]: r for r in con.execute(
+            "SELECT name, achieved, unlock_time FROM achievements WHERE game_id=? AND source='steam_page'", (gid,)).fetchall()}
+        con.execute("DELETE FROM achievements WHERE game_id=? AND COALESCE(source,'') != 'custom'", (gid,))
+        if not owned:  # jeu pas sur ce compte : on garde les cases cochées à la main
+            for d in defs:
+                old = manual.get(d.get("displayName") or d["name"])
+                if old and old["achieved"]:
+                    mine[d["name"]] = {"achieved": 1, "unlocktime": old["unlock_time"]}
         for d in defs:
             m = mine.get(d["name"], {})
             got = 1 if m.get("achieved") else 0
             unlocked += got
             con.execute("""INSERT INTO achievements(game_id,apiname,name,description,icon,icon_gray,hidden,
-                           achieved,unlock_time,percent) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                           achieved,unlock_time,percent,source) VALUES(?,?,?,?,?,?,?,?,?,?,'steam_api')""",
                         (gid, d["name"], d.get("displayName") or d["name"], d.get("description") or "",
                          d.get("icon"), d.get("icongray"), int(d.get("hidden") or 0), got,
                          m.get("unlocktime") or None, pct.get(d["name"])))
-        con.execute("UPDATE games SET ach_total=?, ach_unlocked=?, ach_synced_at=? WHERE id=?",
-                    (len(defs), unlocked if owned else 0, now(), gid))
+        con.execute("UPDATE games SET ach_synced_at=? WHERE id=?", (now(), gid))
+    recount_achievements(gid)
     return {"total": len(defs), "unlocked": unlocked, "owned": owned}
+
+
+def recount_achievements(gid):
+    with conn() as con:
+        t, u = con.execute("SELECT COUNT(*), COALESCE(SUM(achieved),0) FROM achievements WHERE game_id=?",
+                           (gid,)).fetchone()
+        con.execute("UPDATE games SET ach_total=?, ach_unlocked=? WHERE id=?", (t or None, u, gid))
+
+
+def scrape_steam_achievements(gid):
+    """Liste des succès depuis la page publique de Steam (aucune clé API). Tu coches ceux que tu as."""
+    g = get_game(gid)
+    if not g or not g.get("steam_appid"):
+        raise ValueError("Ce jeu n'est pas lié à Steam : ajoute tes propres succès.")
+    html = http_get(f"https://steamcommunity.com/stats/{g['steam_appid']}/achievements/?l=french", 20).decode("utf-8", "ignore")
+    rows = []
+    for chunk in html.split('class="achieveRow')[1:]:
+        img = re.search(r'<img[^>]+src="([^"]+)"', chunk)
+        pct = re.search(r'achievePercent">\s*([\d.,]+)\s*%', chunk)
+        h3 = re.search(r"<h3>(.*?)</h3>", chunk, re.S)
+        h5 = re.search(r"<h5>(.*?)</h5>", chunk, re.S)
+        if not h3:
+            continue
+        clean = lambda x: re.sub(r"<[^>]+>", "", __import__("html").unescape(x)).strip()
+        rows.append({"name": clean(h3.group(1)), "description": clean(h5.group(1)) if h5 else "",
+                     "icon": img.group(1) if img else None,
+                     "percent": float(pct.group(1).replace(",", ".")) if pct else None})
+    if not rows:
+        raise ValueError("Aucun succès trouvé pour ce jeu sur Steam.")
+    with conn() as con:
+        mine = {r["name"]: r for r in con.execute(
+            "SELECT name, achieved, unlock_time FROM achievements WHERE game_id=?", (gid,)).fetchall()}
+        con.execute("DELETE FROM achievements WHERE game_id=? AND COALESCE(source,'') != 'custom'", (gid,))
+        for i, r in enumerate(rows):
+            old = mine.get(r["name"])
+            con.execute("""INSERT OR REPLACE INTO achievements(game_id,apiname,name,description,icon,icon_gray,hidden,
+                           achieved,unlock_time,percent,source) VALUES(?,?,?,?,?,?,0,?,?,?,'steam_page')""",
+                        (gid, f"page:{i}:{r['name']}", r["name"], r["description"], r["icon"], r["icon"],
+                         old["achieved"] if old else 0, old["unlock_time"] if old else None, r["percent"]))
+        con.execute("UPDATE games SET ach_synced_at=? WHERE id=?", (now(), gid))
+    recount_achievements(gid)
+    return {"total": len(rows)}
+
+
+def load_achievements(gid):
+    """Avec une clé API : succès débloqués automatiquement. Sans : liste publique à cocher."""
+    g = get_game(gid) or {}
+    if get_setting("steam_api_key") and get_setting("steam_id") and g.get("steam_appid"):
+        try:
+            r = sync_achievements(gid)
+            if r["owned"]:
+                return r
+        except Exception as e:
+            print("Succès (API) :", e)
+    return scrape_steam_achievements(gid)
+
+
+def toggle_achievement(gid, b):
+    key, on = b.get("apiname"), 1 if b.get("achieved") else 0
+    with conn() as con:
+        con.execute("UPDATE achievements SET achieved=?, unlock_time=? WHERE game_id=? AND apiname=?",
+                    (on, int(time.time()) if on else None, gid, key))
+    recount_achievements(gid)
+    return game_achievements(gid)
+
+
+def add_custom_achievement(gid, b):
+    name = (b.get("name") or "").strip()
+    if not name:
+        raise ValueError("Donne un nom au succès.")
+    with conn() as con:
+        con.execute("""INSERT INTO achievements(game_id,apiname,name,description,achieved,source)
+                       VALUES(?,?,?,?,0,'custom')""",
+                    (gid, f"custom:{int(time.time()*1000)}", name, (b.get("description") or "").strip()))
+    recount_achievements(gid)
+    return game_achievements(gid)
+
+
+def delete_custom_achievement(gid, b):
+    with conn() as con:
+        con.execute("DELETE FROM achievements WHERE game_id=? AND apiname=? AND source='custom'", (gid, b.get("apiname")))
+    recount_achievements(gid)
+    return game_achievements(gid)
 
 
 def game_achievements(gid):
@@ -860,7 +955,8 @@ def game_achievements(gid):
                ORDER BY achieved DESC, unlock_time DESC, percent DESC""", (gid,)).fetchall()]
     g = get_game(gid) or {}
     return {"items": rows, "total": g.get("ach_total"), "unlocked": g.get("ach_unlocked"),
-            "synced_at": g.get("ach_synced_at"), "steam": bool(g.get("steam_appid"))}
+            "synced_at": g.get("ach_synced_at"), "steam": bool(g.get("steam_appid")),
+            "api": bool(get_setting("steam_api_key") and get_setting("steam_id"))}
 
 
 class AchievementSync(threading.Thread):
@@ -913,6 +1009,129 @@ class AchievementSync(threading.Thread):
 
 
 ach_worker = AchievementSync()
+
+
+# ---------------------------------------------------------------- durée pour finir (HowLongToBeat)
+
+_hltb_install_tried = False
+
+
+def hltb_module():
+    """Bibliothèque howlongtobeatpy (installée automatiquement la première fois)."""
+    global _hltb_install_tried
+    try:
+        from howlongtobeatpy import HowLongToBeat
+        return HowLongToBeat
+    except ImportError:
+        if _hltb_install_tried:
+            return None
+        _hltb_install_tried = True
+        py = Path(sys.executable)
+        if py.name.lower() == "pythonw.exe":
+            py = py.with_name("python.exe")
+        print("Installation de howlongtobeatpy…")
+        subprocess.run([str(py), "-m", "pip", "install", "--user", "--quiet", "howlongtobeatpy"],
+                       capture_output=True, timeout=300, creationflags=0x08000000 if sys.platform == "win32" else 0)
+        import importlib, site
+        try:
+            site.addsitedir(site.getusersitepackages())
+        except Exception:
+            pass
+        importlib.invalidate_caches()
+        try:
+            from howlongtobeatpy import HowLongToBeat
+            return HowLongToBeat
+        except ImportError:
+            return None
+
+
+def norm_title(t):
+    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower().replace("&", "and")).strip()
+
+
+def fetch_time_to_beat(gid):
+    g = get_game(gid)
+    if not g:
+        return None
+    main = extra = complete = hid = None
+    source = None
+    H = hltb_module()
+    if H:
+        try:
+            res = H(0.3).search(re.sub(r"[™®©]", "", g["name"]), similarity_case_sensitive=False) or []
+            res.sort(key=lambda e: (norm_title(e.game_name) == norm_title(g["name"]), e.similarity), reverse=True)
+            if res:
+                e = res[0]
+                to_min = lambda h: int(round(float(h) * 60)) if h and float(h) > 0 else None
+                main, extra, complete = to_min(e.main_story), to_min(e.main_extra), to_min(e.completionist)
+                hid, source = int(e.game_id), "HowLongToBeat"
+        except Exception as e:
+            print("HowLongToBeat :", e)
+    if not main and get_setting("rawg_key"):
+        try:
+            for r in catalog_search(g["name"], g["platform"]):
+                if r["source"] == "RAWG" and norm_title(r["name"]) == norm_title(g["name"]) and r.get("playtime"):
+                    main, source = r["playtime"] * 60, "RAWG (moyenne des joueurs)"
+                    break
+        except Exception:
+            pass
+    with conn() as con:
+        if main or extra or complete:
+            con.execute("""UPDATE games SET ttb_main=?, ttb_extra=?, ttb_complete=?, ttb_source=?, ttb_id=?,
+                           ttb_checked_at=? WHERE id=? AND COALESCE(ttb_source,'') != 'manuel'""",
+                        (main, extra, complete, source, hid, now(), gid))
+        else:
+            con.execute("UPDATE games SET ttb_checked_at=? WHERE id=?", (now(), gid))
+    return get_game(gid)
+
+
+class JobQueue(threading.Thread):
+    """File de tâches en arrière-plan (une à la fois)."""
+    daemon = True
+
+    def __init__(self, fn, pause=0.5):
+        super().__init__()
+        self.fn, self.pause = fn, pause
+        self.queue, self.lock, self.event = [], threading.Lock(), threading.Event()
+
+    def add(self, ids):
+        with self.lock:
+            self.queue += [i for i in ids if i not in self.queue]
+        self.event.set()
+
+    def run(self):
+        while True:
+            self.event.wait()
+            with self.lock:
+                if not self.queue:
+                    self.event.clear()
+                    continue
+                gid = self.queue.pop(0)
+            try:
+                self.fn(gid)
+            except Exception as e:
+                print("Tâche :", e)
+            time.sleep(self.pause)
+
+
+ttb_worker = JobQueue(fetch_time_to_beat, pause=1.0)
+
+
+def queue_missing_ttb():
+    with conn() as con:
+        ids = [r["id"] for r in con.execute(
+            """SELECT id FROM games WHERE ttb_checked_at IS NULL AND status != 'wishlist'
+               ORDER BY CASE status WHEN 'en_cours' THEN 0 WHEN 'backlog' THEN 1 ELSE 2 END, id""").fetchall()]
+    ttb_worker.add(ids)
+    return {"queued": len(ids)}
+
+
+def set_time_to_beat(gid, b):
+    mins = lambda v: int(round(float(v) * 60)) if v not in (None, "") and float(v) > 0 else None
+    with conn() as con:
+        con.execute("""UPDATE games SET ttb_main=?, ttb_extra=?, ttb_complete=?, ttb_source='manuel', ttb_checked_at=?
+                       WHERE id=?""", (mins(b.get("main")), mins(b.get("extra")), mins(b.get("complete")), now(), gid))
+    return get_game(gid)
 
 
 # ---------------------------------------------------------------- chrono automatique
@@ -1099,6 +1318,64 @@ def stats():
 
 # ---------------------------------------------------------------- profil (façon Letterboxd)
 
+PROFILE_EXTRA_DEFAULT = {
+    "status": "", "pronouns": "", "accent": "orange", "genres": [], "platforms": [],
+    "links": {"steam": "", "discord": "", "twitch": "", "youtube": "", "instagram": "", "x": "", "site": ""},
+    "sections": {"playing": True, "favorites": True, "badges": True, "year": True, "activity": True,
+                 "achievements": True, "reviews": True, "ratings": True, "diary": True, "lists": True},
+    "banner_mode": "game",   # game (affiche d'un jeu) ou custom (image importée)
+}
+
+
+def profile_extra():
+    try:
+        d = json.loads(get_setting("profile_extra", "{}"))
+    except ValueError:
+        d = {}
+    out = json.loads(json.dumps(PROFILE_EXTRA_DEFAULT))
+    for k, v in d.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k].update(v)
+        else:
+            out[k] = v
+    return out
+
+
+def banner_url():
+    f = next(iter(sorted(BASE.glob("banner.*"))), None)
+    return f"/banner?v={int(f.stat().st_mtime)}" if f else None
+
+
+BADGES = [
+    # (id, titre, description, emoji, test)
+    ("first_finish", "Première victoire", "Terminer un jeu", "🏁", lambda c: c["finished"] >= 1),
+    ("finish10", "Finisseur", "Terminer 10 jeux", "🎯", lambda c: c["finished"] >= 10),
+    ("finish50", "Légende", "Terminer 50 jeux", "👑", lambda c: c["finished"] >= 50),
+    ("h100", "Centurion", "100 heures de jeu", "⏱️", lambda c: c["hours"] >= 100),
+    ("h1000", "Sans sommeil", "1 000 heures de jeu", "🔥", lambda c: c["hours"] >= 1000),
+    ("collector", "Collectionneur", "100 jeux dans la ludothèque", "📚", lambda c: c["games"] >= 100),
+    ("ach100", "Chasseur de succès", "Débloquer 100 succès", "🏆", lambda c: c["achievements"] >= 100),
+    ("ach1000", "Platine", "Débloquer 1 000 succès", "💎", lambda c: c["achievements"] >= 1000),
+    ("perfect", "Perfectionniste", "Un jeu à 100 % des succès", "⭐", lambda c: c["perfect"] >= 1),
+    ("critic", "Critique", "Écrire 5 critiques", "✍️", lambda c: c["reviews"] >= 5),
+    ("curator", "Curateur", "Créer 3 listes", "🗂️", lambda c: c["lists"] >= 3),
+    ("marathon", "Marathonien", "Une session de 5 h ou plus", "🏃", lambda c: c["longest"] >= 300),
+    ("night", "Noctambule", "Jouer entre 2 h et 5 h du matin", "🌙", lambda c: c["night"] >= 1),
+    ("streak7", "Assidu", "Jouer 7 jours d'affilée", "📅", lambda c: c["streak"] >= 7),
+    ("rare", "Rareté", "Un succès débloqué par moins de 5 % des joueurs", "🦄", lambda c: c["rare"] >= 1),
+]
+
+
+def best_streak(days):
+    best = cur = 0
+    prev = None
+    for d in sorted(days):
+        dt = datetime.fromisoformat(d)
+        cur = cur + 1 if prev and (dt - prev).days == 1 else 1
+        best, prev = max(best, cur), dt
+    return best
+
+
 def avatar_url():
     f = next(iter(sorted(BASE.glob("avatar.*"))), None)
     return f"/avatar?v={int(f.stat().st_mtime)}" if f else None
@@ -1172,7 +1449,33 @@ def profile():
             if g and g.get("hero"):
                 backdrop = g
                 break
-    return {"playing": playing, "backdrop": backdrop if backdrop and backdrop.get("hero") else None,"username": get_setting("username", "Joueur"), "bio": get_setting("bio", ""),
+    extra = profile_extra()
+    with conn() as con:
+        q1 = lambda sql, *a: con.execute(sql, a).fetchone()[0]
+        counts["longest"] = q1("SELECT COALESCE(MAX(minutes),0) FROM sessions")
+        counts["night"] = q1("SELECT COUNT(*) FROM sessions WHERE CAST(substr(start,12,2) AS INTEGER) BETWEEN 2 AND 4")
+        counts["rare"] = q1("SELECT COUNT(*) FROM achievements WHERE achieved=1 AND percent < 5")
+        days = [r[0] for r in con.execute("SELECT DISTINCT substr(start,1,10) FROM sessions").fetchall()]
+        counts["streak"] = best_streak(days)
+        counts["backlog_ttb"] = q1("SELECT COALESCE(SUM(ttb_main),0) FROM games WHERE status='backlog'")
+        counts["backlog_ttb_n"] = q1("SELECT COUNT(*) FROM games WHERE status='backlog' AND ttb_main > 0")
+        yr = {
+            "minutes": q1("SELECT COALESCE(SUM(minutes),0) FROM sessions WHERE substr(start,1,4)=?", year),
+            "sessions": q1("SELECT COUNT(*) FROM sessions WHERE substr(start,1,4)=?", year),
+            "days": q1("SELECT COUNT(DISTINCT substr(start,1,10)) FROM sessions WHERE substr(start,1,4)=?", year),
+            "achievements": q1("""SELECT COUNT(*) FROM achievements WHERE achieved=1 AND unlock_time IS NOT NULL
+                                  AND strftime('%Y', unlock_time, 'unixepoch', 'localtime')=?""", year),
+        }
+        top = con.execute("""SELECT g.id, g.name, g.cover_file, SUM(s.minutes) m FROM sessions s JOIN games g ON g.id=s.game_id
+                             WHERE substr(s.start,1,4)=? GROUP BY g.id ORDER BY m DESC LIMIT 1""", (year,)).fetchone()
+        yr["top"] = game_row(top) if top else None
+        bm = con.execute("""SELECT substr(start,6,2) mo, SUM(minutes) m FROM sessions WHERE substr(start,1,4)=?
+                            GROUP BY mo ORDER BY m DESC LIMIT 1""", (year,)).fetchone()
+        yr["best_month"] = int(bm["mo"]) if bm else None
+    yr["games"], yr["finished"] = counts["this_year"], counts["finished_year"]
+    badges = [{"id": b[0], "title": b[1], "desc": b[2], "icon": b[3], "got": bool(b[4](counts))} for b in BADGES]
+    return {"extra": extra, "banner": banner_url(), "badges": badges, "year_recap": yr,
+            "playing": playing, "backdrop": backdrop if backdrop and backdrop.get("hero") else None,"username": get_setting("username", "Joueur"), "bio": get_setting("bio", ""),
             "location": get_setting("location", ""), "avatar": avatar_url(),
             "favorites": favorites, "counts": counts, "ratings": ratings,
             "recent": recent, "reviews": reviews, "diary": diary, "lists": lists, "year": year,
@@ -1268,6 +1571,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_file(f, {"png": "image/png", "webp": "image/webp"}.get(ext[1:], "image/jpeg"))
             self.send_response(404)
             return self.end_headers()
+        if p == "/banner":
+            f = next(iter(sorted(BASE.glob("banner.*"))), None)
+            if f:
+                return self.send_file(f, {".png": "image/png", ".webp": "image/webp",
+                                          ".gif": "image/gif"}.get(f.suffix.lower(), "image/jpeg"))
+            self.send_response(404)
+            return self.end_headers()
         if p == "/avatar":
             f = next(iter(sorted(BASE.glob("avatar.*"))), None)
             if f:
@@ -1299,6 +1609,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(catalog_search, qs.get("q", [""])[0], qs.get("platform", ["PC"])[0])
         if p == "/api/live":
             return self.guard(lambda: {"live": watcher.live(), "covers_pending": covers_worker.pending,
+                                       "version": local_version(), "update": UPDATE["available"] and UPDATE["latest"],
+                                       "update_state": UPDATE["state"],
                                        "ach_pending": ach_worker.pending(), "ach_done": ach_worker.done,
                                        "ach_total": ach_worker.total})
         m = re.fullmatch(r"/api/games/(\d+)/achievements", p)
@@ -1308,6 +1620,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(stats)
         if p == "/api/system":
             return self.guard(system_info)
+        if p == "/api/update":
+            return self.guard(lambda: {**UPDATE, "current": local_version(), "auto": get_setting("auto_update", "1") == "1"})
         if p == "/api/settings":
             return self.guard(lambda: {
                 "steam_api_key": get_setting("steam_api_key"), "steam_id": get_setting("steam_id"),
@@ -1344,9 +1658,30 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(self.list_order, int(m.group(1)), self.body())
         m = re.fullmatch(r"/api/games/(\d+)/achievements", p)
         if m:
-            return self.guard(lambda: (sync_achievements(int(m.group(1))), game_achievements(int(m.group(1))))[1])
+            return self.guard(lambda: (load_achievements(int(m.group(1))), game_achievements(int(m.group(1))))[1])
+        m = re.fullmatch(r"/api/games/(\d+)/achievements/(toggle|custom|custom-delete)", p)
+        if m:
+            fn = {"toggle": toggle_achievement, "custom": add_custom_achievement,
+                  "custom-delete": delete_custom_achievement}[m.group(2)]
+            return self.guard(fn, int(m.group(1)), self.body())
+        m = re.fullmatch(r"/api/games/(\d+)/ttb", p)
+        if m:
+            return self.guard(set_time_to_beat, int(m.group(1)), self.body())
+        m = re.fullmatch(r"/api/games/(\d+)/ttb/fetch", p)
+        if m:
+            return self.guard(lambda: (self.reset_ttb(int(m.group(1))), fetch_time_to_beat(int(m.group(1))))[1])
+        if p == "/api/ttb/all":
+            return self.guard(queue_missing_ttb)
+        if p == "/api/profile/banner":
+            return self.guard(self.save_banner, self.body())
         if p == "/api/achievements/sync":
             return self.guard(ach_worker.add_all)
+        if p == "/api/update/check":
+            return self.guard(lambda: {**check_update(), "auto": get_setting("auto_update", "1") == "1"})
+        if p == "/api/update/apply":
+            return self.guard(apply_update)
+        if p == "/api/update/auto":
+            return self.guard(lambda: (set_setting("auto_update", "1" if self.body().get("on") else "0"), {"ok": True})[1])
         if p == "/api/quit":
             return self.guard(quit_app)
         if p == "/api/system/autostart":
@@ -1423,6 +1758,7 @@ class Handler(BaseHTTPRequestHandler):
             download_cover(gid, covers)
         else:
             fetch_cover_for(gid)
+        ttb_worker.add([gid])
         heroes = [h for h in (b.get("heroes") or []) if isinstance(h, str) and h.startswith("http")]
         if heroes:
             download_hero(gid, heroes)
@@ -1516,12 +1852,29 @@ class Handler(BaseHTTPRequestHandler):
         for k in ("username", "bio", "location", "backdrop_game"):
             if k in b:
                 set_setting(k, (b[k] or "").strip()[:2000])
+        if isinstance(b.get("extra"), dict):
+            cur = profile_extra()
+            for k, v in b["extra"].items():
+                if k in PROFILE_EXTRA_DEFAULT:
+                    if isinstance(v, dict) and isinstance(cur.get(k), dict):
+                        cur[k].update({kk: vv for kk, vv in v.items() if kk in PROFILE_EXTRA_DEFAULT[k]})
+                    else:
+                        cur[k] = v
+            set_setting("profile_extra", json.dumps(cur, ensure_ascii=False))
         if "favorites" in b:
             ids = [int(i) if i else None for i in (b["favorites"] or [])][:4]
             set_setting("favorites", json.dumps(ids))
         return profile()
 
-    def save_avatar(self, b):
+    def save_banner(self, b):
+        if b.get("remove"):
+            for old in BASE.glob("banner.*"):
+                old.unlink(missing_ok=True)
+            return {"banner": None}
+        r = self.save_avatar(b, stem="banner")
+        return {"banner": banner_url()}
+
+    def save_avatar(self, b, stem="avatar"):
         import base64
         m = re.match(r"data:image/(png|jpe?g|webp|gif);base64,(.+)", b.get("data") or "", re.S)
         if not m:
@@ -1529,11 +1882,15 @@ class Handler(BaseHTTPRequestHandler):
         data = base64.b64decode(m.group(2))
         if len(data) > 8_000_000:
             raise ValueError("Image trop lourde (8 Mo max).")
-        for old in BASE.glob("avatar.*"):
+        for old in BASE.glob(f"{stem}.*"):
             old.unlink(missing_ok=True)
         ext = {"jpeg": "jpg"}.get(m.group(1), m.group(1))
-        (BASE / f"avatar.{ext}").write_bytes(data)
+        (BASE / f"{stem}.{ext}").write_bytes(data)
         return {"avatar": avatar_url()}
+
+    def reset_ttb(self, gid):
+        with conn() as con:
+            con.execute("UPDATE games SET ttb_source=NULL WHERE id=? AND ttb_source='manuel'", (gid,))
 
     # -- listes
     def lists_all(self):
@@ -1699,8 +2056,7 @@ def system_info():
     return {"windows": IS_WIN, "autostart": autostart_enabled(), "window": bool(app_browser())}
 
 
-def quit_app():
-    """Ferme proprement : les sessions en cours sont enregistrées, puis le programme s'arrête."""
+def finalize_sessions():
     with watcher.lock, conn() as con:
         for a in watcher.active.values():
             mins = int((datetime.now() - a["start"]).total_seconds() // 60)
@@ -1709,8 +2065,116 @@ def quit_app():
             else:
                 con.execute("UPDATE sessions SET end=?, minutes=? WHERE id=?", (now(), mins, a["sid"]))
         watcher.active.clear()
+
+
+def quit_app():
+    """Ferme proprement : les sessions en cours sont enregistrées, puis le programme s'arrête."""
+    finalize_sessions()
     threading.Timer(0.3, QUIT.set).start()
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- mises à jour automatiques
+
+REPO = "uknw-4/gameLauncher"
+UPDATABLE = {"gamelauncher.py", "index.html", "LISEZMOI.txt", "gamelauncher.ico", "icon.png", "VERSION", "gameLauncher.exe"}
+SERVER = None
+UPDATE = {"current": None, "latest": None, "available": False, "notes": "", "url": None, "checked_at": None,
+          "state": "idle", "error": None}
+
+
+def local_version():
+    try:
+        return (BASE / "VERSION").read_text(encoding="utf-8").strip() or "0"
+    except OSError:
+        return "0"
+
+
+def vtuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or "0")) or (0,)
+
+
+def check_update():
+    UPDATE["current"] = local_version()
+    data = http_json(f"https://api.github.com/repos/{REPO}/releases/latest", 20)
+    latest = (data.get("tag_name") or "").lstrip("vV")
+    asset = next((a for a in data.get("assets", []) if a["name"].lower().endswith(".zip")), None)
+    UPDATE.update(latest=latest, url=asset["browser_download_url"] if asset else None,
+                  notes=(data.get("body") or "").split("\n---")[0].strip(), checked_at=now(),
+                  available=bool(asset) and vtuple(latest) > vtuple(UPDATE["current"]))
+    return dict(UPDATE)
+
+
+def restart_app():
+    """Relance gameLauncher (après une mise à jour) sans rouvrir de fenêtre."""
+    def go():
+        time.sleep(0.5)
+        finalize_sessions()
+        if SERVER:
+            SERVER.shutdown()
+            SERVER.server_close()
+        exe, args = launch_command()
+        subprocess.Popen([exe, *args, "--background"], cwd=str(BASE),
+                         creationflags=0x08000000 if IS_WIN else 0, close_fds=True)
+        os._exit(0)
+    threading.Thread(target=go, daemon=True).start()
+
+
+def apply_update():
+    """Télécharge la dernière version et remplace uniquement les fichiers de l'appli.
+    Ta base de données, tes images et ton avatar ne sont jamais touchés."""
+    import io, zipfile
+    if not UPDATE.get("url"):
+        check_update()
+    if not UPDATE.get("available"):
+        return {"ok": False, "message": "Tu as déjà la dernière version."}
+    UPDATE["state"] = "downloading"
+    try:
+        data = http_get(UPDATE["url"], 120)
+        z = zipfile.ZipFile(io.BytesIO(data))
+        if "gamelauncher.py" not in {os.path.basename(n) for n in z.namelist()}:
+            raise ValueError("Archive de mise à jour invalide.")
+        for n in z.namelist():
+            name = os.path.basename(n)
+            if name not in UPDATABLE or n.endswith("/"):
+                continue
+            target, tmp = BASE / name, BASE / (name + ".new")
+            tmp.write_bytes(z.read(n))
+            try:
+                os.replace(tmp, target)
+            except OSError:
+                pass  # fichier verrouillé (rare) : il sera remplacé au prochain démarrage
+        UPDATE["state"] = "restarting"
+        print(f"[{now()}] Mise à jour {UPDATE['current']} → {UPDATE['latest']}")
+        restart_app()
+        return {"ok": True}
+    except Exception as e:
+        UPDATE.update(state="error", error=str(e))
+        raise ValueError(f"Mise à jour impossible : {e}")
+
+
+def finish_pending_files():
+    for f in BASE.glob("*.new"):
+        try:
+            os.replace(f, BASE / f.name[:-4])
+        except OSError:
+            pass
+
+
+class Updater(threading.Thread):
+    """Vérifie les mises à jour au démarrage puis toutes les 6 h, et les installe si l'option est active."""
+    daemon = True
+
+    def run(self):
+        time.sleep(8)
+        while True:
+            try:
+                check_update()
+                if UPDATE["available"] and get_setting("auto_update", "1") == "1" and not watcher.active:
+                    apply_update()
+            except Exception as e:
+                print("Mises à jour :", e)
+            time.sleep(6 * 3600)
 
 
 def server_running(url):
@@ -1732,9 +2196,11 @@ def main():
         if not no_window:
             open_window(url)
         return
+    finish_pending_files()
     init_db()
+    global SERVER
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+        server = SERVER = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:
         print(f"Le port {PORT} est déjà utilisé par un autre programme.")
         return
@@ -1742,7 +2208,10 @@ def main():
     covers_worker.start()
     covers_worker.event.set()
     ach_worker.start()
+    ttb_worker.start()
+    queue_missing_ttb()
     SteamSync().start()
+    Updater().start()
     if get_setting("steam_api_key"):  # au démarrage : succès des jeux jamais synchronisés
         with conn() as con:
             ach_worker.add([r["id"] for r in con.execute(

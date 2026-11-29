@@ -28,7 +28,7 @@ jobs:
       - name: Préparer le zip
         run: |
           mkdir -p dist/gameLauncher
-          cp gameLauncher.exe gamelauncher.py index.html LISEZMOI.txt gamelauncher.ico icon.png dist/gameLauncher/
+          cp gameLauncher.exe gamelauncher.py index.html LISEZMOI.txt gamelauncher.ico icon.png VERSION dist/gameLauncher/
           cd dist && zip -r gameLauncher.zip gameLauncher
 
       - name: Publier la release

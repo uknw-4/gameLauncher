@@ -36,10 +36,31 @@ TEMPS DE JEU MÊME QUAND L'APPLI EST FERMÉE
   désinstallés. Toutes les 30 minutes, il compare : le temps joué pendant que
   gameLauncher était fermé est ajouté comme une session « Steam ».
 
-SUCCÈS STEAM
-  Une fois ton compte Steam connecté (Réglages), chaque jeu a un onglet
-  « Succès » : ceux que tu as, ceux qui restent, et leur rareté. Ton profil
-  affiche tes derniers succès et les plus rares.
+SUCCÈS
+  Chaque jeu a un onglet « Succès ». Pour les jeux Steam, la liste complète
+  (icônes, rareté) est récupérée sans rien régler : tu coches ceux que tu as.
+  Avec ton compte Steam connecté (Réglages), ils se cochent tout seuls.
+  Pour les autres jeux (WoW Forever, PS5…), crée tes propres succès.
+
+TEMPS POUR FINIR
+  L'onglet « Aperçu » d'un jeu indique combien d'heures il faut pour finir
+  l'histoire, l'histoire + les extras, et le 100 % (source : HowLongToBeat),
+  et combien il t'en reste. Tu peux aussi entrer ces durées à la main.
+
+PROFIL
+  « Modifier le profil » : photo, pseudo, pronoms, statut, bio, liens (Steam,
+  Discord, Twitch, YouTube, Instagram…), genres et plateformes préférés,
+  couleur de l'appli, bannière (affiche d'un jeu ou ta propre image) et
+  sections à afficher. Le profil montre aussi ton année en jeu et tes badges.
+
+JOUEURS EN LIGNE
+  En haut de l'appli : le nombre de personnes qui ont gameLauncher ouvert.
+  Seul un identifiant anonyme est partagé. Désactivable dans Réglages.
+
+MISES À JOUR
+  gameLauncher se met à jour tout seul depuis GitHub, sans réinstaller.
+  Tes données (jeux, notes, sessions, images) ne sont jamais touchées.
+  Réglable dans Réglages > Application.
 
 WOW FOREVER
   Détecté automatiquement dans le dossier World of Warcraft\_forever_.

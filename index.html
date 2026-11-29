@@ -53,8 +53,51 @@ nav button.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:0 1px
 .optrow div{flex:1}
 .optrow b{display:block;font-size:14.5px}
 .optrow small{color:var(--muted);font-size:13px}
+.pron{font:500 15px var(--font);color:var(--muted);letter-spacing:0;margin-left:6px}
+.pstatus{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid var(--line2);font-size:13.5px}
+.plinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.plinks a,.plinks span{font-size:12.5px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);text-decoration:none;color:#d7dce6}
+.plinks a:hover{border-color:var(--a1);color:var(--text)}
+.ptags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ptag{font-size:11.5px;padding:2px 9px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--muted)}
+.ptag.plat{color:var(--a2);background:color-mix(in srgb,var(--a1) 14%,transparent)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches button{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer}
+.swatches button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge-c{padding:14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);text-align:center;opacity:.4;filter:grayscale(1)}
+.badge-c.got{opacity:1;filter:none;border-color:color-mix(in srgb,var(--a1) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--a1) 12%,transparent),var(--surface))}
+.badge-c i{font-style:normal;font-size:28px;display:block}
+.badge-c b{display:block;font-size:13.5px;margin-top:4px}
+.badge-c small{color:var(--muted);font-size:11.5px}
+.yr{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+.yr-main{position:relative;border-radius:var(--r);overflow:hidden;min-height:150px;background:#171b24;display:flex;align-items:flex-end}
+.yr-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yr-main::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.85))}
+.yr-main div{position:relative;z-index:1;padding:14px 16px}
+.yr-main small{color:var(--a2);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.yr-main b{display:block;font:700 19px var(--head)}
+.yr-cells{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.yr-cells div{background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);padding:12px}
+.yr-cells b{display:block;font:700 18px var(--head)}
+.yr-cells span{font-size:12px;color:var(--muted)}
+.achph{width:40px;height:40px;border-radius:7px;display:grid;place-items:center;background:var(--surface2);flex:none}
+.ttb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.ttb div{background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px}
+.ttb div.on{border-color:color-mix(in srgb,var(--a1) 55%,transparent)}
+.ttb b{display:block;font:700 19px var(--head)}
+.ttb span{font-size:12px;color:var(--muted)}
+.ttbbar{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:12px 0 6px;position:relative}
+.ttbbar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.achs .ck{width:22px;height:22px;accent-color:var(--a1);flex:none;cursor:pointer}
+.achs li.custom .tx b::after{content:"perso";margin-left:8px;font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--muted);font-weight:600}
+.updbar{position:fixed;bottom:18px;right:18px;z-index:60;background:rgba(16,19,26,.95);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;max-width:340px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .25s}
+.updbar b{display:block;margin-bottom:4px}
+.updbar p{margin:0 0 10px;color:var(--muted);font-size:13px;white-space:pre-wrap;max-height:120px;overflow:auto}
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
 .bye h1{font:800 34px var(--head);margin:0 0 6px}
+.online{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:5px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.online i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good)}
 .live{display:flex;align-items:center;gap:9px;background:rgba(62,226,160,.1);color:var(--good);border:1px solid rgba(62,226,160,.3);padding:6px 14px 6px 10px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
 .live img{width:22px;height:22px;border-radius:6px;object-fit:cover}
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);animation:pulse 1.4s infinite}
@@ -135,7 +178,7 @@ h2.sec a:hover{color:var(--a2)}
 .recent6 .stars{font-size:11px;margin-top:5px;display:block;text-align:center}
 
 /* cartes larges « en cours » */
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,1fr);gap:16px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,calc((100% - 32px) / 3));gap:16px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .wide{position:relative;aspect-ratio:16/8;border-radius:var(--r);overflow:hidden;cursor:pointer;background:#161a23;scroll-snap-align:start;box-shadow:0 0 0 1px var(--line) inset,0 10px 30px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .wide img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .wide:hover img{transform:scale(1.06)}
@@ -336,6 +379,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
 .gd .poster{box-shadow:0 0 0 1px rgba(255,255,255,.1) inset,0 24px 50px rgba(0,0,0,.7);cursor:default;border-radius:12px}
 .gd .poster:hover{transform:none}
 .gd h2{margin:96px 0 6px;font:800 34px var(--head);letter-spacing:-1px;line-height:1.08;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.gd h2.sec{margin:0 0 14px;font:600 12px var(--font);letter-spacing:1.6px;text-shadow:none;line-height:1.5}
 .gd .sub{color:#c3c9d5;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .gd .sub span+span::before{content:"·";margin-right:8px;color:var(--dim)}
 .side-actions{display:flex;flex-direction:column;gap:6px;margin-top:12px}
@@ -413,6 +457,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
       <button data-p="reglages">Réglages</button>
     </nav>
     <div class="spacer"></div>
+    <div id="online" class="online hidden" title="Joueurs qui ont gameLauncher ouvert en ce moment"><i></i><span></span></div>
     <div id="live" class="live hidden"></div>
     <button class="btn primary" onclick="openAdd()">＋ Ajouter</button>
     <button class="btn ghost quitb" onclick="quitApp()" title="Quitter gameLauncher (arrête aussi le chrono)">⏻</button>
@@ -486,7 +531,8 @@ const thumb = c => `<span class="th">${c ? `<img src="${esc(c)}" alt="" onerror=
 /* ======================================================= navigation */
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.p));
 window.addEventListener("scroll", () => $("#hdr").classList.toggle("solid", scrollY > 40 || !STATE.banner), {passive:true});
-function go(p){ STATE.page = p; location.hash = p; render(); window.scrollTo(0,0); }
+function go(p){ STATE.page = p; if(location.hash.slice(1) !== p) location.hash = p; render(); window.scrollTo(0,0); }
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1) || "profil"; if(h !== STATE.page){ STATE.page = h; render(); window.scrollTo(0,0); } });
 async function render(){
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === STATE.page || (b.dataset.p === "listes" && STATE.page.startsWith("liste-"))));
   STATE.banner = STATE.page === "profil";
@@ -505,27 +551,50 @@ async function render(){
 async function loadGames(){ GAMES = await api("GET","/api/games"); return GAMES; }
 
 /* ======================================================= PROFIL */
+const ACCENTS = {orange:["#ff6a3d","#ffb03b"], violet:["#8b5cf6","#e879f9"], bleu:["#3b82f6","#22d3ee"], vert:["#10b981","#a3e635"],
+  rose:["#f43f5e","#fb7185"], or:["#f59e0b","#fde047"], rouge:["#ef4444","#f97316"], glace:["#60a5fa","#c4b5fd"]};
+function applyAccent(name){
+  const [a,b] = ACCENTS[name] || ACCENTS.orange, r = document.documentElement.style;
+  r.setProperty("--a1", a); r.setProperty("--a2", b); r.setProperty("--grad", `linear-gradient(135deg,${a} 0%,${b} 100%)`);
+  try{ localStorage.setItem("gl_accent", name); }catch(e){}
+}
+try{ applyAccent(localStorage.getItem("gl_accent") || "orange"); }catch(e){}
+const LINKS = {steam:["Steam","https://steamcommunity.com/id/"], discord:["Discord",""], twitch:["Twitch","https://twitch.tv/"], youtube:["YouTube","https://youtube.com/@"],
+  instagram:["Instagram","https://instagram.com/"], x:["X","https://x.com/"], site:["Site",""]};
+const LINK_ICON = {steam:"🎮", discord:"💬", twitch:"📺", youtube:"▶️", instagram:"📸", x:"𝕏", site:"🔗"};
+const GENRES = ["Action","Aventure","RPG","JRPG","MMO","FPS","Battle royale","Stratégie","Simulation","Sport","Course","Combat","Plateforme","Metroidvania","Roguelike","Soulslike","Horreur","Survie","Puzzle","Indé","Cosy","Monde ouvert","Narratif","Coop","Compétitif","Rythme"];
+function linkHref(k, v){ v = (v||"").trim(); if(!v) return null; if(/^https?:\/\//i.test(v)) return v; const base = (LINKS[k]||[])[1]; return base ? base + v.replace(/^@/,"") : null; }
+
 async function renderProfile(){
   const p = await api("GET","/api/profile");
-  const c = p.counts, bd = p.backdrop;
+  const c = p.counts, bd = p.backdrop, x = p.extra, sec = x.sections || {};
+  applyAccent(x.accent);
   const initial = (p.username||"?").trim()[0]?.toUpperCase() || "?";
   const hist = []; let max = 1;
   for(let v = 0.5; v <= 5; v += 0.5){ const n = p.ratings[v.toFixed(1)] || 0; hist.push([v,n]); max = Math.max(max,n); }
   const rated = hist.reduce((a,[,n]) => a+n, 0);
   const avg = rated ? (hist.reduce((a,[v,n]) => a+v*n, 0)/rated).toFixed(1).replace(".",",") : null;
+  const bannerImg = x.banner_mode === "custom" && p.banner ? p.banner : (bd ? bd.hero : null);
+  const links = Object.entries(x.links||{}).filter(([,v]) => v && v.trim());
+  const yr = p.year_recap, gotBadges = p.badges.filter(b => b.got).length;
   $("#app").innerHTML = `
-  <div class="backdrop ${bd ? "" : "none"}">
-    ${bd ? `<img src="${esc(bd.hero)}" alt="">` : ""}
+  <div class="backdrop ${bannerImg ? "" : "none"}">
+    ${bannerImg ? `<img src="${esc(bannerImg)}" alt="">` : ""}
     <button class="btn small pick" onclick="pickBackdrop()">🖼 Changer la bannière</button>
-    ${bd ? `<span class="credit">${esc(bd.name)}</span>` : ""}
+    ${bannerImg && x.banner_mode !== "custom" && bd ? `<span class="credit">${esc(bd.name)}</span>` : ""}
   </div>
   <div class="prof-head">
     <div class="avatar" style="${p.avatar ? `background-image:url('${p.avatar}')` : ""}">${p.avatar ? "" : esc(initial)}</div>
     <div class="prof-id">
-      <h1>${esc(p.username)}</h1>
+      <h1>${esc(p.username)}${x.pronouns ? ` <small class="pron">${esc(x.pronouns)}</small>` : ""}</h1>
+      ${x.status ? `<div class="pstatus">${esc(x.status)}</div>` : ""}
       ${p.location ? `<div class="loc">📍 ${esc(p.location)}</div>` : ""}
       ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
-      <div class="row"><button class="btn small" onclick="editProfile()">Modifier le profil</button></div>
+      ${links.length ? `<div class="plinks">${links.map(([k,v]) => { const h = linkHref(k,v); return h
+          ? `<a href="${esc(h)}" target="_blank" title="${esc(LINKS[k][0])}">${LINK_ICON[k]} ${esc(LINKS[k][0])}</a>`
+          : `<span title="${esc(LINKS[k][0])}">${LINK_ICON[k]} ${esc(v)}</span>`; }).join("")}</div>` : ""}
+      ${(x.genres||[]).length || (x.platforms||[]).length ? `<div class="ptags">${(x.platforms||[]).map(t => `<span class="ptag plat">${esc(t)}</span>`).join("")}${(x.genres||[]).map(t => `<span class="ptag">${esc(t)}</span>`).join("")}</div>` : ""}
+      <div class="row"><button class="btn small" onclick="editProfile()">✎ Modifier le profil</button></div>
     </div>
     <div class="counters">
       <div onclick="go('jeux')"><b>${c.games}</b><span>Jeux</span></div>
@@ -536,27 +605,46 @@ async function renderProfile(){
       <div onclick="go('listes')"><b>${c.lists}</b><span>Listes</span></div>
     </div>
   </div>
-  ${p.playing.length ? `<section style="margin-bottom:40px">
+  ${sec.playing !== false && p.playing.length ? `<section style="margin-bottom:40px">
     <h2 class="sec">En ce moment <a onclick="STATE.status='en_cours';go('jeux')">Tout voir</a></h2>
     <div class="rail">${p.playing.map(g => wide(g, "En cours")).join("")}</div></section>` : ""}
   <div class="prof-cols">
     <div>
-      <section>
+      ${sec.favorites !== false ? `<section>
         <h2 class="sec">Jeux favoris <a onclick="pickFavorite(0)">Modifier</a></h2>
         <div class="fav4">${p.favorites.map((g,i) => g ? `<div>${poster(g,{ov:true})}</div>` : `<div onclick="pickFavorite(${i})">${poster(null)}</div>`).join("")}</div>
         ${p.favorites.every(g => !g) ? `<p class="empty">Choisis les 4 jeux qui te représentent le mieux.</p>` : ""}
-      </section>
-      <section>
+      </section>` : ""}
+      ${sec.year !== false && (yr.minutes || yr.games) ? `<section>
+        <h2 class="sec">Ton année ${p.year}</h2>
+        <div class="yr">
+          <div class="yr-main">${yr.top && (yr.top.hero || yr.top.cover) ? `<img src="${esc(yr.top.hero || yr.top.cover)}" alt="">` : ""}
+            <div><small>Jeu de l'année</small><b>${yr.top ? esc(yr.top.name) : "–"}</b></div></div>
+          <div class="yr-cells">
+            <div><b>${fmtHours(yr.minutes)}</b><span>de sessions</span></div>
+            <div><b>${yr.games}</b><span>jeux joués</span></div>
+            <div><b>${yr.finished}</b><span>terminés</span></div>
+            <div><b>${yr.days}</b><span>jours de jeu</span></div>
+            ${yr.achievements ? `<div><b>${yr.achievements}</b><span>succès</span></div>` : ""}
+            ${yr.best_month ? `<div><b style="text-transform:capitalize">${MONTHS[yr.best_month-1]}</b><span>meilleur mois</span></div>` : ""}
+          </div>
+        </div>
+      </section>` : ""}
+      ${sec.activity !== false ? `<section>
         <h2 class="sec">Activité récente <a onclick="go('journal')">Tout voir</a></h2>
         ${p.recent.length ? `<div class="recent6">${p.recent.map(g => `<div>${poster(g,{ov:true})}${stars(g.rating)}</div>`).join("")}</div>`
           : `<p class="empty box">Lance un jeu en laissant gameLauncher ouvert, ou ajoute une session à la main dans le Journal.</p>`}
-      </section>
-      ${p.last_achievements.length ? `<section>
+      </section>` : ""}
+      ${sec.achievements !== false && p.last_achievements.length ? `<section>
         <h2 class="sec">Derniers succès <a onclick="STATE.sort='ach';go('jeux')">${c.perfect ? `${c.perfect} jeu${c.perfect>1?"x":""} à 100 %` : "Par jeu"}</a></h2>
         <div class="achrow">${p.last_achievements.slice(0,6).map(a => `<div class="achcard" onclick="openGame(${a.game_id})" title="${esc(a.description)}">
-          <img src="${esc(a.icon)}" alt=""><div><b>${esc(a.name)}</b><small>${esc(a.game)} · ${ago(fromUnix(a.unlock_time))}</small></div></div>`).join("")}</div>
+          ${a.icon ? `<img src="${esc(a.icon)}" alt="">` : `<span class="achph">🏆</span>`}<div><b>${esc(a.name)}</b><small>${esc(a.game)} · ${ago(fromUnix(a.unlock_time))}</small></div></div>`).join("")}</div>
       </section>` : ""}
-      <section>
+      ${sec.badges !== false ? `<section>
+        <h2 class="sec">Badges <a>${gotBadges} / ${p.badges.length}</a></h2>
+        <div class="badges">${p.badges.map(b => `<div class="badge-c ${b.got ? "got" : ""}" title="${esc(b.desc)}"><i>${b.icon}</i><b>${esc(b.title)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+      </section>` : ""}
+      ${sec.reviews !== false ? `<section>
         <h2 class="sec">Critiques récentes <a onclick="STATE.sort='review';go('jeux')">Toutes</a></h2>
         ${p.reviews.length ? p.reviews.map(g => `
           <div class="review">${poster(g)}
@@ -564,86 +652,139 @@ async function renderProfile(){
               <div class="row" style="gap:8px">${stars(g.rating,"big")} ${stBadge(g.status)}</div>
               <p>${esc(g.review)}</p></div>
           </div>`).join("") : `<p class="empty box">Ouvre un jeu et écris ce que tu en as pensé.</p>`}
-      </section>
+      </section>` : ""}
     </div>
     <aside>
-      <section class="card-s">
+      ${sec.ratings !== false ? `<section class="card-s">
         <h2 class="sec">Notes <a>${rated} noté${rated>1?"s":""}</a></h2>
         <div class="hist">${hist.map(([v,n]) => `<div style="height:${n/max*100}%" data-tip="${n} × ${starsTxt(v)}"></div>`).join("")}</div>
         <div class="hist-l"><span>★</span><span>★★★★★</span></div>
         ${avg ? `<div class="hist-avg"><b>${avg}</b> / 5 de moyenne</div>` : ""}
-      </section>
-      ${p.rare_achievements.length ? `<section class="card-s">
+      </section>` : ""}
+      ${sec.achievements !== false && p.rare_achievements.length ? `<section class="card-s">
         <h2 class="sec">Succès les plus rares</h2>
         <ul class="diary-mini">${p.rare_achievements.map(a => `<li onclick="openGame(${a.game_id})" title="${esc(a.description)}">
-          <span class="th" style="width:26px;aspect-ratio:1"><img src="${esc(a.icon)}" alt=""></span><span class="n">${esc(a.name)}<br><small style="color:var(--dim)">${esc(a.game)}</small></span>
+          <span class="th" style="width:26px;aspect-ratio:1">${a.icon ? `<img src="${esc(a.icon)}" alt="">` : ""}</span><span class="n">${esc(a.name)}<br><small style="color:var(--dim)">${esc(a.game)}</small></span>
           <span class="m" style="color:var(--a2)">${a.percent.toFixed(1).replace(".",",")} %</span></li>`).join("")}</ul>
       </section>` : ""}
-      <section class="card-s">
+      ${sec.diary !== false ? `<section class="card-s">
         <h2 class="sec">Journal <a onclick="go('journal')">Tout</a></h2>
         ${p.diary.length ? `<ul class="diary-mini">${p.diary.map(s => `
           <li onclick="openGame(${s.game_id})"><span class="d">${new Date(s.start).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</span>
           ${thumb(s.cover_file ? "/covers/" + s.cover_file : null)}<span class="n">${esc(s.name)}</span><span class="m">${fmtMin(s.minutes)}</span></li>`).join("")}</ul>`
           : `<p class="empty">Aucune session pour l'instant.</p>`}
-      </section>
-      <section class="card-s">
+      </section>` : ""}
+      ${sec.lists !== false ? `<section class="card-s">
         <h2 class="sec">Listes <a onclick="go('listes')">Toutes</a></h2>
         ${p.lists.length ? p.lists.map(l => `
           <div class="side-list" onclick="go('liste-${l.id}')">${stack(l.covers, l.names)}
           <div><b>${esc(l.name)}</b><span>${l.count} jeu${l.count>1?"x":""}</span></div></div>`).join("")
           : `<p class="empty">Crée ta première liste : « Mes meilleurs RPG », « À finir en 2027 »…</p>`}
-      </section>
+      </section>` : ""}
       <section class="card-s">
         <h2 class="sec">À jouer</h2>
         <div class="row"><button class="btn small" onclick="STATE.status='backlog';go('jeux')">Backlog · ${c.backlog}</button>
         <button class="btn small" onclick="STATE.status='wishlist';go('jeux')">Envies · ${c.wishlist}</button></div>
+        ${c.backlog_ttb ? `<p style="color:var(--muted);font-size:13px;margin:12px 0 0">⏳ Environ <b style="color:var(--text)">${fmtHours(c.backlog_ttb)}</b> pour finir l'histoire de ${c.backlog_ttb_n} jeu${c.backlog_ttb_n>1?"x":""} de ton backlog.</p>` : ""}
       </section>
     </aside>
   </div>`;
 }
 
 async function pickBackdrop(){
-  const all = (await loadGames()).filter(g => g.hero);
+  const [all, p] = await Promise.all([loadGames(), api("GET","/api/profile")]);
+  const withArt = all.filter(g => g.hero);
   modal(`<div class="box-in"><h2 style="margin-top:0">Bannière du profil</h2>
-    <p style="color:var(--muted);margin:0">Choisis l'affiche d'un de tes jeux pour le haut de ton profil.</p>
-    <input class="input" id="bdQ" placeholder="Filtrer…" style="width:100%;margin-top:14px" oninput="window._drawBd()">
+    <div class="row" style="margin-bottom:14px">
+      <label class="btn">⬆ Importer une image<input type="file" accept="image/*" class="hidden" onchange="uploadBanner(this)"></label>
+      ${p.banner ? `<button class="btn ghost" onclick="useCustomBanner()">Utiliser mon image</button><button class="btn ghost danger" onclick="removeBanner()">Supprimer mon image</button>` : ""}
+    </div>
+    <p style="color:var(--muted);margin:0">…ou choisis l'affiche d'un de tes jeux :</p>
+    <input class="input" id="bdQ" placeholder="Filtrer…" style="width:100%;margin-top:12px" oninput="window._drawBd()">
     <div class="artgrid" id="bdG"></div></div>`);
   window._drawBd = () => {
     const q = ($("#bdQ").value||"").toLowerCase();
-    $("#bdG").innerHTML = all.filter(g => g.name.toLowerCase().includes(q)).slice(0,60).map(g => `<div onclick="window._setBd(${g.id})"><img src="${esc(g.hero)}" loading="lazy" alt=""><span>${esc(g.name)}</span></div>`).join("")
+    $("#bdG").innerHTML = withArt.filter(g => g.name.toLowerCase().includes(q)).slice(0,60).map(g => `<div onclick="window._setBd(${g.id})"><img src="${esc(g.hero)}" loading="lazy" alt=""><span>${esc(g.name)}</span></div>`).join("")
       || `<p class="empty">Aucune affiche pour l'instant — elles se téléchargent après le scan ou l'import Steam.</p>`;
   };
-  window._setBd = async id => { await api("POST","/api/profile",{backdrop_game:String(id)}); closeModal(); render(); };
+  window._setBd = async id => { await api("POST","/api/profile",{backdrop_game:String(id), extra:{banner_mode:"game"}}); closeModal(); render(); };
   window._drawBd();
 }
+function readImage(input, cb){ const f = input.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(f); }
+function uploadBanner(input){ readImage(input, async data => { try{ await api("POST","/api/profile/banner",{data}); await api("POST","/api/profile",{extra:{banner_mode:"custom"}}); closeModal(); render(); toast("Bannière mise à jour"); }catch(e){ fail(e); } }); }
+async function useCustomBanner(){ await api("POST","/api/profile",{extra:{banner_mode:"custom"}}); closeModal(); render(); }
+async function removeBanner(){ await api("POST","/api/profile/banner",{remove:true}); await api("POST","/api/profile",{extra:{banner_mode:"game"}}); closeModal(); render(); }
+
+const SECTION_LABELS = {playing:"En ce moment", favorites:"Jeux favoris", year:"Ton année", activity:"Activité récente", achievements:"Succès",
+  badges:"Badges", reviews:"Critiques", ratings:"Notes", diary:"Journal", lists:"Listes"};
 function editProfile(){
   api("GET","/api/profile").then(p => {
+    const x = p.extra; window._pf = JSON.parse(JSON.stringify(x));
     modal(`<div class="box-in"><h2 style="margin-top:0">Modifier le profil</h2>
-      <div class="row" style="gap:18px;margin-bottom:18px">
-        <div class="avatar" id="avPrev" style="width:84px;height:84px;font-size:30px;${p.avatar ? `background-image:url('${p.avatar}')` : ""}">${p.avatar ? "" : esc((p.username||"?")[0])}</div>
-        <label class="btn">Changer la photo<input type="file" accept="image/*" class="hidden" onchange="uploadAvatar(this)"></label>
+      <div class="tabs2" id="pfTabs" style="margin-top:6px"><button data-t="id" class="on">Identité</button><button data-t="links">Liens</button><button data-t="taste">Goûts</button><button data-t="look">Apparence</button><button data-t="secs">Sections</button></div>
+      <div data-pane="id">
+        <div class="row" style="gap:18px;margin-bottom:16px">
+          <div class="avatar" id="avPrev" style="width:84px;height:84px;font-size:30px;${p.avatar ? `background-image:url('${p.avatar}')` : ""}">${p.avatar ? "" : esc((p.username||"?")[0])}</div>
+          <label class="btn">Changer la photo<input type="file" accept="image/*" class="hidden" onchange="uploadAvatar(this)"></label>
+        </div>
+        <div class="row" style="align-items:flex-start">
+          <div class="field" style="flex:2"><label>Pseudo</label><input class="input" id="pfName" value="${esc(p.username)}"></div>
+          <div class="field" style="flex:1"><label>Pronoms</label><input class="input" id="pfPron" value="${esc(x.pronouns)}" placeholder="il/lui…"></div>
+        </div>
+        <div class="field"><label>Statut</label><input class="input" id="pfStatus" value="${esc(x.status)}" maxlength="80" placeholder="ex. En plein raid sur WoW Forever 🛡️"></div>
+        <div class="field"><label>Lieu</label><input class="input" id="pfLoc" value="${esc(p.location)}" placeholder="Optionnel"></div>
+        <div class="field"><label>Bio</label><textarea class="input" id="pfBio" rows="4" placeholder="Quelques mots sur toi et tes jeux">${esc(p.bio)}</textarea></div>
       </div>
-      <div class="field"><label>Pseudo</label><input class="input" id="pfName" value="${esc(p.username)}"></div>
-      <div class="field"><label>Lieu</label><input class="input" id="pfLoc" value="${esc(p.location)}" placeholder="Optionnel"></div>
-      <div class="field"><label>Bio</label><textarea class="input" id="pfBio" rows="4" placeholder="Quelques mots sur toi et tes jeux">${esc(p.bio)}</textarea></div>
-      <div class="row"><button class="btn primary" onclick="saveProfile()">Enregistrer</button><button class="btn ghost" onclick="closeModal()">Annuler</button></div>
+      <div data-pane="links" class="hidden">
+        <p style="color:var(--muted);margin:0 0 12px;font-size:14px">Un pseudo ou une adresse complète. Laisse vide pour masquer.</p>
+        ${Object.entries(LINKS).map(([k,[l]]) => `<div class="field"><label>${LINK_ICON[k]} ${l}</label><input class="input" data-link="${k}" value="${esc((x.links||{})[k]||"")}"></div>`).join("")}
+      </div>
+      <div data-pane="taste" class="hidden">
+        <div class="field"><label>Genres préférés</label><div class="chips" id="pfGenres" style="margin:0">${GENRES.map(gn => `<button class="chip ${(x.genres||[]).includes(gn)?"on":""}" data-v="${esc(gn)}">${esc(gn)}</button>`).join("")}</div></div>
+        <div class="field" style="margin-top:14px"><label>Mes plateformes</label><div class="chips" id="pfPlats" style="margin:0">${PLATFORMS.map(pl => `<button class="chip ${(x.platforms||[]).includes(pl)?"on":""}" data-v="${esc(pl)}">${esc(pl)}</button>`).join("")}</div></div>
+      </div>
+      <div data-pane="look" class="hidden">
+        <div class="field"><label>Couleur de l'appli</label><div class="swatches" id="pfAccent">${Object.entries(ACCENTS).map(([k,[a,b]]) => `<button title="${k}" data-v="${k}" class="${x.accent===k?"on":""}" style="background:linear-gradient(135deg,${a},${b})"></button>`).join("")}</div></div>
+        <div class="field" style="margin-top:10px"><label>Bannière</label><div class="row"><button class="btn small" onclick="pickBackdrop()">🖼 Choisir la bannière</button></div></div>
+      </div>
+      <div data-pane="secs" class="hidden">
+        <p style="color:var(--muted);margin:0 0 8px;font-size:14px">Choisis ce qui s'affiche sur ton profil.</p>
+        ${Object.entries(SECTION_LABELS).map(([k,l]) => `<div class="optrow"><div><b>${l}</b></div><label class="switch"><input type="checkbox" data-sec="${k}" ${(x.sections||{})[k] !== false ? "checked" : ""}><span></span></label></div>`).join("")}
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn primary" onclick="saveProfile()">Enregistrer</button><button class="btn ghost" onclick="closeModal()">Annuler</button></div>
     </div>`, "sm");
+    document.querySelectorAll("#pfTabs button").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#pfTabs button").forEach(y => y.classList.toggle("on", y===b));
+      document.querySelectorAll("#box [data-pane]").forEach(pn => pn.classList.toggle("hidden", pn.dataset.pane !== b.dataset.t));
+    });
+    document.querySelectorAll("#pfGenres .chip, #pfPlats .chip").forEach(ch => ch.onclick = () => ch.classList.toggle("on"));
+    document.querySelectorAll("#pfAccent button").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#pfAccent button").forEach(y => y.classList.toggle("on", y===b));
+      window._pf.accent = b.dataset.v; applyAccent(b.dataset.v);
+    });
+    STATE.afterClose = () => { applyAccent(window._pfSaved || x.accent); window._pfSaved = null; render(); };
   }).catch(fail);
 }
 async function saveProfile(){
-  try{ await api("POST","/api/profile",{username:$("#pfName").value, location:$("#pfLoc").value, bio:$("#pfBio").value}); closeModal(); render(); toast("Profil enregistré"); }catch(e){ fail(e); }
+  const pf = window._pf;
+  const extra = {
+    pronouns: $("#pfPron").value, status: $("#pfStatus").value, accent: pf.accent,
+    links: Object.fromEntries([...document.querySelectorAll("[data-link]")].map(i => [i.dataset.link, i.value.trim()])),
+    genres: [...document.querySelectorAll("#pfGenres .chip.on")].map(c => c.dataset.v),
+    platforms: [...document.querySelectorAll("#pfPlats .chip.on")].map(c => c.dataset.v),
+    sections: Object.fromEntries([...document.querySelectorAll("[data-sec]")].map(i => [i.dataset.sec, i.checked])),
+  };
+  try{ await api("POST","/api/profile",{username:$("#pfName").value, location:$("#pfLoc").value, bio:$("#pfBio").value, extra});
+    window._pfSaved = pf.accent; closeModal(); toast("Profil enregistré"); }catch(e){ fail(e); }
 }
 function uploadAvatar(input){
-  const f = input.files[0]; if(!f) return;
-  const rd = new FileReader();
-  rd.onload = async () => {
-    try{ const r = await api("POST","/api/profile/avatar",{data: rd.result});
+  readImage(input, async data => {
+    try{ const r = await api("POST","/api/profile/avatar",{data});
       const a = $("#avPrev"); a.style.backgroundImage = `url('${r.avatar}')`; a.textContent = ""; toast("Photo mise à jour");
-      STATE.afterClose = () => render();
     }catch(e){ fail(e); }
-  };
-  rd.readAsDataURL(f);
+  });
 }
+
 async function pickFavorite(slot){
   const p = await api("GET","/api/profile");
   const ids = p.favorites.map(g => g ? g.id : null);
@@ -690,7 +831,7 @@ async function renderLibrary(){
     <div class="search"><input class="input" id="q" placeholder="Rechercher dans ta ludothèque…" value="${esc(STATE.q)}"></div>
     <select class="input" id="plat"><option value="">Toutes plateformes</option>${plats.map(p => `<option ${STATE.platform===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
     <select class="input" id="sort">
-      ${[["name","Nom"],["rating","Note"],["time","Temps de jeu"],["two","2 dernières semaines"],["recent","Joué récemment"],["ach","Succès (%)"],["added","Ajout récent"],["review","Avec critique"]].map(([v,l]) => `<option value="${v}" ${STATE.sort===v?"selected":""}>Tri : ${l}</option>`).join("")}
+      ${[["name","Nom"],["rating","Note"],["time","Temps de jeu"],["two","2 dernières semaines"],["recent","Joué récemment"],["ach","Succès (%)"],["short","Le plus court à finir"],["added","Ajout récent"],["review","Avec critique"]].map(([v,l]) => `<option value="${v}" ${STATE.sort===v?"selected":""}>Tri : ${l}</option>`).join("")}
     </select>
     <select class="input" id="inst"><option value="">Installés ou non</option><option value="yes" ${STATE.installed==="yes"?"selected":""}>Installés</option><option value="no" ${STATE.installed==="no"?"selected":""}>Non installés</option></select>
     <div class="seg" id="seg"><button data-z="normal" class="${STATE.size==="normal"?"on":""}">▦</button><button data-z="big" class="${STATE.size==="big"?"on":""}">▢</button></div>
@@ -718,6 +859,7 @@ function drawGrid(){
     time: (a,b) => playTime(b) - playTime(a),
     recent: (a,b) => lastPlayed(b).localeCompare(lastPlayed(a)),
     two: (a,b) => twoWeeks(b) - twoWeeks(a),
+    short: (a,b) => (a.ttb_main || 1e9) - (b.ttb_main || 1e9),
     ach: (a,b) => (achPct(b) ?? -1) - (achPct(a) ?? -1),
     added: (a,b) => b.added_at.localeCompare(a.added_at),
     review: (a,b) => (b.reviewed_at||"").localeCompare(a.reviewed_at||""),
@@ -764,7 +906,7 @@ async function openGame(id){
               ${lastPlayed(g) ? `<div><b>${ago(lastPlayed(g))}</b><span>dernière partie</span></div>` : ""}
             </div>
           </div>
-          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button>${g.steam_appid ? `<button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button>` : ""}<button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
+          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button><button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button><button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
           <div data-pane="ovw"><p class="empty">Chargement…</p></div>
           <div data-pane="ach" class="hidden"><p class="empty">Chargement…</p></div>
           <div data-pane="rev" class="hidden">
@@ -836,7 +978,23 @@ async function loadOverview(g){
       ["Dernière partie", st.last_played ? fmtDate(st.last_played) : "–"],
     ];
     if(st.ach_total) cells.push(["Succès", `${st.ach_unlocked||0} / ${st.ach_total}`]);
-    pane.innerHTML = `
+    const G = await api("GET",`/api/games/${g.id}`);
+    const played = st.total, ttbMain = G.ttb_main, ttbAny = G.ttb_main || G.ttb_extra || G.ttb_complete;
+    const ttbHtml = `<div style="margin-bottom:20px">
+      <h2 class="sec">Temps pour finir <a onclick="editTtb(${g.id})">Modifier</a></h2>
+      ${ttbAny ? `<div class="ttb">
+          <div class="${played >= (G.ttb_main||1e9) ? "on" : ""}"><b>${G.ttb_main ? fmtHours(G.ttb_main) : "–"}</b><span>Histoire</span></div>
+          <div class="${played >= (G.ttb_extra||1e9) ? "on" : ""}"><b>${G.ttb_extra ? fmtHours(G.ttb_extra) : "–"}</b><span>Histoire + extras</span></div>
+          <div class="${played >= (G.ttb_complete||1e9) ? "on" : ""}"><b>${G.ttb_complete ? fmtHours(G.ttb_complete) : "–"}</b><span>100 %</span></div></div>
+        ${ttbMain ? `<div class="ttbbar"><i style="width:${Math.min(100, played/ttbMain*100)}%"></i></div>
+          <p style="margin:0;color:var(--muted);font-size:13px">${played >= ttbMain ? `Tu as joué ${fmtHours(played)} : de quoi avoir fini l'histoire.` : `Tu as joué ${fmtHours(played)}, il reste environ <b style="color:var(--text)">${fmtHours(ttbMain - played)}</b> pour finir l'histoire.`}</p>` : ""}
+        <p style="margin:6px 0 0;color:var(--dim);font-size:12px">Source : ${esc(G.ttb_source || "–")}${G.ttb_id ? ` · <a class="lnk" href="https://howlongtobeat.com/game/${G.ttb_id}" target="_blank">voir sur HowLongToBeat</a>` : ""}</p>`
+      : `<p class="empty" style="padding:6px 0">${G.ttb_checked_at ? "Durée inconnue pour ce jeu." : "Recherche de la durée…"}
+          <a class="lnk" href="#" onclick="fetchTtb(${g.id});return false">Chercher</a> · <a class="lnk" href="#" onclick="editTtb(${g.id});return false">Entrer à la main</a>
+          · <a class="lnk" href="https://howlongtobeat.com/?q=${encodeURIComponent(g.name)}" target="_blank">HowLongToBeat</a></p>`}
+    </div>`;
+    if(!ttbAny && !G.ttb_checked_at) setTimeout(() => fetchTtb(g.id, true), 50);
+    pane.innerHTML = ttbHtml + `
       <div class="gstats">${cells.map(([l,v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
       ${st.sessions ? `<div class="two-in">
         <div><h2 class="sec">12 dernières semaines</h2>
@@ -851,33 +1009,76 @@ async function loadOverview(g){
 }
 async function loadAchievements(g, refresh){
   const pane = document.querySelector('[data-pane="ach"]'); if(!pane) return;
-  pane.innerHTML = `<p class="empty">${refresh ? "Synchronisation avec Steam…" : "Chargement…"}</p>`;
+  pane.innerHTML = `<p class="empty">${refresh ? "Récupération de la liste…" : "Chargement…"}</p>`;
   try{
     let d = await api(refresh ? "POST" : "GET", `/api/games/${g.id}/achievements`);
-    if(!refresh && !d.synced_at){ pane.innerHTML = `<p class="empty">Synchronisation avec Steam…</p>`; d = await api("POST",`/api/games/${g.id}/achievements`); }
-    if(!d.total){ pane.innerHTML = `<p class="empty">Ce jeu n'a pas de succès Steam.</p>`; return; }
-    const pct = Math.round(100*(d.unlocked||0)/d.total);
-    window._ach = d.items; window._achF = window._achF || "all";
-    pane.innerHTML = `
-      <div class="row" style="justify-content:space-between"><div><b style="font:700 20px var(--head)">${d.unlocked||0} / ${d.total}</b> <span style="color:var(--muted)">succès · ${pct} %</span></div>
-        <div class="row" style="gap:6px"><div class="seg" id="achF"><button data-f="all">Tous</button><button data-f="got">Débloqués</button><button data-f="lock">À faire</button></div>
-        <button class="btn small ghost" id="achR" title="Synchroniser avec Steam">⟳</button></div></div>
-      <div class="achbar"><i style="width:${pct}%"></i></div>
-      <ul class="achs" id="achL"></ul>
-      <p style="color:var(--dim);font-size:12px;margin:10px 0 0">Mis à jour ${ago(d.synced_at)}. Le pourcentage indique la part des joueurs Steam qui l'ont débloqué.</p>`;
-    const draw = () => {
-      document.querySelectorAll("#achF button").forEach(b => b.classList.toggle("on", b.dataset.f === window._achF));
-      const list = window._ach.filter(a => window._achF === "all" || (window._achF === "got" ? a.achieved : !a.achieved));
-      $("#achL").innerHTML = list.map(a => `<li class="${a.achieved ? "" : "lock"}">
-        <img src="${esc(a.achieved ? a.icon : (a.icon_gray || a.icon))}" alt="" loading="lazy">
-        <div class="tx"><b>${esc(a.name)}</b><small>${a.hidden && !a.achieved && !a.description ? "Succès caché" : esc(a.description)}</small>
-          ${a.achieved && a.unlock_time ? `<small style="color:var(--good)">Débloqué le ${fmtDate(fromUnix(a.unlock_time))}</small>` : ""}</div>
-        <div class="rar ${a.percent !== null && a.percent < 5 ? "ultra" : ""}">${a.percent !== null ? `<b>${a.percent.toFixed(1).replace(".",",")} %</b>des joueurs` : ""}</div></li>`).join("") || `<li class="empty">Rien ici.</li>`;
-    };
-    document.querySelectorAll("#achF button").forEach(b => b.onclick = () => { window._achF = b.dataset.f; draw(); });
-    $("#achR").onclick = () => loadAchievements(g, true);
-    draw();
+    if(!refresh && !d.synced_at && d.steam){
+      pane.innerHTML = `<p class="empty">Récupération de la liste des succès sur Steam…</p>`;
+      try{ d = await api("POST",`/api/games/${g.id}/achievements`); }catch(e){ toast(e.message, true); }
+    }
+    drawAchievements(g, d);
   }catch(e){ pane.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+function drawAchievements(g, d){
+  const pane = document.querySelector('[data-pane="ach"]'); if(!pane) return;
+  const total = d.items.length, got = d.items.filter(a => a.achieved).length, pct = total ? Math.round(100*got/total) : 0;
+  const auto = d.items.some(a => a.source === "steam_api");
+  window._ach = d.items; window._achF = window._achF || "all"; window._achQ = "";
+  const tabBtn = document.querySelector('[data-t="ach"]'); if(tabBtn) tabBtn.textContent = total ? `Succès · ${got}/${total}` : "Succès";
+  pane.innerHTML = `
+    ${total ? `<div class="row" style="justify-content:space-between"><div><b style="font:700 20px var(--head)">${got} / ${total}</b> <span style="color:var(--muted)">succès · ${pct} %</span></div>
+      <div class="row" style="gap:6px"><input class="input" id="achQ" placeholder="Chercher…" style="padding:5px 10px;width:140px"><div class="seg" id="achF"><button data-f="all">Tous</button><button data-f="got">Débloqués</button><button data-f="lock">À faire</button></div>
+      ${d.steam ? `<button class="btn small ghost" id="achR" title="Recharger depuis Steam">⟳</button>` : ""}</div></div>
+      <div class="achbar"><i style="width:${pct}%"></i></div>
+      <p style="color:var(--dim);font-size:12.5px;margin:-6px 0 8px">${auto ? "Synchronisés automatiquement avec ton compte Steam." : "Coche les succès que tu as débloqués."} Le % indique la part des joueurs qui l'ont.</p>
+      <ul class="achs" id="achL"></ul>`
+    : `<p class="empty box">${d.steam ? "Aucun succès Steam trouvé pour ce jeu." : "Pas de liste officielle pour ce jeu."} Tu peux créer tes propres objectifs ci-dessous.</p>`}
+    <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">＋ Ajouter un succès perso</summary>
+      <div class="row" style="margin-top:10px"><input class="input" id="caN" placeholder="Nom (ex. Atteindre le niveau 60)" style="flex:1"><input class="input" id="caD" placeholder="Description (optionnel)" style="flex:1">
+      <button class="btn small" id="caB">Ajouter</button></div></details>`;
+  const draw = () => {
+    document.querySelectorAll("#achF button").forEach(b => b.classList.toggle("on", b.dataset.f === window._achF));
+    const q = (window._achQ||"").toLowerCase();
+    const list = window._ach.filter(a => (window._achF === "all" || (window._achF === "got" ? a.achieved : !a.achieved)) && (!q || (a.name + " " + a.description).toLowerCase().includes(q)));
+    $("#achL").innerHTML = list.map(a => { const manual = a.source !== "steam_api"; return `<li class="${a.achieved ? "" : "lock"} ${a.source === "custom" ? "custom" : ""}">
+      ${manual ? `<input type="checkbox" class="ck" data-k="${esc(a.apiname)}" ${a.achieved ? "checked" : ""} title="Débloqué ?">` : ""}
+      ${a.icon ? `<img src="${esc(a.achieved ? a.icon : (a.icon_gray || a.icon))}" alt="" loading="lazy">` : `<span class="achph">🏆</span>`}
+      <div class="tx"><b>${esc(a.name)}</b><small>${a.hidden && !a.achieved && !a.description ? "Succès caché" : esc(a.description)}</small>
+        ${a.achieved && a.unlock_time ? `<small style="color:var(--good)">Débloqué le ${fmtDate(fromUnix(a.unlock_time))}</small>` : ""}</div>
+      ${a.source === "custom" ? `<button class="x" data-del="${esc(a.apiname)}" title="Supprimer">×</button>` : ""}
+      <div class="rar ${a.percent !== null && a.percent < 5 ? "ultra" : ""}">${a.percent !== null && a.percent !== undefined ? `<b>${a.percent.toFixed(1).replace(".",",")} %</b>des joueurs` : ""}</div></li>`; }).join("") || `<li class="empty">Rien ici.</li>`;
+    document.querySelectorAll("#achL .ck").forEach(ck => ck.onchange = async () => {
+      try{ const r = await api("POST",`/api/games/${g.id}/achievements/toggle`,{apiname:ck.dataset.k, achieved:ck.checked}); drawAchievements(g, r); }catch(e){ fail(e); }
+    });
+    document.querySelectorAll("#achL [data-del]").forEach(x => x.onclick = async () => {
+      try{ drawAchievements(g, await api("POST",`/api/games/${g.id}/achievements/custom-delete`,{apiname:x.dataset.del})); }catch(e){ fail(e); }
+    });
+  };
+  if(total){
+    document.querySelectorAll("#achF button").forEach(b => b.onclick = () => { window._achF = b.dataset.f; draw(); });
+    $("#achQ").oninput = e => { window._achQ = e.target.value; draw(); };
+    if($("#achR")) $("#achR").onclick = () => loadAchievements(g, true);
+    draw();
+  }
+  $("#caB").onclick = async () => {
+    try{ drawAchievements(g, await api("POST",`/api/games/${g.id}/achievements/custom`,{name:$("#caN").value, description:$("#caD").value})); toast("Succès ajouté"); }catch(e){ fail(e); }
+  };
+}
+async function fetchTtb(id, silent){
+  try{ const G = await api("POST",`/api/games/${id}/ttb/fetch`); if(!silent || G.ttb_main || G.ttb_extra) reopenTab(id,"ovw"); if(!silent && !G.ttb_main && !G.ttb_extra) toast("Durée introuvable : tu peux l'entrer à la main.", true); }
+  catch(e){ if(!silent) fail(e); }
+}
+async function editTtb(id){
+  const G = await api("GET",`/api/games/${id}`), h = m => m ? Math.round(m/6)/10 : "";
+  modal(`<div class="box-in"><h2 style="margin-top:0">Temps pour finir</h2>
+    <p style="color:var(--muted);margin:0 0 14px;font-size:14px">En heures. Trouve les valeurs sur <a class="lnk" href="https://howlongtobeat.com/?q=${encodeURIComponent(G.name)}" target="_blank">HowLongToBeat</a>.</p>
+    <div class="row"><div class="field" style="flex:1"><label>Histoire</label><input class="input" id="tM" type="number" step="0.5" value="${h(G.ttb_main)}"></div>
+    <div class="field" style="flex:1"><label>+ Extras</label><input class="input" id="tE" type="number" step="0.5" value="${h(G.ttb_extra)}"></div>
+    <div class="field" style="flex:1"><label>100 %</label><input class="input" id="tC" type="number" step="0.5" value="${h(G.ttb_complete)}"></div></div>
+    <div class="row"><button class="btn primary" id="tS">Enregistrer</button><button class="btn ghost" id="tA">Chercher automatiquement</button></div></div>`, "sm");
+  STATE.afterClose = () => reopenTab(id,"ovw");
+  $("#tS").onclick = async () => { try{ await api("POST",`/api/games/${id}/ttb`,{main:$("#tM").value, extra:$("#tE").value, complete:$("#tC").value}); closeModal(); }catch(e){ fail(e); } };
+  $("#tA").onclick = async () => { closeModal(); STATE.afterClose = null; fetchTtb(id); };
 }
 function setupRate(g){
   const el = $("#rate"), spans = [...el.children];
@@ -1124,7 +1325,7 @@ async function renderStats(){
 
 /* ======================================================= RÉGLAGES */
 async function renderSettings(){
-  const [s, sys] = await Promise.all([api("GET","/api/settings"), api("GET","/api/system").catch(() => ({}))]);
+  const [s, sys, upd] = await Promise.all([api("GET","/api/settings"), api("GET","/api/system").catch(() => ({})), api("GET","/api/update").catch(() => ({}))]);
   $("#app").innerHTML = `
     <div class="pagehead"><div><h1 class="page">Réglages</h1><p>Connexions, scan et chrono.</p></div></div>
     <div class="panel">
@@ -1154,16 +1355,22 @@ async function renderSettings(){
       Crée un compte sur <a href="https://rawg.io/apidocs" target="_blank" class="lnk">rawg.io/apidocs</a> puis copie ta clé.</p>
       <div class="field"><label>Clé RAWG</label><input class="input" id="rawg" type="password" value="${esc(s.rawg_key)}"></div>
       <div class="row"><button class="btn" onclick="saveSettings().then(() => toast('Enregistré'))">Enregistrer</button>
-        <button class="btn ghost" onclick="api('POST','/api/covers/refresh').then(() => toast('Recherche des images manquantes lancée'))">Chercher les jaquettes et affiches manquantes</button></div>
+        <button class="btn ghost" onclick="api('POST','/api/covers/refresh').then(() => toast('Recherche des images manquantes lancée'))">Chercher les jaquettes et affiches manquantes</button>
+        <button class="btn ghost" onclick="api('POST','/api/ttb/all').then(r => toast(r.queued + ' jeux : recherche des durées lancée'))">⏳ Chercher les durées de jeu</button></div>
     </div>
     <div class="panel">
-      <h3>Application</h3>
+      <h3>Application <small style="color:var(--dim);font-weight:500;font-size:13px">version ${esc(upd.current || "?")}</small></h3>
       <p>Quand tu fermes la fenêtre, gameLauncher continue de tourner discrètement pour chronométrer tes jeux. Pour l'arrêter complètement, utilise le bouton ⏻ en haut à droite.</p>
       ${sys.windows ? `
       <div class="optrow"><div><b>Lancer avec Windows</b><small>Démarre gameLauncher en arrière-plan à l'allumage du PC, pour ne rater aucune session.</small></div>
         <label class="switch"><input type="checkbox" id="autoSt" ${sys.autostart ? "checked" : ""}><span></span></label></div>
       <div class="optrow"><div><b>Raccourcis</b><small>Icône gameLauncher sur le Bureau et dans le menu Démarrer.</small></div>
         <button class="btn small" onclick="api('POST','/api/system/shortcuts').then(() => toast('Raccourcis créés')).catch(fail)">Recréer les raccourcis</button></div>` : ""}
+      <div class="optrow"><div><b>Afficher les joueurs en ligne</b><small>Compte les personnes qui ont gameLauncher ouvert. Seul un identifiant anonyme est partagé, via un relais public gratuit.</small></div>
+        <label class="switch"><input type="checkbox" id="presT" ${presenceEnabled() ? "checked" : ""}><span></span></label></div>
+      <div class="optrow"><div><b>Mises à jour automatiques</b><small>${upd.available ? `Version ${esc(upd.latest)} disponible.` : "Installe tout seul les nouvelles versions publiées sur GitHub (tes données ne sont jamais touchées)."}</small></div>
+        ${upd.available ? `<button class="btn small primary" onclick="applyUpdate()">Mettre à jour</button>` : `<button class="btn small" onclick="checkUpdate(this)">Vérifier</button>`}
+        <label class="switch"><input type="checkbox" id="autoUp" ${upd.auto !== false ? "checked" : ""}><span></span></label></div>
       <div class="optrow"><div><b>Quitter gameLauncher</b><small>Ferme l'appli et arrête le chrono.</small></div>
         <button class="btn small danger" onclick="quitApp()">⏻ Quitter</button></div>
     </div>
@@ -1173,6 +1380,10 @@ async function renderSettings(){
       <p>Détection : ${s.psutil ? `<span class="ok">rapide (psutil)</span>` : `standard — optionnel : <code>pip install psutil</code> pour la rendre plus légère`}.</p>
       <p style="margin:0">Base de données : <code>${esc(s.db)}</code></p>
     </div>`;
+  const pt = $("#presT");
+  if(pt) pt.onchange = () => { try{ localStorage.setItem("gl_presence", pt.checked ? "1" : "0"); }catch(e){} pt.checked ? startPresence() : stopPresence(); };
+  const au = $("#autoUp");
+  if(au) au.onchange = () => api("POST","/api/update/auto",{on:au.checked}).then(() => toast(au.checked ? "Mises à jour automatiques activées" : "Mises à jour automatiques désactivées"));
   const a = $("#autoSt");
   if(a) a.onchange = () => api("POST","/api/system/autostart",{on:a.checked}).then(r => toast(r.autostart ? "gameLauncher démarrera avec Windows" : "Démarrage automatique désactivé")).catch(e => { a.checked = !a.checked; fail(e); });
 }
@@ -1185,6 +1396,26 @@ async function steamImport(btn){
   catch(e){ fail(e); } finally{ btn.disabled = false; btn.textContent = "Synchroniser ma bibliothèque Steam"; }
 }
 
+async function checkUpdate(btn){
+  btn.disabled = true; btn.textContent = "…";
+  try{ const u = await api("POST","/api/update/check"); toast(u.available ? `Version ${u.latest} disponible !` : "Tu as la dernière version."); render(); }
+  catch(e){ fail(e); } finally{ btn.disabled = false; btn.textContent = "Vérifier"; }
+}
+async function applyUpdate(){
+  try{ await api("POST","/api/update/apply"); }catch(e){ return fail(e); }
+  document.querySelector(".updbar")?.remove();
+  modal(`<div class="box-in" style="text-align:center"><h2 style="margin-top:0">Mise à jour en cours…</h2><p style="color:var(--muted)">gameLauncher redémarre, ça prend quelques secondes.</p></div>`, "sm");
+  const t0 = Date.now();
+  const wait = async () => { try{ await new Promise(r => setTimeout(r, 1500)); const r = await fetch("/api/live"); if(r.ok && Date.now() - t0 > 2500){ location.reload(); return; } }catch(e){} if(Date.now() - t0 < 60000) wait(); else location.reload(); };
+  wait();
+}
+function showUpdateBar(v){
+  if(document.querySelector(".updbar") || STATE.updDismissed === v) return;
+  const d = document.createElement("div"); d.className = "updbar";
+  d.innerHTML = `<b>✨ gameLauncher ${esc(v)} est disponible</b><p>Mise à jour en un clic, sans réinstaller. Tes données restent.</p>
+    <div class="row"><button class="btn small primary" onclick="applyUpdate()">Mettre à jour</button><button class="btn small ghost" onclick="STATE.updDismissed='${esc(v)}';this.closest('.updbar').remove()">Plus tard</button></div>`;
+  document.body.appendChild(d);
+}
 async function quitApp(){
   if(!confirm("Quitter gameLauncher ? Le chrono des sessions s'arrêtera aussi.")) return;
   try{ await api("POST","/api/quit"); }catch(e){}
@@ -1213,6 +1444,9 @@ async function pollLive(){
       el.textContent = `🏆 Succès : ${r.ach_done}/${r.ach_total}`;
     } else el.classList.add("hidden");
     STATE.offline = false;
+    if(r.update && r.update_state === "idle") showUpdateBar(r.update);
+    if(STATE.version && r.version && STATE.version !== r.version) location.reload();
+    STATE.version = r.version;
     if(lastPending > 0 && r.covers_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil"].includes(STATE.page)) render();
     if(STATE.achWas > 0 && r.ach_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil","stats"].includes(STATE.page)) render();
     STATE.achWas = r.ach_pending;
@@ -1221,7 +1455,52 @@ async function pollLive(){
   setTimeout(pollLive, 10000);
 }
 
+/* ======================================================= joueurs en ligne
+   Chaque appli ouverte envoie un identifiant anonyme (tiré au hasard) sur un relais MQTT public,
+   et compte les autres. Aucune donnée perso n'est envoyée. Désactivable dans Réglages. */
+const PRESENCE = {broker: "wss://broker.hivemq.com:8884/mqtt", topic: "gamelauncher-uknw4/v1/online", ttl: 100000};
+let presence = null;
+function presenceId(){
+  try{ let id = localStorage.getItem("gl_pid"); if(!id){ id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem("gl_pid", id); } return id; }
+  catch(e){ return String(Math.random()).slice(2); }
+}
+function loadScript(src){ return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+async function startPresence(){
+  if(presence) return;
+  try{ if(!window.mqtt) await loadScript("https://unpkg.com/mqtt@5/dist/mqtt.min.js"); }catch(e){ return; }
+  const id = presenceId(), seen = new Map(), me = `${PRESENCE.topic}/${id}`;
+  const client = window.mqtt.connect(PRESENCE.broker, {clientId: "gl_" + id.slice(0,18) + "_" + Math.random().toString(16).slice(2,6),
+    reconnectPeriod: 15000, connectTimeout: 15000, will: {topic: me, payload: "bye", qos: 0, retain: false}});
+  presence = {client, seen, timer: null};
+  const beat = () => client.connected && client.publish(me, String(Date.now()));
+  const draw = () => {
+    const now = Date.now();
+    for(const [k,t] of seen) if(now - t > PRESENCE.ttl) seen.delete(k);
+    seen.set(id, now);
+    const el = $("#online"); el.classList.remove("hidden");
+    el.querySelector("span").textContent = `${seen.size} en ligne`;
+  };
+  client.on("connect", () => { client.subscribe(PRESENCE.topic + "/#"); beat(); client.publish(PRESENCE.topic + "/_hello", id); draw(); });
+  client.on("message", (topic, msg) => {
+    const other = topic.slice(PRESENCE.topic.length + 1), txt = msg.toString();
+    if(other === "_hello"){ if(txt !== id) beat(); return; }
+    if(other === id) return;
+    if(txt === "bye") seen.delete(other); else seen.set(other, Date.now());
+    draw();
+  });
+  presence.timer = setInterval(() => { beat(); draw(); }, 45000);
+  window.addEventListener("beforeunload", () => { try{ client.publish(me, "bye"); client.end(true); }catch(e){} });
+}
+function stopPresence(){
+  if(!presence) return;
+  try{ presence.client.publish(`${PRESENCE.topic}/${presenceId()}`, "bye"); presence.client.end(true); }catch(e){}
+  clearInterval(presence.timer); presence = null; $("#online").classList.add("hidden");
+}
+function presenceEnabled(){ try{ return localStorage.getItem("gl_presence") !== "0"; }catch(e){ return true; } }
+if(presenceEnabled()) startPresence();
+
 STATE.page = (location.hash.slice(1) || "profil");
+api("GET","/api/profile").then(p => applyAccent(p.extra && p.extra.accent)).catch(() => {});
 loadGames().catch(() => {});
 render(); pollLive();
 api("GET","/api/games").then(g => { if(!g.length){ toast("Premier lancement : je scanne tes jeux installés…"); scanPC(null); } });

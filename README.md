@@ -9,6 +9,11 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 - **Temps de jeu même appli fermée** : synchro Steam toutes les 30 min ; le temps joué pendant que gameLauncher était fermé devient une session « Steam ».
 - **Fiche détaillée par jeu** : temps total, 2 dernières semaines, ce mois-ci, sessions, durée moyenne, plus longue session, jours joués, graphiques par semaine et par jour.
 - **Chrono automatique** : une session démarre quand un jeu installé tourne et s'arrête quand tu le quittes. Sessions manuelles possibles (PS5, Switch…).
+- **Succès sans clé API** : liste officielle Steam (icônes, rareté) à cocher, ou automatique avec le compte Steam ; succès perso pour les autres jeux.
+- **Temps pour finir** (HowLongToBeat) : histoire, extras, 100 %, et le temps qu'il te reste.
+- **Profil complet** : statut, pronoms, liens, genres, plateformes, couleur de l'appli, bannière perso, badges, bilan de l'année, sections à afficher.
+- **Joueurs en ligne** : compteur anonyme des personnes qui ont l'appli ouverte.
+- **Mises à jour automatiques** depuis les Releases GitHub, sans réinstaller.
 - **Journal**, **listes** (classées ou non) et **stats**.
 - **Catalogue** : recherche Steam sans clé ; jeux console avec une clé [RAWG](https://rawg.io/apidocs) gratuite.
 

@@ -2338,7 +2338,34 @@ def app_browser():
     return next((c for c in cands if c and os.path.isfile(c)), None)
 
 
+def native_window_exe():
+    """gameLauncher.exe récent : il ouvre une vraie fenêtre gameLauncher (WebView2) au lieu d'Edge."""
+    for c in (os.environ.get("GAMELAUNCHER_EXE"), str(BASE / "gameLauncher.exe")):
+        try:
+            if c and IS_WIN and os.path.isfile(c) and b"GL_NATIVE_WINDOW_V1" in Path(c).read_bytes():
+                return c
+        except OSError:
+            pass
+    return None
+
+
 def open_window(url):
+    exe = native_window_exe()
+    if exe:
+        proc = subprocess.Popen([exe, "--window", url], cwd=str(BASE), creationflags=0x08000000)
+
+        def fallback():  # WebView2 absent (très rare sous Windows 10/11) : fenêtre Edge comme avant
+            try:
+                if proc.wait(timeout=8) == 3:
+                    open_browser_window(url)
+            except subprocess.TimeoutExpired:
+                pass
+        threading.Thread(target=fallback, daemon=True).start()
+        return
+    open_browser_window(url)
+
+
+def open_browser_window(url):
     exe = app_browser()
     if not exe:
         webbrowser.open(url)
@@ -2504,7 +2531,14 @@ def apply_update():
             try:
                 os.replace(tmp, target)
             except OSError:
-                pass  # fichier verrouillé (rare) : il sera remplacé au prochain démarrage
+                try:  # exe en cours d'utilisation (fenêtre ouverte) : Windows permet de le renommer
+                    old = BASE / (name + ".old")
+                    if old.exists():
+                        old.unlink()
+                    os.replace(target, old)
+                    os.replace(tmp, target)
+                except OSError:
+                    pass  # il sera remplacé au prochain démarrage
         UPDATE["state"] = "restarting"
         print(f"[{now()}] Mise à jour {UPDATE['current']} → {UPDATE['latest']}")
         restart_app()
@@ -2515,6 +2549,11 @@ def apply_update():
 
 
 def finish_pending_files():
+    for f in BASE.glob("*.old"):
+        try:
+            f.unlink()
+        except OSError:
+            pass
     for f in BASE.glob("*.new"):
         try:
             os.replace(f, BASE / f.name[:-4])

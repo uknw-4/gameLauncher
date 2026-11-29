@@ -23,6 +23,7 @@ jobs:
       - name: Compiler gameLauncher.exe
         run: |
           cd launcher
+          go mod tidy
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../gameLauncher.exe .
 
       - name: Préparer le zip

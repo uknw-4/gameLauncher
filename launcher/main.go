@@ -103,6 +103,24 @@ func main() {
 			exe = e
 		}
 	}
+	appDir, appExe = dir, exe
+	if len(os.Args) > 2 && os.Args[1] == "--window" {
+		runWindow(os.Args[2])
+		return
+	}
+	if startServer(os.Args[1:]) {
+		return // gameLauncher tourne maintenant tout seul
+	}
+	if messageBox("gameLauncher", "Python est introuvable sur ce PC.\n\nInstalle Python 3 depuis python.org en cochant « Add python.exe to PATH », puis relance gameLauncher.\n\nOuvrir la page de téléchargement ?", 0x34) == 6 {
+		exec.Command("rundll32", "url.dll,FileProtocolHandler", "https://www.python.org/downloads/").Start()
+	}
+}
+
+var appDir, appExe string
+
+// startServer lance gamelauncher.py avec Python, sans fenêtre noire.
+func startServer(extra []string) bool {
+	dir, exe := appDir, appExe
 	script := filepath.Join(dir, "gamelauncher.py")
 	// pythonw = Python sans console ; on se rabat sur python si besoin
 	tries := [][]string{{"pyw", "-3"}, {"pythonw"}, {"py", "-3"}, {"python"}}
@@ -111,16 +129,14 @@ func main() {
 		if err != nil || strings.Contains(strings.ToLower(path), `\windowsapps\`) {
 			continue // ignore le faux « python » du Microsoft Store
 		}
-		args := append(append(t[1:], script), os.Args[1:]...)
+		args := append(append(append([]string{}, t[1:]...), script), extra...)
 		cmd := exec.Command(path, args...)
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GAMELAUNCHER_EXE="+exe)
 		cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}
 		if err := cmd.Start(); err == nil {
-			return // gameLauncher tourne maintenant tout seul
+			return true
 		}
 	}
-	if messageBox("gameLauncher", "Python est introuvable sur ce PC.\n\nInstalle Python 3 depuis python.org en cochant « Add python.exe to PATH », puis relance gameLauncher.\n\nOuvrir la page de téléchargement ?", 0x34) == 6 {
-		exec.Command("rundll32", "url.dll,FileProtocolHandler", "https://www.python.org/downloads/").Start()
-	}
+	return false
 }

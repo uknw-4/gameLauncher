@@ -5,7 +5,8 @@ DÉMARRER
   1. Dézippe le dossier où tu veux (ex. Documents\gameLauncher), et garde
      tous les fichiers ensemble.
   2. Double-clique sur gameLauncher.exe. L'appli s'ouvre dans sa propre
-     fenêtre, comme un vrai logiciel.
+     fenêtre, comme un vrai logiciel, avec son icône et son nom dans la
+     barre des tâches (tu peux l'y épingler).
   3. Au premier lancement, des raccourcis gameLauncher sont créés sur le
      Bureau et dans le menu Démarrer, et tes jeux Steam et WoW Forever
      sont scannés.

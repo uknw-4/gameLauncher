@@ -42,7 +42,7 @@ Tes données restent sur ta machine : `gamelauncher.db` (base SQLite), `covers/`
 
 Recompiler le lanceur : `cd launcher && GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o ../gameLauncher.exe .`
 
-La fenêtre utilise le mode application de Microsoft Edge (présent sur Windows 10/11), ou de Chrome.
+La fenêtre est une vraie fenêtre gameLauncher (WebView2, intégré à Windows 10/11), avec son icône dans la barre des tâches. Si WebView2 manque, gameLauncher ouvre une fenêtre Edge à la place.
 
 ## Publication
 

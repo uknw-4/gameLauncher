@@ -74,60 +74,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
 .swatches button{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer}
 .swatches button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.bfam{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.bfam:last-child{border:0}
-.badge-c{position:relative;padding:16px 12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden;transition:transform .2s}
-.badge-c:hover{transform:translateY(-3px)}
-.badge-c b{font-size:13.5px;margin-top:8px;line-height:1.25}
-.badge-c small{color:var(--muted);font-size:11.5px;line-height:1.3}
-.badge-c:not(.got) b{color:var(--muted)}
-.badge-c.got.bronze{background:linear-gradient(170deg,rgba(205,127,50,.16),var(--surface) 70%);border-color:rgba(205,127,50,.35)}
-.badge-c.got.argent{background:linear-gradient(170deg,rgba(220,228,240,.14),var(--surface) 70%);border-color:rgba(220,228,240,.32)}
-.badge-c.got.or{background:linear-gradient(170deg,rgba(255,201,60,.18),var(--surface) 70%);border-color:rgba(255,201,60,.42)}
-.badge-c.got.platine{background:linear-gradient(170deg,rgba(150,220,255,.16),rgba(190,150,255,.1) 45%,var(--surface) 80%);border-color:rgba(170,200,255,.45)}
-.tier-pill{margin-top:6px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 9px;border-radius:99px}
-.tier-pill.bronze{color:#f3b884;background:rgba(205,127,50,.18)}
-.tier-pill.argent{color:#e6ecf4;background:rgba(220,228,240,.14)}
-.tier-pill.or{color:#ffd86b;background:rgba(255,201,60,.16)}
-.tier-pill.platine{color:#bfe9ff;background:linear-gradient(90deg,rgba(120,210,255,.2),rgba(190,150,255,.2))}
-.bprog{width:80%;height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
-.bprog i{display:block;height:100%;background:var(--grad);border-radius:99px}
-.bnum{font-size:10.5px!important;color:var(--dim)!important}
-.tiersum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.ts{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:4px 11px 4px 5px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
-.ts b{color:var(--text)}
-
-/* médailles métalliques */
-.medal{--c1:#e7a36a;--c2:#9a5a2a;--c3:#5e3315;--hi:#ffd7b0;--glow:rgba(205,127,50,.45);
-  position:relative;width:66px;height:66px;flex:none;display:grid;place-items:center;border-radius:50%;
-  background:conic-gradient(from 200deg,var(--c1),var(--hi),var(--c2),var(--c3),var(--c2),var(--hi),var(--c1));
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.45);isolation:isolate}
-.medal::before{content:"";position:absolute;inset:6px;border-radius:50%;z-index:0;
-  background:radial-gradient(circle at 34% 28%,var(--hi),var(--c1) 38%,var(--c2) 78%,var(--c3));
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.45),inset 0 -2px 3px rgba(255,255,255,.25)}
-.medal i{position:relative;z-index:2;font-style:normal;font-size:27px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-.mwrap{position:relative}
-.mlock{position:absolute;z-index:3;right:-4px;bottom:-2px;font-style:normal;font-size:12px;background:#1a1e27;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line2)}
-.medal.argent{--c1:#dfe6ef;--c2:#97a3b4;--c3:#5c6676;--hi:#ffffff;--glow:rgba(225,232,242,.4)}
-.medal.or{--c1:#ffd25a;--c2:#d9961a;--c3:#8a5a06;--hi:#fff4c2;--glow:rgba(255,196,50,.55)}
-.medal.platine{--c1:#bdeeff;--c2:#8fb6ff;--c3:#7b5bd6;--hi:#ffffff;--glow:rgba(150,200,255,.6);border-radius:30%;
-  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
-.medal.platine::before{border-radius:0;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
-  background:radial-gradient(circle at 34% 28%,#fff,#cdefff 30%,#9fc2ff 60%,#8b6be0)}
-.medal.or,.medal.platine{width:70px;height:70px}
-.medal.got{box-shadow:inset 0 2px 2px rgba(255,255,255,.6),inset 0 -3px 5px rgba(0,0,0,.4),0 0 22px var(--glow),0 8px 20px rgba(0,0,0,.45)}
-.medal.got::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%);background-size:300% 100%;
-  mix-blend-mode:overlay;animation:shine 4s ease-in-out infinite}
-.medal.or.got::after{animation-duration:3s}
-.medal.platine.got{animation:iris 6s linear infinite}
-.medal.platine.got::after{animation-duration:2.4s;clip-path:inherit}
-.badge-c.got.platine::before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 0deg,rgba(120,210,255,.0),rgba(190,150,255,.18),rgba(120,255,220,.12),rgba(120,210,255,0));animation:spin 8s linear infinite}
-.badge-c{isolation:isolate}
-.medal:not(.got){filter:grayscale(1) brightness(.55);opacity:.75}
-.medal.mini{width:22px!important;height:22px!important}
-.medal.mini::before{inset:3px}
 @keyframes shine{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 @keyframes iris{0%{filter:hue-rotate(0deg) saturate(1.1)}50%{filter:hue-rotate(40deg) saturate(1.3)}100%{filter:hue-rotate(0deg) saturate(1.1)}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -251,22 +197,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .lcard .poster:hover{box-shadow:0 0 0 2px var(--c),0 18px 40px rgba(0,0,0,.55)}
 .cprog{height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
 .cprog i{display:block;height:100%;border-radius:99px;background:var(--c);box-shadow:0 0 8px var(--c)}
-/* badges secrets + notification de badge */
-.badge-c.secret{border-style:dashed}
-.medal.secretm{--c1:#3a4152;--c2:#262b37;--c3:#171a22;--hi:#5a6377;filter:none;opacity:1}
-.btoast{position:fixed;z-index:120;top:84px;right:22px;display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;border-radius:18px;max-width:380px;cursor:pointer;
-  background:rgba(16,19,26,.9);backdrop-filter:blur(16px);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.55);animation:btin .6s cubic-bezier(.2,1.3,.3,1) both}
-.btoast.or{border-color:rgba(255,201,60,.5);box-shadow:0 0 30px rgba(255,201,60,.25),0 20px 50px rgba(0,0,0,.55)}
-.btoast.platine{border-color:rgba(160,200,255,.6);box-shadow:0 0 34px rgba(150,200,255,.3),0 20px 50px rgba(0,0,0,.55)}
-.btoast small{display:block;color:var(--a2);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.btoast b{display:block;font:800 17px var(--head)}
-.btoast span{color:var(--muted);font-size:12.5px}
-.btoast .medal{width:56px;height:56px}
-.btoast .bt-med{animation:btmed 1s .2s cubic-bezier(.2,1.4,.3,1) both}
-.btoast.out{animation:btout .6s ease-in forwards}
-@keyframes btin{from{opacity:0;transform:translateX(60px) scale(.9)}}
-@keyframes btout{to{opacity:0;transform:translateX(60px)}}
-@keyframes btmed{from{transform:scale(.2) rotate(-160deg)}}
 /* ---------- animations : ouverture de l'appli */
 #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);
   transition:opacity .7s cubic-bezier(.2,.8,.2,1),filter .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -859,26 +789,6 @@ async function renderHub(){
     <div class="hrow">${h.added.map(g => hubPoster(g, `<small>${ago(g.added_at)}</small>`)).join("")}</div></section>`;
 }
 
-/* ======================================================= notification « nouveau badge » */
-async function checkBadges(){
-  try{
-    const p = await api("GET","/api/profile");
-    const got = p.badges.filter(b => b.got).map(b => b.id);
-    let seen = null; try{ seen = JSON.parse(localStorage.getItem("gl_badges") || "null"); }catch(e){}
-    localStorage.setItem("gl_badges", JSON.stringify(got));
-    if(!seen) return;  // premier lancement : pas de pluie de notifications
-    const fresh = p.badges.filter(b => b.got && !seen.includes(b.id));
-    fresh.slice(0, 3).forEach((b,i) => setTimeout(() => badgeToast(b), i * 2600));
-  }catch(e){}
-}
-function badgeToast(b){
-  const d = document.createElement("div"); d.className = `btoast ${b.tier}`;
-  d.innerHTML = `<div class="bt-med">${medal(b)}</div><div><small>${b.secret ? "Badge secret débloqué !" : "Nouveau badge !"}</small><b>${esc(b.title)}</b><span>${esc(b.desc)}</span></div>`;
-  d.onclick = () => { d.remove(); go("profil"); };
-  d.style.top = `${84 + document.querySelectorAll(".btoast").length * 98}px`;
-  document.body.appendChild(d); setTimeout(() => d.classList.add("out"), 5200); setTimeout(() => d.remove(), 5900);
-}
-
 /* ======================================================= PROFIL */
 const ACCENTS = {orange:["#ff6a3d","#ffb03b"], violet:["#8b5cf6","#e879f9"], bleu:["#3b82f6","#22d3ee"], vert:["#10b981","#a3e635"],
   rose:["#f43f5e","#fb7185"], or:["#f59e0b","#fde047"], rouge:["#ef4444","#f97316"], glace:["#60a5fa","#c4b5fd"]};
@@ -905,7 +815,7 @@ async function renderProfile(){
   const avg = rated ? (hist.reduce((a,[v,n]) => a+v*n, 0)/rated).toFixed(1).replace(".",",") : null;
   const bannerImg = x.banner_mode === "custom" && p.banner ? p.banner : (bd ? bd.hero : null);
   const links = Object.entries(x.links||{}).filter(([,v]) => v && v.trim());
-  const yr = p.year_recap, gotBadges = p.badges.filter(b => b.got).length;
+  const yr = p.year_recap;
   $("#app").innerHTML = `
   <div class="backdrop ${bannerImg ? "" : "none"}">
     ${bannerImg ? `<img src="${esc(bannerImg)}" alt="">` : ""}
@@ -968,12 +878,6 @@ async function renderProfile(){
         <h2 class="sec">Derniers succès <a onclick="STATE.sort='ach';go('jeux')">${c.perfect ? `${c.perfect} jeu${c.perfect>1?"x":""} à 100 %` : "Par jeu"}</a></h2>
         <div class="achrow">${p.last_achievements.slice(0,6).map(a => `<div class="achcard" onclick="openGame(${a.game_id})" title="${esc(a.description)}">
           ${a.icon ? `<img src="${esc(a.icon)}" alt="">` : `<span class="achph">🏆</span>`}<div><b>${esc(a.name)}</b><small>${esc(a.game)} · ${ago(fromUnix(a.unlock_time))}</small></div></div>`).join("")}</div>
-      </section>` : ""}
-      ${sec.badges !== false ? `<section>
-        <h2 class="sec">Badges <a onclick="showBadges()">${gotBadges} / ${p.badges.length} · Tout voir</a></h2>
-        <div class="tiersum">${["platine","or","argent","bronze"].map(t => { const all = p.badges.filter(b => b.tier === t), got = all.filter(b => b.got).length;
-          return `<span class="ts ${t}"><i class="mini medal ${t} ${got ? "got" : ""}"></i>${TIER_LABEL[t]} <b>${got}/${all.length}</b></span>`; }).join("")}</div>
-        <div class="badges">${sortBadges(p.badges).slice(0, 8).map(badgeCard).join("")}</div>
       </section>` : ""}
       ${sec.reviews !== false ? `<section>
         <h2 class="sec">Critiques récentes <a onclick="STATE.sort='review';go('jeux')">Toutes</a></h2>
@@ -1041,35 +945,13 @@ async function pickBackdrop(){
   window._setBd = async id => { await api("POST","/api/profile",{backdrop_game:String(id), extra:{banner_mode:"game"}}); closeModal(); render(); };
   window._drawBd();
 }
-const TIER_LABEL = {bronze:"Bronze", argent:"Argent", or:"Or", platine:"Platine"};
-const TIER_RANK = {bronze:0, argent:1, or:2, platine:3};
-function sortBadges(list){
-  return [...list].sort((a,b) => (b.got - a.got) || (a.got ? TIER_RANK[b.tier] - TIER_RANK[a.tier] : (b.current/b.target) - (a.current/a.target)));
-}
-function medal(b, size=""){ return `<div class="mwrap"><div class="medal ${b.tier} ${b.got ? "got" : ""} ${size}"><i>${b.icon}</i></div>${b.got ? "" : `<em class="mlock">🔒</em>`}</div>`; }
-function badgeCard(b){
-  if(b.secret && !b.got) return `<div class="badge-c secret" title="Badge secret"><div class="mwrap"><div class="medal secretm"><i>❔</i></div></div><b>Badge secret</b><small>Continue de jouer pour le découvrir…</small></div>`;
-  const pct = Math.round(100 * b.current / b.target);
-  return `<div class="badge-c ${b.got ? "got" : ""} ${b.tier}" title="${esc(b.desc)}">${medal(b)}
-    <b>${esc(b.title)}</b><small>${esc(b.desc)}</small>
-    ${b.got ? `<span class="tier-pill ${b.tier}">${TIER_LABEL[b.tier]}</span>`
-      : `<div class="bprog"><i style="width:${pct}%"></i></div><small class="bnum">${b.current.toLocaleString("fr-FR")} / ${b.target.toLocaleString("fr-FR")}</small>`}</div>`;
-}
-async function showBadges(){
-  const p = await api("GET","/api/profile");
-  const fams = [...new Set(p.badges.map(b => b.family))];
-  modal(`<div class="box-in"><h2 style="margin-top:0">Badges · ${p.badges.filter(b => b.got).length} / ${p.badges.length}</h2>
-    <div class="tiersum" style="margin-bottom:18px">${["platine","or","argent","bronze"].map(t => { const all = p.badges.filter(b => b.tier === t), got = all.filter(b => b.got).length;
-      return `<span class="ts ${t}"><i class="mini medal ${t} ${got ? "got" : ""}"></i>${TIER_LABEL[t]} <b>${got}/${all.length}</b></span>`; }).join("")}</div>
-    ${fams.map(f => `<div class="bfam">${p.badges.filter(b => b.family === f).map(badgeCard).join("")}</div>`).join("")}</div>`);
-}
 function readImage(input, cb){ const f = input.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(f); }
 function uploadBanner(input){ readImage(input, async data => { try{ await api("POST","/api/profile/banner",{data}); await api("POST","/api/profile",{extra:{banner_mode:"custom"}}); closeModal(); render(); toast("Bannière mise à jour"); }catch(e){ fail(e); } }); }
 async function useCustomBanner(){ await api("POST","/api/profile",{extra:{banner_mode:"custom"}}); closeModal(); render(); }
 async function removeBanner(){ await api("POST","/api/profile/banner",{remove:true}); await api("POST","/api/profile",{extra:{banner_mode:"game"}}); closeModal(); render(); }
 
 const SECTION_LABELS = {playing:"En ce moment", favorites:"Jeux favoris", year:"Ton année", activity:"Activité récente", achievements:"Succès",
-  badges:"Badges", reviews:"Critiques", ratings:"Notes", diary:"Journal", lists:"Listes"};
+  reviews:"Critiques", ratings:"Notes", diary:"Journal", lists:"Listes"};
 function editProfile(){
   api("GET","/api/profile").then(p => {
     const x = p.extra; window._pf = JSON.parse(JSON.stringify(x));
@@ -1890,7 +1772,7 @@ STATE.page = (location.hash.slice(1) || "accueil");
 api("GET","/api/profile").then(p => applyAccent(p.extra && p.extra.accent)).catch(() => {});
 
 
-setTimeout(checkBadges, 4000); setInterval(checkBadges, 2 * 60000);
+
 loadGames().catch(() => {});
 render().finally(endBoot); setTimeout(() => document.body.classList.contains("booting") && endBoot(), 6000); pollLive();
 api("GET","/api/games").then(g => { if(!g.length){ toast("Premier lancement : je scanne tes jeux installés…"); scanPC(null); } });

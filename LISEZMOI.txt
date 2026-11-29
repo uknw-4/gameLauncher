@@ -52,12 +52,7 @@ PROFIL
   « Modifier le profil » : photo, pseudo, pronoms, statut, bio, liens (Steam,
   Discord, Twitch, YouTube, Instagram…), genres et plateformes préférés,
   couleur de l'appli, bannière (affiche d'un jeu ou ta propre image) et
-  sections à afficher. Le profil montre aussi ton année en jeu et tes badges.
-
-BADGES
-  50 badges en bronze, argent, or et platine, dont des badges secrets
-  (leur nom reste caché tant que tu ne les as pas débloqués). Une
-  notification apparaît dès que tu en gagnes un.
+  sections à afficher. Le profil montre aussi ton année en jeu.
 
 JOUEURS EN LIGNE
   En haut de l'appli : le nombre de personnes qui ont gameLauncher ouvert.

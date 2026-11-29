@@ -1684,7 +1684,7 @@ def stats():
 PROFILE_EXTRA_DEFAULT = {
     "status": "", "pronouns": "", "accent": "orange", "genres": [], "platforms": [],
     "links": {"steam": "", "discord": "", "twitch": "", "youtube": "", "instagram": "", "x": "", "site": ""},
-    "sections": {"playing": True, "favorites": True, "badges": True, "year": True, "activity": True,
+    "sections": {"playing": True, "favorites": True, "year": True, "activity": True,
                  "achievements": True, "reviews": True, "ratings": True, "diary": True, "lists": True},
     "banner_mode": "game",   # game (affiche d'un jeu) ou custom (image importée)
 }
@@ -1707,78 +1707,6 @@ def profile_extra():
 def banner_url():
     f = next(iter(sorted(BASE.glob("banner.*"))), None)
     return f"/banner?v={int(f.stat().st_mtime)}" if f else None
-
-
-# Badges par familles : chaque palier a une difficulté (bronze, argent, or, platine)
-BADGE_FAMILIES = [
-    # (clé du compteur, emoji, [(objectif, niveau, titre, description)])
-    ("finished", "🏁", [(1, "bronze", "Première victoire", "Terminer 1 jeu"),
-                        (10, "argent", "Finisseur", "Terminer 10 jeux"),
-                        (25, "or", "Vétéran", "Terminer 25 jeux"),
-                        (50, "platine", "Légende", "Terminer 50 jeux")]),
-    ("hours", "⏱️", [(10, "bronze", "Échauffement", "10 heures de jeu"),
-                     (100, "argent", "Centurion", "100 heures de jeu"),
-                     (500, "or", "Accro", "500 heures de jeu"),
-                     (1000, "platine", "Sans sommeil", "1 000 heures de jeu")]),
-    ("games", "📚", [(25, "bronze", "Étagère", "25 jeux dans la ludothèque"),
-                     (100, "argent", "Collectionneur", "100 jeux dans la ludothèque"),
-                     (250, "or", "Musée", "250 jeux dans la ludothèque"),
-                     (500, "platine", "Archiviste", "500 jeux dans la ludothèque")]),
-    ("achievements", "🏆", [(10, "bronze", "Premiers trophées", "Débloquer 10 succès"),
-                            (100, "argent", "Chasseur de succès", "Débloquer 100 succès"),
-                            (500, "or", "Trophées en série", "Débloquer 500 succès"),
-                            (1000, "platine", "Platine", "Débloquer 1 000 succès")]),
-    ("perfect", "⭐", [(1, "argent", "Perfectionniste", "Un jeu à 100 % des succès"),
-                       (5, "or", "Complétionniste", "5 jeux à 100 %"),
-                       (10, "platine", "Maître du 100 %", "10 jeux à 100 %")]),
-    ("rare", "🦄", [(1, "or", "Rareté", "Un succès que moins de 5 % des joueurs ont")]),
-    ("ultra_rare", "💎", [(1, "platine", "Licorne", "Un succès que moins de 1 % des joueurs ont")]),
-    ("longest", "🏃", [(180, "bronze", "Longue soirée", "Une session de 3 h"),
-                       (300, "argent", "Marathonien", "Une session de 5 h"),
-                       (600, "or", "Ultra-marathon", "Une session de 10 h")]),
-    ("streak", "📅", [(3, "bronze", "Régulier", "Jouer 3 jours d'affilée"),
-                      (7, "argent", "Assidu", "Jouer 7 jours d'affilée"),
-                      (30, "or", "Inarrêtable", "Jouer 30 jours d'affilée")]),
-    ("night", "🌙", [(1, "bronze", "Noctambule", "Jouer entre 2 h et 5 h du matin"),
-                     (10, "argent", "Créature de la nuit", "10 sessions entre 2 h et 5 h")]),
-    ("reviews", "✍️", [(1, "bronze", "Premier avis", "Écrire une critique"),
-                       (5, "argent", "Critique", "Écrire 5 critiques"),
-                       (20, "or", "Plume d'or", "Écrire 20 critiques")]),
-    ("lists", "🗂️", [(1, "bronze", "Organisé", "Créer une liste"),
-                     (3, "argent", "Curateur", "Créer 3 listes")]),
-    ("platforms", "🕹️", [(2, "bronze", "Multiplateforme", "Des jeux sur 2 plateformes"),
-                         (4, "or", "Toutes les consoles", "Des jeux sur 4 plateformes")]),
-    ("max_game_hours", "❤️", [(50, "argent", "Fidèle", "50 heures sur un même jeu"),
-                              (200, "or", "Âme sœur", "200 heures sur un même jeu"),
-                              (1000, "platine", "Une vie entière", "1 000 heures sur un même jeu")]),
-    ("this_year", "🧭", [(5, "bronze", "Explorateur", "Jouer à 5 jeux différents cette année"),
-                         (15, "argent", "Globe-trotteur", "Jouer à 15 jeux différents cette année")]),
-    ("finished_year", "📆", [(3, "argent", "Bonne année", "Terminer 3 jeux cette année"),
-                             (12, "or", "Un par mois", "Terminer 12 jeux cette année")]),
-]
-BADGE_FAMILIES += [
-    ("rated", "📝", [(10, "bronze", "Noteur", "Noter 10 jeux"),
-                     (50, "argent", "Juge", "Noter 50 jeux"),
-                     (150, "or", "Jury suprême", "Noter 150 jeux")]),
-    ("favorites", "💘", [(5, "bronze", "Coups de cœur", "Mettre 5 jeux en coup de cœur")]),
-    # badges secrets : leur nom reste caché tant qu'ils ne sont pas gagnés
-    ("early_bird", "🌅", [(1, "bronze", "Lève-tôt", "Lancer une session entre 5 h et 8 h du matin")]),
-    ("harsh", "🧊", [(1, "bronze", "Critique sévère", "Donner 1 étoile ou moins à un jeu")]),
-    ("retro", "👾", [(1, "argent", "Nostalgique", "Ajouter un jeu rétro à ta ludothèque")]),
-]
-SECRET_FAMILIES = {"early_bird", "harsh", "retro", "night"}
-TIER_ORDER = {"bronze": 0, "argent": 1, "or": 2, "platine": 3}
-
-
-def compute_badges(c):
-    out = []
-    for key, icon, tiers in BADGE_FAMILIES:
-        cur = c.get(key, 0) or 0
-        for target, tier, title, desc in tiers:
-            out.append({"id": f"{key}_{target}", "family": key, "title": title, "desc": desc, "icon": icon,
-                        "tier": tier, "got": cur >= target, "current": min(cur, target), "target": target,
-                        "secret": key in SECRET_FAMILIES})
-    return out
 
 
 def best_streak(days):
@@ -1897,8 +1825,7 @@ def profile():
                             GROUP BY mo ORDER BY m DESC LIMIT 1""", (year,)).fetchone()
         yr["best_month"] = int(bm["mo"]) if bm else None
     yr["games"], yr["finished"] = counts["this_year"], counts["finished_year"]
-    badges = compute_badges(counts)
-    return {"extra": extra, "banner": banner_url(), "badges": badges, "year_recap": yr,
+    return {"extra": extra, "banner": banner_url(), "year_recap": yr,
             "playing": playing, "backdrop": backdrop if backdrop and backdrop.get("hero") else None,"username": get_setting("username", "Joueur"), "bio": get_setting("bio", ""),
             "location": get_setting("location", ""), "avatar": avatar_url(),
             "favorites": favorites, "counts": counts, "ratings": ratings,

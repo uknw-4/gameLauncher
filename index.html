@@ -237,6 +237,38 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .news-l:hover{text-decoration:underline}
 .dock button.dot::before{content:"";position:absolute;top:6px;right:16px;width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger)}
 @media (max-width:980px){ .newsl{grid-template-columns:1fr} }
+/* --- ludothèque plus vivante */
+.libhero{position:relative;margin:-28px calc(50% - 50vw) 22px;padding:46px max(24px,calc(50vw - 596px)) 30px;overflow:hidden;
+  background:radial-gradient(700px 300px at 15% 0%,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%),radial-gradient(700px 300px at 85% 10%,rgba(176,107,255,.2),transparent 70%)}
+.lh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) saturate(1.5) brightness(.5);transform:scale(1.2);opacity:.85}
+.libhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,17,.15),var(--bg) 100%)}
+.lh-in{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lh-in h1.page{font-size:38px;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.lh-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lh-pills span{font-size:13px;padding:5px 12px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);backdrop-filter:blur(8px)}
+.lh-pills b{color:var(--c)}
+.lh-strip{display:flex;align-items:flex-end;padding-right:30px}
+.lh-c{width:78px;aspect-ratio:2/3;border-radius:9px;overflow:hidden;margin-right:-26px;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1);
+  transform:rotate(calc((var(--i) - 3) * 4deg)) translateY(calc(var(--i) * 0px));transition:transform .25s cubic-bezier(.2,.8,.2,1);cursor:pointer;background:#1d2230}
+.lh-c:hover{transform:rotate(0) translateY(-10px) scale(1.08);z-index:5}
+.lh-c img{width:100%;height:100%;object-fit:cover}
+.chip.scol i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c)}
+.chip.scol.on,.chip.on[style]{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--text);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.chip.scol.on b,.chip.on[style] b{color:var(--c)}
+.chip.scol:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.toolbar{background:rgba(255,255,255,.03);backdrop-filter:blur(12px)}
+.lcard{position:relative;animation:cardin .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes cardin{from{opacity:0;transform:translateY(12px)}}
+.lcard .amb{position:absolute;left:6%;right:6%;top:6%;aspect-ratio:2/3;background:center/cover;filter:blur(22px) saturate(1.8);opacity:.28;z-index:-1;border-radius:20px;transition:opacity .3s,transform .3s}
+.lcard:hover .amb{opacity:.75;transform:scale(1.08)}
+.lcard{isolation:isolate}
+.lcard .stp{position:absolute;left:8px;top:calc((100% - 72px) * 0 + 8px);z-index:4;font-size:10px;font-weight:800;letter-spacing:.3px;padding:2px 8px;border-radius:99px;
+  color:#0b0d12;background:var(--c);box-shadow:0 2px 10px color-mix(in srgb,var(--c) 60%,transparent);pointer-events:none}
+.lcard .poster .badge{top:auto;bottom:7px;left:auto;right:7px}
+.lcard:hover .playb{opacity:1;transform:none}
+.lcard .poster:hover{box-shadow:0 0 0 2px var(--c),0 18px 40px rgba(0,0,0,.55)}
+.cprog{height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.cprog i{display:block;height:100%;border-radius:99px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
 .bye h1{font:800 34px var(--head);margin:0 0 6px}
 .online{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:5px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
@@ -1118,9 +1150,28 @@ async function renderLibrary(){
   const counts = {}; GAMES.forEach(g => counts[g.status] = (counts[g.status]||0) + 1);
   const plats = [...new Set(GAMES.map(g => g.platform))];
   const total = GAMES.reduce((a,g) => a + playTime(g), 0);
+  const feat = [...GAMES].filter(g => g.hero).sort((a,b) => (b.status === "en_cours") - (a.status === "en_cours") || lastPlayed(b).localeCompare(lastPlayed(a)))[0];
+  const strip = [...GAMES].filter(g => g.cover).sort((a,b) => lastPlayed(b).localeCompare(lastPlayed(a))).slice(0, 7);
+  const done = (counts.termine||0) + (counts.complete||0), installed = GAMES.filter(g => g.installed).length;
+  const achT = GAMES.reduce((a,g) => a + (g.ach_total||0), 0), achU = GAMES.reduce((a,g) => a + (g.ach_unlocked||0), 0);
   $("#app").innerHTML = `
-  <div class="pagehead"><div style="flex:1"><h1 class="page">Ma ludothèque</h1><p>${GAMES.length} jeux · ${fmtHours(total)} de jeu</p></div>
-    <button class="btn" id="scanBtn" onclick="scanPC(this)">⟳ Scanner mon PC</button></div>
+  <div class="libhero">
+    ${feat ? `<img class="lh-bg" src="${esc(feat.hero)}" alt="">` : ""}
+    <div class="lh-in">
+      <div>
+        <h1 class="page">Ma ludothèque</h1>
+        <div class="lh-pills">
+          <span style="--c:#64b3ff">🎮 <b>${GAMES.length}</b> jeux</span>
+          <span style="--c:#ff9f43">⏱️ <b>${fmtHours(total)}</b> de jeu</span>
+          <span style="--c:#3ee2a0">💾 <b>${installed}</b> installés</span>
+          <span style="--c:#ffb03b">🏁 <b>${done}</b> terminés</span>
+          ${achT ? `<span style="--c:#d18bff">🏆 <b>${Math.round(100*achU/achT)} %</b> des succès</span>` : ""}
+        </div>
+        <button class="btn" id="scanBtn" onclick="scanPC(this)" style="margin-top:16px">⟳ Scanner mon PC</button>
+      </div>
+      <div class="lh-strip">${strip.map((g,i) => `<div class="lh-c" style="--i:${i}" onclick="openGame(${g.id})"><img src="${esc(g.cover)}" alt="" title="${esc(g.name)}"></div>`).join("")}</div>
+    </div>
+  </div>
   <div class="toolbar">
     <div class="search"><input class="input" id="q" placeholder="Rechercher dans ta ludothèque…" value="${esc(STATE.q)}"></div>
     <select class="input" id="plat"><option value="">Toutes plateformes</option>${plats.map(p => `<option ${STATE.platform===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
@@ -1131,8 +1182,8 @@ async function renderLibrary(){
     <div class="seg" id="seg"><button data-z="normal" class="${STATE.size==="normal"?"on":""}">▦</button><button data-z="big" class="${STATE.size==="big"?"on":""}">▢</button></div>
   </div>
   <div class="chips">
-    <button class="chip ${!STATE.status?"on":""}" data-s="">Tous <b>${GAMES.length}</b></button>
-    ${Object.keys(STATUS).map(s => `<button class="chip ${STATE.status===s?"on":""}" data-s="${s}">${STATUS[s]} <b>${counts[s]||0}</b></button>`).join("")}
+    <button class="chip ${!STATE.status?"on":""}" data-s="" style="--c:#eef0f5">Tous <b>${GAMES.length}</b></button>
+    ${Object.keys(STATUS).map(s => `<button class="chip scol ${STATE.status===s?"on":""}" data-s="${s}" style="--c:${STATUS_COLOR[s]}"><i></i>${STATUS[s]} <b>${counts[s]||0}</b></button>`).join("")}
   </div>
   <div class="grid ${STATE.size==="big"?"big":""}" id="grid"></div>`;
   $("#q").oninput = e => { STATE.q = e.target.value; drawGrid(); };
@@ -1160,11 +1211,18 @@ function drawGrid(){
   };
   if(STATE.sort === "review") list = list.filter(g => g.review && g.review.trim());
   list.sort(sorters[STATE.sort] || sorters.name);
-  $("#grid").innerHTML = list.length ? list.map(g => `
-    <div class="card">${poster(g,{badge:true,fav:true,ov:true})}
+  $("#grid").innerHTML = list.length ? list.map((g,i) => {
+    const prog = g.ttb_main ? Math.min(100, playTime(g)/g.ttb_main*100) : (achPct(g) ?? null);
+    const progTip = g.ttb_main ? `${fmtHours(playTime(g))} / ${fmtHours(g.ttb_main)} pour l'histoire` : (achPct(g) !== null ? `${achPct(g)} % des succès` : "");
+    return `<div class="card lcard" style="--c:${STATUS_COLOR[g.status]};--d:${Math.min(i,24)*18}ms">
+      ${g.cover ? `<div class="amb" style="background-image:url('${esc(g.cover)}')"></div>` : ""}
+      ${poster(g,{badge:true,fav:true,ov:true})}
+      <span class="stp" title="${STATUS[g.status]}">${STATUS[g.status]}</span>
+      ${playBtn(g,"sm")}
       <div class="meta"><div class="t" title="${esc(g.name)}">${esc(g.name)}</div>
-      <div class="s">${g.rating ? stars(g.rating) : stBadge(g.status)}${playTime(g) ? `<span>${fmtHours(playTime(g))}</span>` : ""}${achPct(g) !== null ? `<span class="trophy" title="${g.ach_unlocked}/${g.ach_total} succès">🏆 ${achPct(g)} %</span>` : ""}${g.installed ? `<span class="dot" title="Installé"></span>` : ""}</div></div>
-    </div>`).join("")
+      <div class="s">${g.rating ? stars(g.rating) : ""}${playTime(g) ? `<span>${fmtHours(playTime(g))}</span>` : ""}${achPct(g) !== null ? `<span class="trophy" title="${g.ach_unlocked}/${g.ach_total} succès">🏆 ${achPct(g)} %</span>` : ""}${g.installed ? `<span class="dot" title="Installé"></span>` : ""}</div>
+      ${prog !== null ? `<div class="cprog" title="${esc(progTip)}"><i style="width:${prog}%"></i></div>` : ""}</div>
+    </div>`; }).join("")
     : `<div class="empty box" style="grid-column:1/-1">${GAMES.length ? "Aucun jeu ne correspond." : "Ta ludothèque est vide. Clique « Scanner mon PC », importe ta bibliothèque Steam dans Réglages, ou ajoute un jeu."}</div>`;
 }
 async function scanPC(btn){

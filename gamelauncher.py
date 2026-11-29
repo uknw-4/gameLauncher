@@ -701,6 +701,7 @@ def _save_scanned(items):
                         (1 if r["install_dir"] and os.path.isdir(r["install_dir"]) else 0, r["id"]))
     covers_worker.event.set()
     queue_missing_ttb()
+    queue_achievement_lists()
     return added, updated
 
 
@@ -874,8 +875,9 @@ def _steam_sync(use_api=True):
         updated += 1
     set_setting("steam_last_sync", t)
     covers_worker.event.set()
-    if owned:
+    if owned and ach_auto():
         ach_worker.add_all()
+    queue_achievement_lists()
     return {"added": added, "updated": updated, "total": len(merged), "offline_sessions": offline,
             "api_error": api_error, "used_api": owned is not None}
 
@@ -1009,10 +1011,35 @@ def scrape_steam_achievements(gid):
     return {"total": len(rows)}
 
 
+def ach_auto():
+    """Cocher les succès automatiquement avec le compte Steam ? (désactivé par défaut : tu coches toi-même)"""
+    return get_setting("ach_auto", "0") == "1" and bool(get_setting("steam_api_key") and get_setting("steam_id"))
+
+
+def queue_achievement_lists():
+    """Récupère en arrière-plan la liste des succès de tous les jeux Steam (sans rien cocher)."""
+    with conn() as con:
+        ids = [r["id"] for r in con.execute(
+            """SELECT id FROM games WHERE platform='PC' AND steam_appid IS NOT NULL AND ach_synced_at IS NULL
+               ORDER BY CASE status WHEN 'en_cours' THEN 0 WHEN 'joue' THEN 1 WHEN 'termine' THEN 2 ELSE 3 END,
+               steam_minutes DESC""").fetchall()]
+    ach_list_worker.add(ids)
+    return {"queued": len(ids)}
+
+
+def _scrape_quiet(gid):
+    try:
+        scrape_steam_achievements(gid)
+    except ValueError:
+        with conn() as con:  # jeu sans succès : on ne réessaie pas à chaque démarrage
+            con.execute("UPDATE games SET ach_synced_at=? WHERE id=?", (now(), gid))
+
+
 def load_achievements(gid):
-    """Avec une clé API : succès débloqués automatiquement. Sans : liste publique à cocher."""
+    """Par défaut : liste publique de Steam, tu coches toi-même.
+    Option : cocher automatiquement avec ton compte Steam (Réglages)."""
     g = get_game(gid) or {}
-    if get_setting("steam_api_key") and get_setting("steam_id") and g.get("steam_appid"):
+    if ach_auto() and g.get("steam_appid"):
         try:
             r = sync_achievements(gid)
             if r["owned"]:
@@ -1058,7 +1085,7 @@ def game_achievements(gid):
     g = get_game(gid) or {}
     return {"items": rows, "total": g.get("ach_total"), "unlocked": g.get("ach_unlocked"),
             "synced_at": g.get("ach_synced_at"), "steam": bool(g.get("steam_appid")),
-            "api": bool(get_setting("steam_api_key") and get_setting("steam_id"))}
+            "api": ach_auto()}
 
 
 class AchievementSync(threading.Thread):
@@ -1217,6 +1244,7 @@ class JobQueue(threading.Thread):
 
 
 ttb_worker = JobQueue(fetch_time_to_beat, pause=1.0)
+ach_list_worker = JobQueue(lambda gid: _scrape_quiet(gid), pause=1.5)
 
 
 def queue_missing_ttb():
@@ -1315,7 +1343,7 @@ class Watcher(threading.Thread):
                         con.execute("DELETE FROM sessions WHERE id=?", (a["sid"],))
                     print(f"■ Session terminée : {a['name']} ({mins} min)")
                     del self.active[gid]
-                    if get_setting("steam_api_key"):  # succès débloqués pendant la session
+                    if ach_auto():  # succès débloqués pendant la session
                         r = con.execute("SELECT steam_appid FROM games WHERE id=?", (gid,)).fetchone()
                         if r and r["steam_appid"]:
                             ach_worker.add([gid])
@@ -1826,7 +1854,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(lambda: {
                 "steam_api_key": get_setting("steam_api_key"), "steam_id": get_setting("steam_id"),
                 "steam_path": get_setting("steam_path"), "rawg_key": get_setting("rawg_key"),
-                "wow_forever_path": get_setting("wow_forever_path"), "steam_last_sync": get_setting("steam_last_sync"),
+                "wow_forever_path": get_setting("wow_forever_path"), "ach_auto": get_setting("ach_auto", "0") == "1", "steam_last_sync": get_setting("steam_last_sync"),
                 "steam_local": bool(steam_local_playtime()),
                 "steam_detected": steam_root(), "psutil": bool(psutil), "db": str(DB_PATH),
                 "statuses": STATUSES, "platforms": PLATFORMS})
@@ -1880,7 +1908,10 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/profile/banner":
             return self.guard(self.save_banner, self.body())
         if p == "/api/achievements/sync":
-            return self.guard(ach_worker.add_all)
+            return self.guard(lambda: ach_worker.add_all() if ach_auto() else queue_achievement_lists())
+        if p == "/api/achievements/auto":
+            return self.guard(lambda: (set_setting("ach_auto", "1" if self.body().get("on") else "0"),
+                                       ach_worker.add_all() if ach_auto() else {"queued": 0})[1])
         if p == "/api/update/check":
             return self.guard(lambda: {**check_update(), "auto": get_setting("auto_update", "1") == "1"})
         if p == "/api/update/apply":
@@ -2417,7 +2448,9 @@ def main():
     queue_missing_ttb()
     SteamSync().start()
     Updater().start()
-    if get_setting("steam_api_key"):  # au démarrage : succès des jeux jamais synchronisés
+    ach_list_worker.start()
+    queue_achievement_lists()
+    if ach_auto():  # au démarrage : succès des jeux jamais synchronisés
         with conn() as con:
             ach_worker.add([r["id"] for r in con.execute(
                 "SELECT id FROM games WHERE platform='PC' AND steam_appid IS NOT NULL AND ach_synced_at IS NULL "

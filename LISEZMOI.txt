@@ -37,9 +37,10 @@ TEMPS DE JEU MÊME QUAND L'APPLI EST FERMÉE
   gameLauncher était fermé est ajouté comme une session « Steam ».
 
 SUCCÈS
-  Chaque jeu a un onglet « Succès ». Pour les jeux Steam, la liste complète
-  (icônes, rareté) est récupérée sans rien régler : tu coches ceux que tu as.
-  Avec ton compte Steam connecté (Réglages), ils se cochent tout seuls.
+  Chaque jeu a un onglet « Succès ». Pour tous tes jeux Steam, la liste
+  complète (icônes, rareté) est chargée toute seule : tu coches ceux que tu as.
+  Rien n'est coché à ta place. Si un jour tu le veux, une option dans
+  Réglages permet de les cocher automatiquement avec ton compte Steam.
   Pour les autres jeux (WoW Forever, PS5…), crée tes propres succès.
 
 TEMPS POUR FINIR

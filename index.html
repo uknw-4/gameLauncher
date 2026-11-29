@@ -144,6 +144,27 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .hub-welcome h1{font:800 40px var(--head);margin:0 0 8px}
 .hub-welcome p{color:var(--muted);margin:0 0 22px}
 @media (max-width:980px){ .hub-head,.hub-two{grid-template-columns:1fr} .hub-resume h1{font-size:32px} }
+.dash{height:calc(100vh - 228px);min-height:470px;display:grid;gap:12px;
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr);
+  grid-template-areas:"k k k k" "c c c s" "a b d e"}
+.dash-kpis{grid-area:k;display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.dash-kpis .kpi{padding:10px 12px}
+.dash-kpis .kpi b{font-size:21px}
+.dash-kpis .kpi span{font-size:11.5px}
+.dash-kpis .kpi::before{display:none}
+.dash-chart{grid-area:c;display:flex;flex-direction:column;min-height:0}
+.dash-chart .bars{flex:1;height:auto;min-height:0}
+.dash-status{grid-area:s;overflow:hidden}
+.dash>.card-s{padding:12px 14px;min-height:0;overflow:hidden}
+.dash>.card-s:nth-of-type(4){grid-area:a}.dash>.card-s:nth-of-type(5){grid-area:b}.dash>.card-s:nth-of-type(6){grid-area:d}.dash>.card-s:nth-of-type(7){grid-area:e}
+.dash h2.sec{margin-bottom:8px}
+.toplist.tight li{padding:4px 6px;font-size:13px;gap:8px}
+.toplist.tight .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toplist.nonum li::before{display:none}
+.toplist.tight .meter{width:60px;flex:none}
+.toplist.tight b{font-size:12.5px;white-space:nowrap}
+.toplist.tight .th{width:20px;flex:none}
+@media (max-width:1100px){ .dash{height:auto;grid-template-columns:1fr 1fr;grid-template-areas:"k k" "c c" "s a" "b d" "e e"} .dash-kpis{grid-template-columns:repeat(4,1fr)} .dash-chart{height:260px} }
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
 .bye h1{font:800 34px var(--head);margin:0 0 6px}
 .online{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:5px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
@@ -1152,7 +1173,7 @@ async function loadAchievements(g, refresh){
 function drawAchievements(g, d){
   const pane = document.querySelector('[data-pane="ach"]'); if(!pane) return;
   const total = d.items.length, got = d.items.filter(a => a.achieved).length, pct = total ? Math.round(100*got/total) : 0;
-  const auto = d.items.some(a => a.source === "steam_api");
+  const auto = !!d.api;
   window._ach = d.items; window._achF = window._achF || "all"; window._achQ = "";
   const tabBtn = document.querySelector('[data-t="ach"]'); if(tabBtn) tabBtn.textContent = total ? `Succès · ${got}/${total}` : "Succès";
   pane.innerHTML = `
@@ -1170,7 +1191,7 @@ function drawAchievements(g, d){
     document.querySelectorAll("#achF button").forEach(b => b.classList.toggle("on", b.dataset.f === window._achF));
     const q = (window._achQ||"").toLowerCase();
     const list = window._ach.filter(a => (window._achF === "all" || (window._achF === "got" ? a.achieved : !a.achieved)) && (!q || (a.name + " " + a.description).toLowerCase().includes(q)));
-    $("#achL").innerHTML = list.map(a => { const manual = a.source !== "steam_api"; return `<li class="${a.achieved ? "" : "lock"} ${a.source === "custom" ? "custom" : ""}">
+    $("#achL").innerHTML = list.map(a => { const manual = !auto || a.source !== "steam_api"; return `<li class="${a.achieved ? "" : "lock"} ${a.source === "custom" ? "custom" : ""}">
       ${manual ? `<input type="checkbox" class="ck" data-k="${esc(a.apiname)}" ${a.achieved ? "checked" : ""} title="Débloqué ?">` : ""}
       ${a.icon ? `<img src="${esc(a.achieved ? a.icon : (a.icon_gray || a.icon))}" alt="" loading="lazy">` : `<span class="achph">🏆</span>`}
       <div class="tx"><b>${esc(a.name)}</b><small>${a.hidden && !a.achieved && !a.description ? "Succès caché" : esc(a.description)}</small>
@@ -1422,35 +1443,31 @@ async function renderStats(){
   const [s] = await Promise.all([api("GET","/api/stats"), loadGames()]);
   const byId = Object.fromEntries(GAMES.map(g => [g.id, g]));
   const max = Math.max(1, ...s.months.map(m => m.minutes));
-  const plat = Object.entries(s.by_platform).sort((a,b) => b[1]-a[1]);
-  const topMax = Math.max(1, ...s.top.map(g => g.mins)), steamMax = Math.max(1, ...s.top_steam.map(g => g.mins));
+  const plat = Object.entries(s.by_platform).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const top5 = (list, fmt) => { const mx = Math.max(1, ...list.map(g => g.mins)); return `<ol class="toplist tight">${list.slice(0,5).map(g => `<li onclick="openGame(${g.id})">${thumb(byId[g.id]?.cover)}<span class="nm">${esc(g.name)}</span><span class="meter"><i style="width:${g.mins/mx*100}%"></i></span><b>${fmt(g.mins)}</b></li>`).join("") || `<li class="empty">Rien pour l'instant.</li>`}</ol>`; };
   const statMax = Math.max(1, ...Object.values(s.by_status));
-  const top = (list, mx, fmt) => `<ol class="toplist">${list.map(g => `<li onclick="openGame(${g.id})">${thumb(byId[g.id]?.cover)}<span>${esc(g.name)}</span><span class="meter"><i style="width:${g.mins/mx*100}%"></i></span><b>${fmt(g.mins)}</b></li>`).join("")}</ol>`;
+  const ach = s.achievements;
   $("#app").innerHTML = `
-    <div class="pagehead"><div><h1 class="page">Statistiques</h1><p>Ton année de jeu en chiffres.</p></div></div>
-    <div class="kpis">
-      <div class="kpi"><b>${s.games}</b><span>jeux dans la ludothèque</span></div>
-      <div class="kpi"><b>${fmtHours(s.tracked_minutes)}</b><span>suivies par gameLauncher · ${s.sessions} sessions</span></div>
-      <div class="kpi"><b>${fmtHours(s.steam_minutes)}</b><span>de temps Steam</span></div>
-      <div class="kpi"><b>${s.avg_rating ? String(s.avg_rating).replace(".",",") : "–"}</b><span>note moyenne · ${s.rated} notés</span></div>
-      <div class="kpi"><b>${(s.by_status.termine||0) + (s.by_status.complete||0)}</b><span>jeux terminés</span></div>
-      <div class="kpi"><b>${s.by_status.backlog||0}</b><span>dans le backlog</span></div>
-      ${s.achievements.total ? `<div class="kpi"><b>${s.achievements.unlocked.toLocaleString("fr-FR")}</b><span>succès sur ${s.achievements.total.toLocaleString("fr-FR")}</span></div>
-      <div class="kpi"><b>${s.achievements.perfect}</b><span>jeux à 100 % · moyenne ${Math.round(s.achievements.avg||0)} %</span></div>` : ""}
+  <div class="dash">
+    <div class="dash-kpis">
+      <div class="kpi"><b>${s.games}</b><span>jeux</span></div>
+      <div class="kpi"><b>${fmtHours(Math.max(s.steam_minutes, s.tracked_minutes))}</b><span>de jeu</span></div>
+      <div class="kpi"><b>${s.sessions}</b><span>sessions</span></div>
+      <div class="kpi"><b>${(s.by_status.termine||0) + (s.by_status.complete||0)}</b><span>terminés</span></div>
+      <div class="kpi"><b>${s.by_status.backlog||0}</b><span>backlog</span></div>
+      <div class="kpi"><b>${s.avg_rating ? String(s.avg_rating).replace(".",",") : "–"}</b><span>note moy. · ${s.rated}</span></div>
+      <div class="kpi"><b>${ach.unlocked.toLocaleString("fr-FR")}</b><span>succès${ach.total ? ` / ${ach.total.toLocaleString("fr-FR")}` : ""}</span></div>
+      <div class="kpi"><b>${ach.perfect}</b><span>jeux à 100 %</span></div>
     </div>
-    <div class="card-s"><h2 class="sec">Temps de jeu par mois</h2>
-    <div class="bars">${s.months.map(m => `<div><em>${m.minutes ? fmtHours(m.minutes) : ""}</em><i style="height:${m.minutes/max*100}%"></i></div>`).join("")}</div>
-    <div class="bars-l">${s.months.map(m => `<span>${MONTHS[+m.month.slice(5)-1].slice(0,4)}</span>`).join("")}</div></div>
-    <div class="two">
-      <div class="card-s"><h2 class="sec">Top jeux · sessions</h2>${s.top.length ? top(s.top, topMax, fmtMin) : `<p class="empty">Pas encore de sessions.</p>`}</div>
-      <div class="card-s"><h2 class="sec">Top jeux · temps Steam</h2>${s.top_steam.length ? top(s.top_steam, steamMax, fmtHours) : `<p class="empty">Importe ta bibliothèque Steam dans Réglages.</p>`}</div>
-    </div>
-    ${s.top_achievements.length ? `<div class="two"><div class="card-s" style="grid-column:1/-1"><h2 class="sec">Meilleure progression de succès</h2>
-      <ol class="toplist">${s.top_achievements.map(g => `<li onclick="openGame(${g.id})">${thumb(byId[g.id]?.cover)}<span>${esc(g.name)}</span><span class="meter" style="width:180px"><i style="width:${100*g.ach_unlocked/g.ach_total}%"></i></span><b>${g.ach_unlocked}/${g.ach_total}</b></li>`).join("")}</ol></div></div>` : ""}
-    <div class="two">
-      <div class="card-s"><h2 class="sec">Par statut</h2><ol class="toplist" style="counter-reset:none">${Object.keys(STATUS).map(k => `<li style="cursor:default"><span>${stBadge(k)}</span><span class="meter"><i style="width:${(s.by_status[k]||0)/statMax*100}%;background:${STATUS_COLOR[k]}"></i></span><b>${s.by_status[k]||0}</b></li>`).join("")}</ol></div>
-      <div class="card-s"><h2 class="sec">Par plateforme</h2><ol class="toplist">${plat.map(([p,n]) => `<li style="cursor:default"><span>${esc(p)}</span><span class="meter"><i style="width:${n/(plat[0]?.[1]||1)*100}%"></i></span><b>${n}</b></li>`).join("")}</ol></div>
-    </div>`;
+    <div class="card-s dash-chart"><h2 class="sec">Temps de jeu par mois</h2>
+      <div class="bars">${s.months.map(m => `<div title="${fmtHours(m.minutes)}"><em>${m.minutes ? fmtHours(m.minutes) : ""}</em><i style="height:${m.minutes/max*100}%"></i></div>`).join("")}</div>
+      <div class="bars-l">${s.months.map(m => `<span>${MONTHS[+m.month.slice(5)-1].slice(0,4)}</span>`).join("")}</div></div>
+    <div class="card-s dash-status"><h2 class="sec">Par statut</h2><ol class="toplist tight nonum">${Object.keys(STATUS).map(k => `<li style="cursor:pointer" onclick="STATE.status='${k}';go('jeux')"><span class="nm">${stBadge(k)}</span><span class="meter"><i style="width:${(s.by_status[k]||0)/statMax*100}%;background:${STATUS_COLOR[k]}"></i></span><b>${s.by_status[k]||0}</b></li>`).join("")}</ol></div>
+    <div class="card-s"><h2 class="sec">Top · sessions</h2>${top5(s.top, fmtMin)}</div>
+    <div class="card-s"><h2 class="sec">Top · temps Steam</h2>${top5(s.top_steam, fmtHours)}</div>
+    <div class="card-s"><h2 class="sec">Succès · progression</h2><ol class="toplist tight">${s.top_achievements.slice(0,5).map(g => `<li onclick="openGame(${g.id})">${thumb(byId[g.id]?.cover)}<span class="nm">${esc(g.name)}</span><span class="meter"><i style="width:${100*g.ach_unlocked/g.ach_total}%"></i></span><b>${g.ach_unlocked}/${g.ach_total}</b></li>`).join("") || `<li class="empty">Coche tes succès dans les fiches des jeux.</li>`}</ol></div>
+    <div class="card-s"><h2 class="sec">Plateformes</h2><ol class="toplist tight nonum">${plat.map(([p,n]) => `<li style="cursor:default"><span class="nm">${esc(p)}</span><span class="meter"><i style="width:${n/(plat[0]?.[1]||1)*100}%"></i></span><b>${n}</b></li>`).join("")}</ol></div>
+  </div>`;
 }
 
 /* ======================================================= RÉGLAGES */
@@ -1477,7 +1494,9 @@ async function renderSettings(){
       <div class="field"><label>Clé API Steam</label><input class="input" id="stKey" type="password" value="${esc(s.steam_api_key)}"></div>
       <div class="field"><label>Profil Steam</label><input class="input" id="stId" value="${esc(s.steam_id)}" placeholder="https://steamcommunity.com/id/…"></div>
       <div class="row"><button class="btn primary" id="impBtn" onclick="steamImport(this)">Synchroniser ma bibliothèque Steam</button>
-        <button class="btn ghost" onclick="api('POST','/api/achievements/sync').then(r => toast(r.queued + ' jeux : synchro des succès lancée')).catch(fail)">🏆 Synchroniser les succès</button></div>
+        <button class="btn ghost" onclick="api('POST','/api/achievements/sync').then(r => toast(r.queued + ' jeux : chargement des succès lancé')).catch(fail)">🏆 Charger les listes de succès</button></div>
+      <div class="optrow" style="margin-top:14px"><div><b>Cocher mes succès automatiquement</b><small>Désactivé : la liste des succès de chaque jeu est chargée et c'est toi qui coches. Activé : ton compte Steam coche tout seul ceux que tu as.</small></div>
+        <label class="switch"><input type="checkbox" id="achAuto" ${s.ach_auto ? "checked" : ""}><span></span></label></div>
     </div>
     <div class="panel">
       <h3>Catalogue toutes plateformes (RAWG)</h3>
@@ -1510,6 +1529,8 @@ async function renderSettings(){
       <p>Détection : ${s.psutil ? `<span class="ok">rapide (psutil)</span>` : `standard — optionnel : <code>pip install psutil</code> pour la rendre plus légère`}.</p>
       <p style="margin:0">Base de données : <code>${esc(s.db)}</code></p>
     </div>`;
+  const aa = $("#achAuto");
+  if(aa) aa.onchange = () => api("POST","/api/achievements/auto",{on:aa.checked}).then(() => toast(aa.checked ? "Succès cochés automatiquement avec Steam" : "Tu coches tes succès toi-même")).catch(fail);
   const pt = $("#presT");
   if(pt) pt.onchange = () => { try{ localStorage.setItem("gl_presence", pt.checked ? "1" : "0"); }catch(e){} pt.checked ? startPresence() : stopPresence(); };
   const au = $("#autoUp");

@@ -140,6 +140,84 @@ def now():
     return datetime.now().isoformat(timespec="seconds")
 
 
+SYNC_LOCK = threading.RLock()   # un seul scan / une seule synchro à la fois (évite les doublons)
+MERGE_FILL = ["rating", "review", "cover_file", "cover_url", "hero_file", "hero_url", "install_dir", "steam_appid",
+              "epic_id", "rawg_id", "release_year", "finished_at", "reviewed_at", "ttb_main", "ttb_extra",
+              "ttb_complete", "ttb_source", "ttb_id", "ttb_checked_at", "steam_2weeks", "steam_last_played",
+              "steam_synced_at", "ach_synced_at"]
+
+
+def dedupe_games():
+    """Fusionne les jeux en double (même jeu Steam, ou même nom sur la même plateforme).
+    Notes, critiques, sessions, succès et listes sont conservés sur la fiche gardée."""
+    merged = 0
+    with SYNC_LOCK, conn() as con:
+        groups = [r["ids"] for r in con.execute(
+            """SELECT GROUP_CONCAT(id) ids FROM games WHERE steam_appid IS NOT NULL
+               GROUP BY platform, steam_appid HAVING COUNT(*) > 1""").fetchall()]
+        groups += [r["ids"] for r in con.execute(
+            """SELECT GROUP_CONCAT(id) ids FROM games GROUP BY platform, lower(trim(name))
+               HAVING COUNT(*) > 1 AND COUNT(DISTINCT steam_appid) <= 1""").fetchall()]
+        gone = set()
+        for ids in groups:
+            rows = [dict(r) for r in con.execute(
+                f"""SELECT g.*, (SELECT COUNT(*) FROM sessions s WHERE s.game_id=g.id) ns,
+                    (SELECT COUNT(*) FROM achievements a WHERE a.game_id=g.id AND a.achieved=1) na
+                    FROM games g WHERE g.id IN ({",".join(str(int(i)) for i in ids.split(","))})""").fetchall()
+                    if r["id"] not in gone]
+            if len(rows) < 2:
+                continue
+            score = lambda g: (g["ns"] + g["na"] + (5 if g["rating"] else 0) + (5 if (g["review"] or "").strip() else 0)
+                               + (3 if g["status"] != "backlog" else 0) + (2 if g["favorite"] else 0)
+                               + (1 if g["cover_file"] else 0), -g["id"])
+            rows.sort(key=score, reverse=True)
+            keep, others = rows[0], rows[1:]
+            for o in others:
+                upd = {c: o[c] for c in MERGE_FILL if keep.get(c) in (None, "") and o.get(c) not in (None, "")}
+                if keep["status"] == "backlog" and o["status"] != "backlog":
+                    upd["status"] = o["status"]
+                upd["steam_minutes"] = max(keep["steam_minutes"] or 0, o["steam_minutes"] or 0)
+                upd["installed"] = max(keep["installed"] or 0, o["installed"] or 0)
+                upd["favorite"] = max(keep["favorite"] or 0, o["favorite"] or 0)
+                if "steam_appid" in upd:  # libère l'identifiant avant de le recopier
+                    con.execute("UPDATE games SET steam_appid=NULL WHERE id=?", (o["id"],))
+                con.execute(f"UPDATE games SET {', '.join(f'{k}=?' for k in upd)} WHERE id=?", (*upd.values(), keep["id"]))
+                keep.update(upd)
+                con.execute("UPDATE sessions SET game_id=? WHERE game_id=?", (keep["id"], o["id"]))
+                con.execute("""UPDATE achievements SET achieved=1, unlock_time=COALESCE(unlock_time,
+                               (SELECT unlock_time FROM achievements b WHERE b.game_id=? AND b.apiname=achievements.apiname))
+                               WHERE game_id=? AND apiname IN (SELECT apiname FROM achievements WHERE game_id=? AND achieved=1)""",
+                            (o["id"], keep["id"], o["id"]))
+                con.execute("UPDATE OR IGNORE achievements SET game_id=? WHERE game_id=?", (keep["id"], o["id"]))
+                con.execute("UPDATE OR IGNORE list_items SET game_id=? WHERE game_id=?", (keep["id"], o["id"]))
+                for key in ("favorites",):
+                    r = con.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+                    if r and r["value"]:
+                        try:
+                            fav = [keep["id"] if x == o["id"] else x for x in json.loads(r["value"])]
+                            seen, fav2 = set(), []
+                            for x in fav:
+                                fav2.append(None if x in seen and x else x)
+                                if x:
+                                    seen.add(x)
+                            con.execute("UPDATE settings SET value=? WHERE key=?", (json.dumps(fav2), key))
+                        except ValueError:
+                            pass
+                con.execute("UPDATE settings SET value=? WHERE key='backdrop_game' AND value=?", (str(keep["id"]), str(o["id"])))
+                con.execute("DELETE FROM games WHERE id=?", (o["id"],))  # le reste (succès en trop…) part en cascade
+                for f in list(COVERS.glob(f"{o['id']}.*")) + list(COVERS.glob(f"{o['id']}_hero.*")):
+                    if f.name not in (keep.get("cover_file"), keep.get("hero_file")):
+                        f.unlink(missing_ok=True)
+                gone.add(o["id"])
+                merged += 1
+        for gid in {r[0] for r in con.execute("SELECT DISTINCT game_id FROM achievements").fetchall()}:
+            t, u = con.execute("SELECT COUNT(*), COALESCE(SUM(achieved),0) FROM achievements WHERE game_id=?", (gid,)).fetchone()
+            con.execute("UPDATE games SET ach_total=?, ach_unlocked=? WHERE id=?", (t or None, u, gid))
+    if merged:
+        print(f"[{now()}] {merged} jeu(x) en double fusionné(s)")
+    return {"merged": merged}
+
+
 def init_db():
     COVERS.mkdir(exist_ok=True)
     old = BASE / "ludolog.db"  # ancienne version de l'appli : on garde tes données
@@ -152,6 +230,10 @@ def init_db():
             for col, typ in cols.items():
                 if col not in have:
                     con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    dedupe_games()
+    with conn() as con:  # empêche définitivement deux fiches pour le même jeu Steam
+        con.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_games_steam ON games(platform, steam_appid) "
+                    "WHERE steam_appid IS NOT NULL")
 
 
 def get_setting(key, default=""):
@@ -318,9 +400,12 @@ def fetch_cover_for(gid):
                 best = res[0]
                 if (best.get("steam_appid") and g["platform"] == "PC"
                         and best["name"].strip().lower() == g["name"].strip().lower()):
-                    with conn() as con:
-                        con.execute("UPDATE games SET steam_appid=COALESCE(steam_appid,?) WHERE id=?",
-                                    (best["steam_appid"], gid))
+                    try:
+                        with conn() as con:
+                            con.execute("UPDATE games SET steam_appid=COALESCE(steam_appid,?) WHERE id=?",
+                                        (best["steam_appid"], gid))
+                    except sqlite3.IntegrityError:
+                        pass  # ce jeu Steam est déjà dans la ludothèque
                 urls += best.get("covers", [])
         except Exception:
             pass
@@ -579,6 +664,11 @@ def scan_blizzard():
 
 
 def save_scanned(items):
+    with SYNC_LOCK:
+        return _save_scanned(items)
+
+
+def _save_scanned(items):
     added = updated = 0
     t = now()
     with conn() as con:
@@ -615,6 +705,11 @@ def save_scanned(items):
 
 
 def scan_pc():
+    with SYNC_LOCK:
+        return _scan_pc()
+
+
+def _scan_pc():
     s_items, s_msg = scan_steam()
     b_items, b_msg = scan_blizzard()
     e_items, e_msg = scan_epic()
@@ -712,6 +807,11 @@ def steam_app_name(appid):
 
 
 def steam_sync(use_api=True):
+    with SYNC_LOCK:
+        return _steam_sync(use_api)
+
+
+def _steam_sync(use_api=True):
     """Met à jour le temps de jeu Steam de chaque jeu (installé ou non) et crée une session « Steam »
     pour le temps joué pendant que gameLauncher était fermé."""
     merged = steam_local_playtime()
@@ -743,6 +843,8 @@ def steam_sync(use_api=True):
             if not name or IGNORED_NAME_RE.search(name):
                 continue
             with conn() as con:
+                if con.execute("SELECT 1 FROM games WHERE platform='PC' AND steam_appid=?", (appid,)).fetchone():
+                    continue
                 con.execute("""INSERT INTO games(name,platform,source,steam_appid,status,steam_minutes,steam_2weeks,
                                steam_last_played,steam_synced_at,added_at,updated_at)
                                VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
@@ -1670,6 +1772,8 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/games/(\d+)/ttb/fetch", p)
         if m:
             return self.guard(lambda: (self.reset_ttb(int(m.group(1))), fetch_time_to_beat(int(m.group(1))))[1])
+        if p == "/api/dedupe":
+            return self.guard(dedupe_games)
         if p == "/api/ttb/all":
             return self.guard(queue_missing_ttb)
         if p == "/api/profile/banner":

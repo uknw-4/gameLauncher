@@ -36,10 +36,20 @@ header.solid{background:rgba(10,12,17,.78);backdrop-filter:blur(18px) saturate(1
 .logo{display:flex;align-items:center;gap:10px;font:800 20px var(--head);letter-spacing:-.3px;cursor:pointer}
 .logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--a1),var(--v));display:grid;place-items:center;box-shadow:0 6px 20px rgba(255,106,61,.3)}
 .logo i svg{width:16px;height:16px}
-nav{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px;border-radius:99px;backdrop-filter:blur(10px)}
-nav button{background:none;border:0;padding:6px 14px;border-radius:99px;color:var(--muted);font-weight:600;font-size:13.5px;transition:.15s}
-nav button:hover{color:var(--text)}
-nav button.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:7px;
+  border-radius:22px;background:rgba(18,21,29,.55);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.dock button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 10px 6px;border:0;border-radius:15px;
+  background:none;color:var(--muted);font:600 10.5px var(--font);letter-spacing:.3px;transition:background .2s,color .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.dock button svg{width:22px;height:22px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.dock button:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.dock button:hover svg{transform:translateY(-2px) scale(1.08)}
+.dock button.on{color:var(--text);background:rgba(255,255,255,.11)}
+.dock button.on svg{color:var(--a2)}
+.dock button.on::after{content:"";position:absolute;bottom:-3px;width:16px;height:3px;border-radius:3px;background:var(--grad);box-shadow:0 0 10px var(--a1)}
+.dock-sep{width:1px;height:30px;background:rgba(255,255,255,.12);margin:0 4px}
+body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
+.dock{transition:opacity .2s,transform .25s}
 .spacer{flex:1}
 .quitb{padding:8px 11px;font-size:15px}
 .quitb:hover{color:var(--danger)}
@@ -91,7 +101,7 @@ nav button.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:0 1px
 .ttbbar i{display:block;height:100%;background:var(--grad);border-radius:99px}
 .achs .ck{width:22px;height:22px;accent-color:var(--a1);flex:none;cursor:pointer}
 .achs li.custom .tx b::after{content:"perso";margin-left:8px;font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--muted);font-weight:600}
-.updbar{position:fixed;bottom:18px;right:18px;z-index:60;background:rgba(16,19,26,.95);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;max-width:340px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .25s}
+.updbar{position:fixed;bottom:100px;right:18px;z-index:60;background:rgba(16,19,26,.95);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;max-width:340px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .25s}
 .updbar b{display:block;margin-bottom:4px}
 .updbar p{margin:0 0 10px;color:var(--muted);font-size:13px;white-space:pre-wrap;max-height:120px;overflow:auto}
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
@@ -113,7 +123,7 @@ nav button.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:0 1px
 .btn.small{padding:5px 12px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:wait;transform:none}
 
-main{max-width:1240px;margin:auto;padding:28px 24px 90px}
+main{max-width:1240px;margin:auto;padding:28px 24px 130px}
 h1.page{font:700 30px var(--head);letter-spacing:-.6px;margin:0}
 h2.sec{font:600 12px var(--font);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 h2.sec::after{content:"";flex:1;height:1px;background:var(--line);order:1}
@@ -142,6 +152,8 @@ h2.sec a:hover{color:var(--a2)}
 .card .meta{margin-top:9px}
 .card .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .s{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:20px}
+.card .s{overflow:hidden}
+.card .s>*{white-space:nowrap;flex:none}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good)}
 
 .stars{color:var(--star);letter-spacing:1px;font-size:13px;white-space:nowrap}
@@ -426,7 +438,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
 .artgrid img{width:100%;height:100%;object-fit:cover}
 .artgrid span{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:600;text-shadow:0 1px 6px #000}
 
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(16,19,26,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);padding:11px 20px;border-radius:99px;z-index:99;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14px;max-width:90vw;animation:pop .25s}
+.toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:rgba(16,19,26,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);padding:11px 20px;border-radius:99px;z-index:99;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14px;max-width:90vw;animation:pop .25s}
 .toast.err{border-color:var(--danger);color:#ffb7c0}
 
 @media (max-width:980px){
@@ -439,7 +451,8 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
   .drow{grid-template-columns:40px 38px minmax(0,1fr) 70px 24px;gap:10px}
   .drow .stars{display:none}
   .addsess{grid-template-columns:1fr 1fr}
-  nav button{padding:6px 9px}
+  .dock button{min-width:48px;padding:7px 6px 5px}
+  .dock button span{display:none}
   .times{margin-left:0}
 }
 </style>
@@ -448,14 +461,6 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
 <header id="hdr">
   <div class="bar">
     <div class="logo" onclick="go('profil')"><i><svg viewBox="0 0 16 16"><path d="M12.5 4.6A5 5 0 1 0 13 11.2V8.4H9.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>gameLauncher</div>
-    <nav id="nav">
-      <button data-p="profil">Profil</button>
-      <button data-p="jeux">Jeux</button>
-      <button data-p="journal">Journal</button>
-      <button data-p="listes">Listes</button>
-      <button data-p="stats">Stats</button>
-      <button data-p="reglages">Réglages</button>
-    </nav>
     <div class="spacer"></div>
     <div id="online" class="online hidden" title="Joueurs qui ont gameLauncher ouvert en ce moment"><i></i><span></span></div>
     <div id="live" class="live hidden"></div>
@@ -464,6 +469,16 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
   </div>
 </header>
 <main id="app"></main>
+<nav id="nav" class="dock" aria-label="Navigation">
+  <button data-p="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Profil</span></button>
+  <button data-p="jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Jeux</span></button>
+  <button data-p="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Journal</span></button>
+  <button data-p="listes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Listes</span></button>
+  <button data-p="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button>
+  <i class="dock-sep"></i>
+  <button data-p="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
+</nav>
+
 <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="box" id="box"></div></div>
 
 <script>
@@ -1425,8 +1440,8 @@ async function quitApp(){
 }
 
 /* ======================================================= fenêtres + direct */
-function modal(html, size){ const b = $("#box"); b.className = "box" + (size ? " " + size : ""); b.innerHTML = `<button class="close" onclick="closeModal()">×</button>` + html; $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden"; $("#modal").scrollTop = 0; }
-function closeModal(){ $("#modal").classList.add("hidden"); document.body.style.overflow = ""; const f = STATE.afterClose; STATE.afterClose = null; if(f) f(); }
+function modal(html, size){ const b = $("#box"); b.className = "box" + (size ? " " + size : ""); b.innerHTML = `<button class="close" onclick="closeModal()">×</button>` + html; $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden"; document.body.classList.add("modal-open"); $("#modal").scrollTop = 0; }
+function closeModal(){ $("#modal").classList.add("hidden"); document.body.style.overflow = ""; document.body.classList.remove("modal-open"); const f = STATE.afterClose; STATE.afterClose = null; if(f) f(); }
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").classList.contains("hidden")) closeModal(); });
 
 let lastPending = 0;

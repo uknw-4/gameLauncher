@@ -739,7 +739,6 @@ def _save_scanned(items):
     covers_worker.event.set()
     queue_missing_ttb()
     queue_achievement_lists()
-    queue_card_sets()
     return added, updated
 
 
@@ -1178,113 +1177,6 @@ class AchievementSync(threading.Thread):
 ach_worker = AchievementSync()
 
 
-# ---------------------------------------------------------------- actualités des jeux (Steam News)
-# On ne garde que le titre, la date, la source, un court extrait et le lien vers l'article d'origine.
-
-NEWS_TTL_HOURS = 3
-NEWS_EXCERPT = 240
-
-
-def clean_excerpt(text):
-    import html as _html
-    t = re.sub(r"\{STEAM_CLAN_IMAGE\}\S*|\{STEAM_[A-Z_]+\}\S*", " ", text or "")
-    t = re.sub(r"\[img[^\]]*\].*?\[/img\]", " ", t, flags=re.S | re.I)
-    t = re.sub(r"\[/?[a-z0-9*]+(=[^\]]*)?\]", " ", t, flags=re.I)  # BBCode
-    t = re.sub(r"<[^>]+>", " ", t)                                    # HTML
-    t = _html.unescape(t)
-    t = re.sub(r"https?://\S+", " ", t)
-    t = re.sub(r"\s+", " ", t).strip()
-    return (t[:NEWS_EXCERPT].rsplit(" ", 1)[0] + "…") if len(t) > NEWS_EXCERPT else t
-
-
-def fetch_news(appid):
-    data = http_json("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?" + urllib.parse.urlencode(
-        {"appid": appid, "count": 12, "maxlength": 600, "format": "json"}), 20)
-    items = (data.get("appnews") or {}).get("newsitems") or []
-    with conn() as con:
-        for it in items:
-            official = 1 if it.get("feed_type") == 1 or it.get("feedname") in ("steam_community_announcements", "steam_updates") else 0
-            con.execute("""INSERT OR REPLACE INTO news(gid,appid,title,url,author,feedlabel,feedname,official,date,excerpt)
-                           VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                        (str(it["gid"]), appid, (it.get("title") or "").strip(), it.get("url") or "",
-                         (it.get("author") or "").strip(), it.get("feedlabel") or "", it.get("feedname") or "",
-                         official, int(it.get("date") or 0), clean_excerpt(it.get("contents"))))
-        con.execute("UPDATE games SET news_checked_at=? WHERE platform='PC' AND steam_appid=?", (now(), appid))
-    return len(items)
-
-
-def news_stale(g):
-    return not g.get("news_checked_at") or g["news_checked_at"] < (datetime.now() - timedelta(hours=NEWS_TTL_HOURS)).isoformat()
-
-
-def news_games(limit=40):
-    """Les jeux dont on suit l'actualité : en cours, joués récemment, installés, favoris."""
-    rank = {"en_cours": 0, "joue": 1, "pause": 2, "backlog": 3, "termine": 4, "complete": 5, "wishlist": 3, "abandonne": 9}
-    games = [g for g in list_games() if g["platform"] == "PC" and g.get("steam_appid") and g["status"] != "abandonne"]
-    games.sort(key=lambda g: (0 if g["favorite"] else 1, rank.get(g["status"], 5), -(g.get("steam_last_played") or 0),
-                              0 if g["installed"] else 1))
-    return games[:limit]
-
-
-def news_feed(game_id=None, kind="all", limit=80):
-    q = """SELECT n.*, g.id AS game_id, g.name AS game, g.cover_file, g.hero_file FROM news n
-           JOIN games g ON g.steam_appid=n.appid AND g.platform='PC' WHERE 1=1"""
-    args = []
-    if game_id:
-        q += " AND g.id=?"; args.append(int(game_id))
-    if kind == "official":
-        q += " AND n.official=1"
-    elif kind == "press":
-        q += " AND n.official=0"
-    q += " ORDER BY n.date DESC LIMIT ?"; args.append(int(limit))
-    with conn() as con:
-        rows = [dict(r) for r in con.execute(q, args).fetchall()]
-    for r in rows:
-        r["cover"] = f"/covers/{r['cover_file']}" if r.get("cover_file") else None
-        r["hero"] = f"/covers/{r['hero_file']}" if r.get("hero_file") else None
-    seen = int(get_setting("news_seen", "0") or 0)
-    return {"items": rows, "seen": seen, "unread": sum(1 for r in rows if r["date"] > seen and r["official"])}
-
-
-def game_news(gid):
-    g = get_game(gid)
-    if g and g.get("steam_appid") and news_stale(g):
-        try:
-            fetch_news(g["steam_appid"])
-        except Exception as e:
-            print("Actus :", e)
-    return news_feed(game_id=gid, limit=30)
-
-
-class NewsSync(threading.Thread):
-    """Met à jour les actus de tes jeux suivis toutes les 3 heures."""
-    daemon = True
-
-    def run(self):
-        time.sleep(20)
-        while True:
-            for g in news_games():
-                if news_stale(g):
-                    try:
-                        fetch_news(g["steam_appid"])
-                    except Exception as e:
-                        print("Actus :", g["name"], e)
-                    time.sleep(1.2)
-            with conn() as con:  # on garde 6 mois d'actus
-                con.execute("DELETE FROM news WHERE date < ?", (int(time.time()) - 183 * 86400,))
-            time.sleep(NEWS_TTL_HOURS * 3600)
-
-
-def refresh_news_now():
-    n = 0
-    for g in news_games(25):
-        try:
-            n += fetch_news(g["steam_appid"])
-        except Exception as e:
-            print("Actus :", e)
-    return {"fetched": n}
-
-
 # ---------------------------------------------------------------- durée pour finir (HowLongToBeat)
 
 _hltb_install_tried = False
@@ -1411,32 +1303,101 @@ def set_time_to_beat(gid, b):
 
 # ---------------------------------------------------------------- chrono automatique
 
-def running_exe_paths():
-    paths = set()
+WOW_EXES = {"wow.exe", "wow-64.exe", "wowclassic.exe", "wowt.exe", "wowb.exe", "wow64.exe"}
+MISS_TICKS = 4             # un jeu doit être absent 4 vérifications de suite (1 min) avant de clore la session
+
+
+def running_processes():
+    """Liste des (chemin de l'exe, nom du processus) en cours. Le chemin peut être vide
+    quand Windows refuse de le donner : le nom, lui, est toujours connu."""
+    procs = []
     if psutil:
-        for p in psutil.process_iter(["exe"]):
+        for p in psutil.process_iter(["exe", "name"]):
             try:
-                e = p.info.get("exe")
+                e, n = p.info.get("exe"), p.info.get("name")
             except Exception:
                 continue
-            if e:
-                paths.add(os.path.normcase(os.path.normpath(e)))
-    elif sys.platform == "win32":
+            procs.append((os.path.normcase(os.path.normpath(e)) if e else "", (n or "").lower()))
+        if procs:
+            return procs
+    if sys.platform == "win32":
+        # 1) WMI : donne le chemin même pour les jeux lancés par un autre programme (Battle.net…)
         try:
             out = subprocess.run(
-                ["powershell", "-NoProfile", "-Command",
-                 "Get-Process | Where-Object {$_.Path} | Select-Object -ExpandProperty Path"],
-                capture_output=True, text=True, timeout=20, creationflags=0x08000000).stdout
-            paths = {os.path.normcase(os.path.normpath(l.strip())) for l in out.splitlines() if l.strip()}
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                 "Get-CimInstance Win32_Process | ForEach-Object { $_.Name + '|' + $_.ExecutablePath }"],
+                capture_output=True, text=True, timeout=45, creationflags=0x08000000).stdout
+            for l in out.splitlines():
+                if "|" in l:
+                    n, e = l.strip().split("|", 1)
+                    procs.append((os.path.normcase(os.path.normpath(e)) if e else "", n.lower()))
         except Exception:
             pass
+        # 2) secours : tasklist (noms seulement), très rapide
+        if not procs:
+            try:
+                out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
+                                     timeout=20, creationflags=0x08000000).stdout
+                procs = [("", l.split('","')[0].strip('"').lower()) for l in out.splitlines() if l.startswith('"')]
+            except Exception:
+                pass
     else:
         for exe in glob.glob("/proc/[0-9]*/exe"):
             try:
-                paths.add(os.path.normcase(os.readlink(exe)))
+                e = os.readlink(exe)
+                procs.append((os.path.normcase(e), os.path.basename(e).lower()))
             except OSError:
                 pass
-    return paths
+    return procs
+
+
+def running_exe_paths():
+    return {e for e, _ in running_processes() if e}
+
+
+def is_wow_forever(g):
+    return (g["name"] or "").lower().startswith("world of warcraft") and "forever" in (g["name"] or "").lower()
+
+
+def wow_forever_running(g, procs):
+    """WoW Forever : on le reconnaît à son dossier _forever_, à son dossier d'installation,
+    ou, si Windows cache le chemin, au nom de son exécutable (Wow.exe…)."""
+    inst = os.path.normcase(os.path.normpath(g["install_dir"])) + os.sep if g["install_dir"] else None
+    for e, n in procs:
+        if n not in WOW_EXES:
+            continue
+        if not e:
+            return True, None
+        if (inst and e.startswith(inst)) or (os.sep + "_forever_" + os.sep) in e:
+            return True, e
+        if not any((os.sep + x + os.sep) in e for x in ("_retail_", "_classic_", "_classic_era_", "_ptr_", "_beta_")):
+            return True, e   # client WoW dans un dossier inhabituel : c'est le seul jeu Blizzard suivi
+    return False, None
+
+
+def ensure_psutil():
+    """psutil liste les programmes lancés de façon fiable et légère : installé tout seul s'il manque."""
+    global psutil
+    if psutil or sys.platform != "win32":
+        return
+    try:
+        py = Path(sys.executable)
+        if py.name.lower() == "pythonw.exe":
+            py = py.with_name("python.exe")
+        print("Installation de psutil (détection des jeux)…")
+        subprocess.run([str(py), "-m", "pip", "install", "--user", "--quiet", "psutil"],
+                       capture_output=True, timeout=300, creationflags=0x08000000)
+        import importlib, site
+        try:
+            site.addsitedir(site.getusersitepackages())
+        except Exception:
+            pass
+        importlib.invalidate_caches()
+        import psutil as _ps
+        psutil = _ps
+        print("psutil installé")
+    except Exception as e:
+        print("psutil : installation impossible", e)
 
 
 class Watcher(threading.Thread):
@@ -1444,10 +1405,11 @@ class Watcher(threading.Thread):
 
     def __init__(self):
         super().__init__()
-        self.active = {}   # game_id -> {"sid":…, "start": datetime, "name":…}
+        self.active = {}   # game_id -> {"sid":…, "start": datetime, "name":…, "seen": datetime, "miss": n}
         self.lock = threading.Lock()
 
     def run(self):
+        threading.Thread(target=ensure_psutil, daemon=True).start()
         with conn() as con:  # nettoyage des sessions trop courtes laissées par un arrêt brutal
             con.execute("DELETE FROM sessions WHERE source='auto' AND minutes < ?", (MIN_SESSION_MIN,))
         while True:
@@ -1459,12 +1421,34 @@ class Watcher(threading.Thread):
 
     def tick(self):
         with conn() as con:
-            games = con.execute("""SELECT id, name, install_dir, status FROM games
-                                   WHERE platform='PC' AND installed=1
-                                   AND COALESCE(install_dir,'') != ''""").fetchall()
-        exes = running_exe_paths() if games else set()
+            games = con.execute("""SELECT id, name, install_dir, status, installed FROM games
+                                   WHERE platform='PC' AND status != 'wishlist'""").fetchall()
+        procs = running_processes()
+        if not procs:
+            return  # impossible de lire la liste des programmes ce coup-ci : on ne coupe rien
+        if not any(is_wow_forever(g) for g in games):  # WoW Forever lancé mais absent de la ludothèque : on l'ajoute
+            wow = next((e for e, n in procs if n in WOW_EXES and (os.sep + "_forever_" + os.sep) in e), None)
+            if wow:
+                with conn() as con:
+                    con.execute("""INSERT INTO games(name, platform, status, installed, install_dir, source, added_at, updated_at)
+                                   VALUES(?, 'PC', 'en_cours', 1, ?, 'blizzard', ?, ?)""", (WOW_FOREVER_NAME, os.path.dirname(wow), now(), now()))
+                    games = con.execute("""SELECT id, name, install_dir, status, installed FROM games
+                                           WHERE platform='PC' AND status != 'wishlist'""").fetchall()
+                covers_worker.event.set()
+        exes = [e for e, _ in procs if e]
         running = {}
         for g in games:
+            if is_wow_forever(g):
+                ok, path = wow_forever_running(g, procs)
+                if ok:
+                    running[g["id"]] = g
+                    if path and (not g["install_dir"] or not g["installed"]):  # on apprend où il est installé
+                        with conn() as con:
+                            con.execute("UPDATE games SET install_dir=?, installed=1 WHERE id=?",
+                                        (os.path.dirname(path), g["id"]))
+                continue
+            if not g["installed"] or not g["install_dir"]:
+                continue
             d = os.path.normcase(os.path.normpath(g["install_dir"])) + os.sep
             if any(p.startswith(d) for p in exes):
                 running[g["id"]] = g
@@ -1475,20 +1459,27 @@ class Watcher(threading.Thread):
                 if gid not in self.active:
                     cur = con.execute("INSERT INTO sessions(game_id,start,end,minutes,source) "
                                       "VALUES(?,?,?,0,'auto')", (gid, ts, ts))
-                    self.active[gid] = {"sid": cur.lastrowid, "start": t, "name": g["name"]}
+                    self.active[gid] = {"sid": cur.lastrowid, "start": t, "name": g["name"], "seen": t, "miss": 0}
                     if g["status"] in ("backlog", "wishlist"):
                         con.execute("UPDATE games SET status='en_cours' WHERE id=?", (gid,))
                     print(f"▶ Session démarrée : {g['name']}")
+                else:
+                    self.active[gid].update(seen=t, miss=0)
             for gid in list(self.active):
                 a = self.active[gid]
-                mins = int((t - a["start"]).total_seconds() // 60)
-                con.execute("UPDATE sessions SET end=?, minutes=? WHERE id=?", (ts, mins, a["sid"]))
+                if gid not in running:
+                    a["miss"] += 1
+                    if a["miss"] < MISS_TICKS:
+                        continue  # simple raté de détection : on attend avant de clore
+                end = a["seen"]
+                mins = int((end - a["start"]).total_seconds() // 60)
+                con.execute("UPDATE sessions SET end=?, minutes=? WHERE id=?",
+                            (end.isoformat(timespec="seconds"), mins, a["sid"]))
                 if gid not in running:
                     if mins < MIN_SESSION_MIN:
                         con.execute("DELETE FROM sessions WHERE id=?", (a["sid"],))
                     print(f"■ Session terminée : {a['name']} ({mins} min)")
                     del self.active[gid]
-                    threading.Thread(target=grant_drops, daemon=True).start()
                     if ach_auto():  # succès débloqués pendant la session
                         r = con.execute("SELECT steam_appid FROM games WHERE id=?", (gid,)).fetchone()
                         if r and r["steam_appid"]:
@@ -1595,669 +1586,9 @@ def hub():
                  "days": days},
         "playing": playing[:8], "played": played[:12], "backlog_short": backlog_short, "almost": almost,
         "forgotten": forgotten, "added": added, "installed_unplayed": installed_unplayed,
-        "news": news_feed(kind="official", limit=4),
-        "boosters": (lambda st: st["available"] + st["game_packs_total"])(cards_counts()),
         "counts": {"games": len(games), "backlog": sum(1 for g in games if g["status"] == "backlog"),
                    "installed": sum(1 for g in games if g["installed"])},
     }
-
-
-# ---------------------------------------------------------------- mini-jeu : cartes et boosters
-
-import random as _random
-RNG = _random.SystemRandom()
-RARITIES = ["commune", "rare", "epique", "legendaire"]
-RARITY_ODDS = [("commune", 60), ("rare", 27), ("epique", 10), ("legendaire", 3)]
-DUST_VALUE = {"commune": 5, "rare": 20, "epique": 80, "legendaire": 300}
-CRAFT_COST = {"commune": 40, "rare": 100, "epique": 400, "legendaire": 1600}
-PACK_SIZE = 5
-WELCOME_BOOSTERS = 3
-
-
-DROP_EVERY_MIN = 60   # une carte du jeu par heure jouée…
-
-
-def drops_for(minutes):
-    """…les 2 premières vite (1 h, 2 h), puis une de plus toutes les 4 h : plus tu joues, plus tu débloques."""
-    h = int(minutes or 0) // DROP_EVERY_MIN
-    return min(h, 2 + max(0, h - 2) // 4)
-
-
-def next_drop_in(minutes):
-    cur = drops_for(minutes)
-    h = int(minutes or 0) // DROP_EVERY_MIN
-    while drops_for((h + 1) * DROP_EVERY_MIN) <= cur:
-        h += 1
-    return (h + 1) * DROP_EVERY_MIN - int(minutes or 0)
-
-
-def game_minutes(g):
-    return max(g.get("tracked_minutes") or 0, g.get("steam_minutes") or 0)
-
-
-GAME_PACK_SIZE = 3
-
-
-def game_boosters():
-    try:
-        return {int(k): v for k, v in json.loads(get_setting("game_boosters", "{}") or "{}").items() if v > 0}
-    except ValueError:
-        return {}
-
-
-def grant_drops():
-    """Comme sur Steam : jouer à un jeu fait tomber des boosters de CE jeu."""
-    new = {}
-    with SYNC_LOCK:
-        packs = game_boosters()
-        with conn() as con:
-            for g in [g for g in list_games() if g["status"] != "wishlist"]:
-                due = drops_for(game_minutes(g)) - (g.get("drops_claimed") or 0)
-                if due > 0:
-                    packs[g["id"]] = packs.get(g["id"], 0) + due
-                    new[g["id"]] = due
-                    con.execute("UPDATE games SET drops_claimed=? WHERE id=?", (drops_for(game_minutes(g)), g["id"]))
-        if new:
-            set_setting("game_boosters", json.dumps({str(k): v for k, v in packs.items()}))
-            unseen = json.loads(get_setting("drops_unseen", "[]") or "[]")
-            if not isinstance(unseen, list) or (unseen and not isinstance(unseen[0], int)):
-                unseen = []
-            set_setting("drops_unseen", json.dumps(sorted(set(unseen) | set(new))))
-    return new
-
-
-def booster_sources():
-    """D'où viennent tes boosters (tout est recalculé à partir de ta façon de jouer)."""
-    p = profile()
-    c = p["counts"]
-    with conn() as con:
-        session_min = con.execute("SELECT COALESCE(SUM(minutes),0) FROM sessions").fetchone()[0]
-    badges = sum(1 for b in p["badges"] if b["got"] and b["family"] not in CARD_FAMILIES)
-    days = json.loads(get_setting("daily_claims", "[]") or "[]")
-    return [
-        {"id": "welcome", "label": "Cadeau de bienvenue", "icon": "🎉", "count": WELCOME_BOOSTERS, "hint": ""},
-        {"id": "hours", "label": "1 booster toutes les 2 h de jeu", "icon": "⏱️", "count": session_min // 120,
-         "hint": f"{fmtmin(120 - session_min % 120)} de jeu avant le prochain", "progress": round(100 * (session_min % 120) / 120)},
-        {"id": "sets", "label": "1 booster par set complété", "icon": "📒", "count": c["sets"], "hint": ""},
-        {"id": "finished", "label": "1 booster par jeu terminé", "icon": "🏁", "count": c["finished"], "hint": ""},
-        {"id": "ach", "label": "1 booster tous les 10 succès", "icon": "🏆", "count": c["achievements"] // 10,
-         "hint": f"encore {10 - c['achievements'] % 10} succès"},
-        {"id": "badges", "label": "1 booster par badge gagné", "icon": "🎖️", "count": badges, "hint": ""},
-        {"id": "daily", "label": "Bonus quotidien", "icon": "📅", "count": len(days), "hint": ""},
-    ]
-
-
-def fmtmin(m):
-    m = int(m)
-    return f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
-
-
-# ---------------------------------------------------------------- sets de cartes par jeu (wikis des jeux)
-# Chaque jeu a son set : personnages, boss, armes, lieux, ennemis, objets… pris sur le wiki communautaire du jeu
-# (Fandom ou wiki.gg). Sans wiki : captures d'écran Steam et succès. Plus une carte « collector » (la jaquette).
-
-KIND_LABEL = {"perso": "Personnage", "boss": "Boss", "arme": "Arme", "lieu": "Lieu", "ennemi": "Ennemi",
-              "objet": "Objet", "succes": "Succès", "scene": "Paysage", "jaquette": "Collector",
-              "couverture": "Jaquette", "affiche": "Affiche", "doree": "Édition dorée"}
-WIKI_CATEGORIES = [
-    ("perso", ["Characters", "Playable characters", "Playable Characters", "Main characters", "NPCs", "Companions", "Heroes"], 5),
-    ("boss", ["Bosses", "Boss", "Boss enemies", "Bosses and Mini-Bosses"], 3),
-    ("arme", ["Weapons", "Swords", "Guns", "Firearms", "Melee weapons"], 3),
-    ("lieu", ["Locations", "Areas", "Regions", "Maps", "Levels", "Zones", "Biomes", "Worlds", "Places"], 3),
-    ("ennemi", ["Enemies", "Monsters", "Creatures"], 2),
-    ("objet", ["Items", "Equipment", "Charms", "Vehicles", "Artifacts", "Armor"], 2),
-]
-RARITY_PLAN = {"boss": ["legendaire", "epique", "epique"], "perso": ["epique", "rare", "rare", "commune", "commune"],
-               "arme": ["rare", "commune", "commune"], "lieu": ["rare", "commune", "commune"],
-               "ennemi": ["commune", "commune"], "objet": ["rare", "commune"]}
-WIKI_OVERRIDES = {"world of warcraft": "https://warcraft.wiki.gg", "wow": "https://warcraft.wiki.gg"}
-CARDS_DIR = COVERS / "cards"
-WIKI_SKIP = re.compile(r"^(List of|Category:|Template:)|/|\(disambiguation\)", re.I)
-
-
-def wiki_api(base, params, timeout=20):
-    p = {**params, "format": "json", "formatversion": "2"}
-    return http_json(base.rstrip("/") + "/api.php?" + urllib.parse.urlencode(p), timeout)
-
-
-BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
-
-
-def http_text(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "fr,en;q=0.8"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "ignore")
-
-
-def name_variants(name):
-    """« Baldur's Gate 3 » → baldursgate3, baldurs-gate-3, baldursgate, bg3…"""
-    clean = re.sub(r"[™®©]", "", name).strip()
-    main = re.split(r"\s*[:–—]\s+|\s+-\s+", clean)[0]
-    roman = {" ii": " 2", " iii": " 3", " iv": " 4", " v": " 5"}
-    out = []
-    for n in (clean, main, re.sub(r"^the\s+", "", main, flags=re.I)):
-        low = n.lower().replace("&", "and").replace("'", "").replace("’", "")
-        for k, v in roman.items():
-            if low.endswith(k):
-                low = low[: -len(k)] + v
-        no_num = re.sub(r"\s*\d+$", "", low)
-        words = re.findall(r"[a-z0-9]+", low)
-        for v in (low, no_num):
-            out += [re.sub(r"[^a-z0-9]", "", v), re.sub(r"[^a-z0-9]+", "-", v).strip("-")]
-        if len(words) > 2:  # sigles : wow, gta5, bg3…
-            out.append("".join(w[0] if not w.isdigit() else w for w in words))
-            out.append("".join(w[0] if not w.isdigit() else w for w in words if w not in ("of", "the", "and", "a")))
-    seen, res = set(), []
-    for s in out:
-        if s and len(s) >= 2 and s not in seen:
-            seen.add(s)
-            res.append(s)
-    return res
-
-
-def mw_base(url):
-    """Trouve l'adresse de l'API MediaWiki d'un site (…/api.php ou …/w/api.php)."""
-    m = re.match(r"(https?://[^/]+)(/[a-z]{2}(?:-[a-z]+)?)?(?=/|$)", url)
-    if not m:
-        return None
-    host, lang = m.group(1), m.group(2) or ""
-    for base in ([host + lang] if lang else []) + [host, host + "/w", host + "/wiki"]:
-        try:
-            d = wiki_api(base, {"action": "query", "meta": "siteinfo", "siprop": "general"}, 10)
-            site = (d.get("query") or {}).get("general") or {}
-            if site.get("sitename"):
-                return base, site
-        except Exception:
-            continue
-    return None
-
-
-def search_wiki_hosts(g):
-    """Recherche : moteur commun de Fandom, puis recherche web « nom du jeu wiki »."""
-    name = re.sub(r"[™®©]", "", g["name"]).strip()
-    hosts = []
-
-    def add(h):
-        h = h.rstrip("/")
-        if h not in hosts and not re.search(r"//(community|www|auth|services|static|ucp|about)\.", h):
-            hosts.append(h)
-
-    try:
-        html = http_text("https://community.fandom.com/wiki/Special:Search?" + urllib.parse.urlencode(
-            {"query": name, "scope": "cross-wiki", "navigationSearch": "true"}), 20)
-        counts = {}
-        for h in re.findall(r"https://([a-z0-9-]+)\.fandom\.com(/[a-z]{2}(?:-[a-z]+)?)?/wiki/", html):
-            k = f"https://{h[0]}.fandom.com{h[1] or ''}"
-            counts[k] = counts.get(k, 0) + 1
-        for k, _ in sorted(counts.items(), key=lambda x: -x[1])[:5]:
-            add(k)
-    except Exception as e:
-        print("Recherche Fandom :", e)
-    for q in (f"{name} wiki", f"{name} wiki characters"):
-        try:
-            html = urllib.parse.unquote(http_text("https://html.duckduckgo.com/html/?" + urllib.parse.urlencode({"q": q}), 20))
-        except Exception as e:
-            print("Recherche web :", e)
-            continue
-        for h in re.findall(r"https?://((?:[a-z0-9-]+\.)+(?:fandom\.com|wiki\.gg|wikia\.com))", html):
-            add("https://" + h.replace("wikia.com", "fandom.com"))
-        for h in re.findall(r"https?://((?:[a-z0-9-]+\.)*[a-z0-9-]*wiki[a-z0-9-]*\.(?:com|org|net|gg|fr|io))/", html):
-            if not re.search(r"wikipedia|wikimedia|wikidata|wikihow|wiktionary|wikiwand|duckduckgo", h):
-                add("https://" + h)
-        if len(hosts) >= 6:
-            break
-    return hosts[:10]
-
-
-GENERIC_WORDS = {"the", "and", "edition", "remastered", "definitive", "game", "world", "legend", "legends", "tales",
-                 "story", "saga", "simulator", "online", "ultimate", "collection", "deluxe", "complete", "chronicles",
-                 "forever", "remake", "new", "super", "battle", "war", "wars", "age", "life", "dark", "last", "final"}
-
-
-def site_matches(g, site, base):
-    words = [w for w in re.findall(r"[a-z0-9]+", g["name"].lower().replace("'", "")) if len(w) > 3 and w not in GENERIC_WORDS]
-    hay = ((site.get("sitename") or "") + " " + base + " " + (site.get("mainpage") or "")).lower().replace(" ", "").replace("-", "")
-    if any(w in hay for w in words) or any(len(v) > 4 and v.replace("-", "") in hay for v in name_variants(g["name"])[:4]):
-        return True
-    sub = re.sub(r"^https?://", "", base).split(".")[0].lower()  # gta.fandom.com ↔ « gta5 », bg3.wiki ↔ « bg3 »
-    variants = name_variants(g["name"])
-    return len(sub) >= 3 and (sub in variants or sub in {re.sub(r"\d+$", "", v) for v in variants if len(v) >= 4})
-
-
-def find_wiki(g):
-    """Cherche le wiki du jeu par tous les moyens, et vérifie qu'il parle bien de ce jeu."""
-    custom = (g.get("wiki_url") or "").strip().rstrip("/")
-    if custom:
-        r = mw_base(custom if custom.startswith("http") else "https://" + custom)
-        if r:
-            return r[0], r[1].get("sitename") or r[0]
-    tried = set()
-    low = g["name"].lower()
-    guesses = [v for k, v in WIKI_OVERRIDES.items() if low.startswith(k)]
-    for slug in name_variants(g["name"])[:8]:
-        guesses += [f"https://{slug}.wiki.gg", f"https://{slug}.fandom.com"]
-    for stage in (guesses, None):
-        for base in (stage if stage is not None else search_wiki_hosts(g)):
-            if base in tried:
-                continue
-            tried.add(base)
-            r = mw_base(base)
-            if r and site_matches(g, r[1], r[0]):
-                return r[0], r[1].get("sitename") or r[0]
-    return None, None
-
-
-# repère les catégories utiles, quel que soit leur nom exact (anglais ou français)
-KIND_PATTERNS = [
-    ("boss", re.compile(r"^(bosse?s?|boss fights?|boss enemies|mini-?bosses|bosses and .*|.*\bbosses)$", re.I)),
-    ("perso", re.compile(r"^((playable |main |non-playable |major |minor |recurring )?characters?|npcs?|personnages?( jouables)?|companions?|heroes|héros|protagonists|villagers|villageois|residents|citizens|cast|people|survivors|champions|agents|operators|.*\b(characters|npcs))$", re.I)),
-    ("arme", re.compile(r"^(weapons?|armes?|guns?|firearms|swords?|melee weapons|ranged weapons|.*\bweapons)$", re.I)),
-    ("lieu", re.compile(r"^(locations?|areas?|regions?|maps?|levels?|zones?|biomes?|worlds?|places?|lieux|cartes|chapters?|chapitres|stages?|dungeons?|donjons|cities|towns|villes|planets?|planètes|islands?|.*\b(locations|areas|maps|dungeons))$", re.I)),
-    ("ennemi", re.compile(r"^(enemies|ennemis|monsters?|monstres|creatures?|.*\benemies)$", re.I)),
-    ("objet", re.compile(r"^(items?|objets?|equipment|équipements?|charms?|vehicles?|véhicules|artifacts?|armou?rs?|consumables|tools?|outils|relics?|reliques|spells?|sorts|abilities|.*\bitems)$", re.I)),
-]
-KIND_TAKE = {k: n for k, _, n in WIKI_CATEGORIES}
-
-
-def wiki_find_categories(base):
-    """Liste les catégories du wiki et garde la meilleure pour chaque type de carte."""
-    found, cont = {}, {}
-    for _ in range(6):  # jusqu'à 3 000 catégories
-        params = {"action": "query", "list": "allcategories", "aclimit": 500, "acmin": 3, "acprop": "size", **cont}
-        try:
-            d = wiki_api(base, params, 20)
-        except Exception:
-            break
-        for c in (d.get("query") or {}).get("allcategories") or []:
-            title = c.get("category") or c.get("*") or ""
-            size = c.get("pages", c.get("size", 0)) or 0
-            for kind, pat in KIND_PATTERNS:
-                if pat.match(title.strip()):
-                    exact = title.lower() in [x.lower() for x in dict((k, v) for k, v, _ in WIKI_CATEGORIES)[kind]]
-                    score = (1 if exact else 0, size)
-                    if kind not in found or score > found[kind][1]:
-                        found[kind] = (title, score)
-                    break
-        cont = d.get("continue") or {}
-        if not cont:
-            break
-    return {k: v[0] for k, v in found.items()}
-
-
-def wiki_category_items(base, cat):
-    d = wiki_api(base, {"action": "query", "generator": "categorymembers", "gcmtitle": f"Category:{cat}",
-                        "gcmlimit": 50, "gcmnamespace": 0, "gcmtype": "page", "prop": "pageimages",
-                        "piprop": "thumbnail", "pithumbsize": 480, "pilimit": 50, "pilicense": "any"})
-    pages = (d.get("query") or {}).get("pages") or []
-    if isinstance(pages, dict):
-        pages = list(pages.values())
-    pages = [p for p in pages if not WIKI_SKIP.search(p.get("title", ""))]
-    items = [(p["title"], p["thumbnail"]["source"]) for p in pages if p.get("thumbnail")]
-    if len(items) < 3 and pages:  # wiki sans PageImages : on prend la première image de chaque page
-        items += wiki_first_images(base, [p["title"] for p in pages if not p.get("thumbnail")][:20])
-    return items
-
-
-def wiki_first_images(base, titles):
-    if not titles:
-        return []
-    try:
-        d = wiki_api(base, {"action": "query", "titles": "|".join(titles), "prop": "images", "imlimit": "max"})
-    except Exception:
-        return []
-    firsts = {}
-    for p in (d.get("query") or {}).get("pages") or []:
-        for im in p.get("images") or []:
-            t = im.get("title", "")
-            if re.search(r"\.(png|jpe?g|webp|gif)$", t, re.I) and not re.search(r"icon|logo|button|flag|arrow|sprite_?sheet|banner|placeholder", t, re.I):
-                firsts[p["title"]] = t
-                break
-    if not firsts:
-        return []
-    try:
-        d = wiki_api(base, {"action": "query", "titles": "|".join(firsts.values()), "prop": "imageinfo",
-                            "iiprop": "url", "iiurlwidth": 480})
-    except Exception:
-        return []
-    urls = {}
-    for p in (d.get("query") or {}).get("pages") or []:
-        ii = (p.get("imageinfo") or [{}])[0]
-        if ii.get("thumburl") or ii.get("url"):
-            urls[p["title"]] = ii.get("thumburl") or ii.get("url")
-    return [(page, urls[f]) for page, f in firsts.items() if f in urls]
-
-
-def steam_screenshots(appid):
-    try:
-        d = http_json(f"https://store.steampowered.com/api/appdetails?appids={appid}&l=french", 15)
-        info = d.get(str(appid)) or {}
-        return [s["path_full"] for s in ((info.get("data") or {}).get("screenshots") or [])][:6]
-    except Exception:
-        return []
-
-
-def build_card_set(gid, force=False):
-    """Construit (une fois) le set de cartes d'un jeu et télécharge les images en local."""
-    g = get_game(gid)
-    if not g or (g.get("cards_built_at") and not force):
-        return
-    rnd = _random.Random(gid * 7919)
-    defs = []
-    base, sitename = (None, None)
-    try:
-        base, sitename = find_wiki(g)
-    except Exception as e:
-        print("Wiki :", e)
-    if base:
-        discovered = {}
-        try:
-            discovered = wiki_find_categories(base)
-        except Exception as e:
-            print("Catégories :", e)
-        for kind, cats, n in WIKI_CATEGORIES:
-            for cat in ([discovered[kind]] if kind in discovered else []) + [c for c in cats if c != discovered.get(kind)]:
-                try:
-                    items = wiki_category_items(base, cat)
-                except Exception:
-                    items = []
-                if items:
-                    pick = rnd.sample(items, min(n, len(items)))
-                    for i, (title, img) in enumerate(pick):
-                        defs.append({"kind": kind, "name": title, "image_url": img, "rarity": RARITY_PLAN[kind][i],
-                                     "source": sitename, "source_url": f"{base}/wiki/{urllib.parse.quote(title.replace(' ', '_'))}"})
-                    break
-    if len(defs) < 4:  # pas (assez) de wiki : captures d'écran et succès
-        if g.get("steam_appid"):
-            for i, url in enumerate(steam_screenshots(g["steam_appid"])[:4]):
-                defs.append({"kind": "scene", "name": f"Panorama {i + 1}", "image_url": url,
-                             "rarity": "rare" if i == 0 else "commune", "source": "Steam",
-                             "source_url": f"https://store.steampowered.com/app/{g['steam_appid']}"})
-        with conn() as con:
-            achs = con.execute("""SELECT name, icon, percent FROM achievements WHERE game_id=? AND icon IS NOT NULL
-                                  ORDER BY COALESCE(percent, 50) LIMIT 4""", (gid,)).fetchall()
-        for a in achs:
-            p = a["percent"] if a["percent"] is not None else 50
-            defs.append({"kind": "succes", "name": a["name"], "image_url": a["icon"],
-                         "rarity": "epique" if p < 5 else "rare" if p < 20 else "commune", "source": "Steam", "source_url": ""})
-    if len(defs) < 6:  # set minimum : la jaquette et l'affiche du jeu en plusieurs éditions
-        defs.append({"kind": "couverture", "name": "Jaquette", "image_url": None, "rarity": "commune", "source": "", "source_url": ""})
-        if g.get("hero_file"):
-            defs.append({"kind": "affiche", "name": "Affiche", "image_url": None, "rarity": "rare", "source": "", "source_url": ""})
-        defs.append({"kind": "doree", "name": "Édition dorée", "image_url": None, "rarity": "epique", "source": "", "source_url": ""})
-    defs.append({"kind": "jaquette", "name": "Édition collector", "image_url": None, "rarity": "legendaire",
-                 "source": "", "source_url": ""})
-    CARDS_DIR.mkdir(parents=True, exist_ok=True)
-    with SYNC_LOCK:
-        with conn() as con:
-            old = [dict(r) for r in con.execute("SELECT * FROM card_defs WHERE game_id=?", (gid,)).fetchall()]
-            con.execute("DELETE FROM card_defs WHERE game_id=? AND id NOT IN (SELECT DISTINCT def_id FROM cards WHERE def_id IS NOT NULL)", (gid,))
-            kept = {(r["kind"], r["name"]) for r in con.execute("SELECT kind, name FROM card_defs WHERE game_id=?", (gid,)).fetchall()}
-            for i, d in enumerate(defs):
-                if (d["kind"], d["name"]) in kept:
-                    continue
-                con.execute("""INSERT INTO card_defs(game_id,kind,name,image_url,rarity,source,source_url,ord)
-                               VALUES(?,?,?,?,?,?,?,?)""",
-                            (gid, d["kind"], d["name"], d["image_url"], d["rarity"], d["source"], d["source_url"], i))
-            con.execute("UPDATE games SET cards_built_at=?, wiki_found=? WHERE id=?", (now(), sitename or "", gid))
-        attach_orphan_cards(gid)
-    # images en local (pour que tout marche hors ligne)
-    with conn() as con:
-        todo = [dict(r) for r in con.execute(
-            "SELECT id, image_url FROM card_defs WHERE game_id=? AND image_url IS NOT NULL AND image_file IS NULL", (gid,)).fetchall()]
-    for d in todo:
-        got = download_image([d["image_url"]])
-        if got:
-            _, data, ext = got
-            name = f"{d['id']}{ext}"
-            (CARDS_DIR / name).write_bytes(data)
-            with conn() as con:
-                con.execute("UPDATE card_defs SET image_file=? WHERE id=?", (name, d["id"]))
-    print(f"Cartes : set de « {g['name']} » prêt ({len(defs)} cartes{', wiki ' + sitename if sitename else ''})")
-
-
-def attach_orphan_cards(gid):
-    """Les cartes obtenues avant la création du set reçoivent une vraie carte de même rareté."""
-    with conn() as con:
-        defs = [dict(r) for r in con.execute("SELECT id, rarity FROM card_defs WHERE game_id=?", (gid,)).fetchall()]
-        if not defs:
-            return
-        for c in con.execute("SELECT id, rarity FROM cards WHERE game_id=? AND def_id IS NULL", (gid,)).fetchall():
-            d = pick_def(defs, c["rarity"])
-            con.execute("UPDATE cards SET def_id=?, rarity=? WHERE id=?", (d["id"], d["rarity"], c["id"]))
-
-
-def pick_def(defs, rarity):
-    """Une carte du set de la rareté tirée (ou la plus proche s'il n'y en a pas)."""
-    order = sorted(RARITIES, key=lambda r: abs(RARITIES.index(r) - RARITIES.index(rarity)) + (0.5 if RARITIES.index(r) > RARITIES.index(rarity) else 0))
-    for r in order:
-        pool = [d for d in defs if d["rarity"] == r]
-        if pool:
-            return RNG.choice(pool)
-    return RNG.choice(defs)
-
-
-def game_defs(gid, build=True):
-    with conn() as con:
-        defs = [dict(r) for r in con.execute("SELECT * FROM card_defs WHERE game_id=? ORDER BY ord", (gid,)).fetchall()]
-    if not defs and build:
-        build_card_set(gid, force=True)
-        return game_defs(gid, build=False)
-    return defs
-
-
-cardset_worker = JobQueue(lambda gid: build_card_set(gid), pause=1.0)
-
-
-def queue_card_sets():
-    with conn() as con:
-        if get_setting("cards_discovery", "") != "v2":
-            con.execute("UPDATE games SET cards_built_at=NULL WHERE cards_built_at IS NOT NULL AND COALESCE(wiki_found,'')=''")
-        con.execute("UPDATE games SET cards_built_at=NULL WHERE COALESCE(wiki_found,'')='' AND cards_built_at < ?",
-                    ((datetime.now() - timedelta(days=3)).isoformat(),))
-        ids = [r["id"] for r in con.execute(
-            """SELECT g.id FROM games g WHERE g.cards_built_at IS NULL AND g.status != 'wishlist'
-               ORDER BY (SELECT COUNT(*) FROM cards c WHERE c.game_id=g.id) DESC, g.steam_minutes DESC""").fetchall()]
-    cardset_worker.add(ids)
-    set_setting("cards_discovery", "v2")
-    return {"queued": len(ids)}
-
-
-def card_json(d, g, n=0, num=None, total=None):
-    img = f"/covers/cards/{d['image_file']}" if d.get("image_file") else d.get("image_url")
-    cover = f"/covers/{g['cover_file']}" if g.get("cover_file") else None
-    if d["kind"] in ("jaquette", "couverture", "doree"):
-        img = cover
-    elif d["kind"] == "affiche":
-        img = f"/covers/{g['hero_file']}" if g.get("hero_file") else cover
-    return {"def_id": d["id"], "game_id": g["id"], "game": g["name"], "kind": d["kind"], "kind_label": KIND_LABEL.get(d["kind"], ""),
-            "name": d["name"], "image": img, "cover": cover, "rarity": d["rarity"], "source": d.get("source") or "",
-            "source_url": d.get("source_url") or "", "platform": g["platform"], "count": n,
-            "num": num or (d.get("ord", 0) + 1), "total": total}
-
-
-def cards_counts():
-    """Version légère (pour l'accueil et les pastilles)."""
-    sources = booster_sources()
-    earned = sum(x["count"] for x in sources)
-    grant_drops()
-    packs = game_boosters()
-    return {"available": max(0, earned - int(get_setting("mixed_opened", "0") or 0)), "game_packs_total": sum(packs.values())}
-
-
-def cards_state():
-    grant_drops()
-    sources = booster_sources()
-    earned = sum(x["count"] for x in sources)
-    opened = int(get_setting("mixed_opened", "0") or 0)
-    opened_total = int(get_setting("boosters_opened", "0") or 0)
-    today = datetime.now().strftime("%Y-%m-%d")
-    days = json.loads(get_setting("daily_claims", "[]") or "[]")
-    games = {g["id"]: g for g in list_games()}
-    with conn() as con:
-        defs = [dict(r) for r in con.execute("SELECT * FROM card_defs ORDER BY game_id, ord").fetchall()]
-        owned = {r["def_id"]: r["n"] for r in con.execute(
-            "SELECT def_id, COUNT(*) n FROM cards WHERE def_id IS NOT NULL GROUP BY def_id").fetchall()}
-        orphans = {r["game_id"]: r["n"] for r in con.execute(
-            "SELECT game_id, COUNT(*) n FROM cards WHERE def_id IS NULL GROUP BY game_id").fetchall()}
-    by_game = {}
-    for d in defs:
-        by_game.setdefault(d["game_id"], []).append(d)
-    packs = game_boosters()
-    binder, total_defs, owned_defs, sets_done = [], 0, 0, 0
-    for g in sorted(games.values(), key=lambda g: g["name"].lower()):
-        if g["status"] == "wishlist":
-            continue
-        gd = by_game.get(g["id"], [])
-        cards = [card_json(d, g, owned.get(d["id"], 0), i + 1, len(gd)) for i, d in enumerate(gd)]
-        have = sum(1 for c in cards if c["count"])
-        total_defs += len(cards)
-        owned_defs += have
-        done = bool(cards) and have == len(cards)
-        sets_done += done
-        best = max([c for c in cards if c["count"]], key=lambda c: RARITIES.index(c["rarity"]), default=None)
-        mins = game_minutes(g)
-        binder.append({"game_id": g["id"], "game": g["name"], "cover": f"/covers/{g['cover_file']}" if g.get("cover_file") else None,
-                       "cards": cards, "have": have, "total": len(cards), "complete": done, "best": best,
-                       "built": bool(g.get("cards_built_at")), "wiki": g.get("wiki_found") or "", "pending": orphans.get(g["id"], 0),
-                       "minutes": mins, "drops": drops_for(mins), "next_drop": next_drop_in(mins), "packs": packs.get(g["id"], 0)})
-    gpacks = [{"game_id": gid, "game": games[gid]["name"],
-               "cover": f"/covers/{games[gid]['cover_file']}" if games[gid].get("cover_file") else None, "count": n}
-              for gid, n in packs.items() if gid in games]
-    gpacks.sort(key=lambda x: -x["count"])
-    try:
-        unseen = [i for i in json.loads(get_setting("drops_unseen", "[]") or "[]") if isinstance(i, int)]
-    except ValueError:
-        unseen = []
-    return {"available": max(0, earned - opened), "earned": earned, "opened": opened_total, "sources": sources,
-            "daily_available": today not in days, "dust": int(get_setting("card_dust", "0") or 0),
-            "binder": binder, "sets_done": sets_done, "unique": owned_defs, "total_possible": total_defs,
-            "game_packs": gpacks, "game_packs_total": sum(x["count"] for x in gpacks), "new_packs": len(unseen),
-            "building": len(cardset_worker.queue), "craft_cost": CRAFT_COST, "dust_value": DUST_VALUE,
-            "odds": dict(RARITY_ODDS), "kinds": KIND_LABEL}
-
-
-def claim_daily():
-    today = datetime.now().strftime("%Y-%m-%d")
-    days = json.loads(get_setting("daily_claims", "[]") or "[]")
-    if today in days:
-        raise ValueError("Bonus du jour déjà récupéré : reviens demain !")
-    days.append(today)
-    set_setting("daily_claims", json.dumps(days[-400:]))
-    return {"ok": True}
-
-
-def roll_rarity():
-    x = RNG.uniform(0, 100)
-    for r, w in RARITY_ODDS:
-        if x < w:
-            return r
-        x -= w
-    return "commune"
-
-
-def _draw(con, g, defs, rarity, owned):
-    d = pick_def(defs, rarity)
-    con.execute("INSERT INTO cards(game_id,def_id,rarity,obtained_at,source) VALUES(?,?,?,?,'booster')",
-                (g["id"], d["id"], d["rarity"], now()))
-    c = card_json(d, g, 0, defs.index(d) + 1, len(defs))
-    c["new"] = d["id"] not in owned
-    owned.add(d["id"])
-    return c
-
-
-def open_game_booster(gid):
-    """Booster d'un jeu : 3 cartes de ce jeu (au moins une rare ou mieux)."""
-    packs = game_boosters()
-    if packs.get(gid, 0) <= 0:
-        raise ValueError("Plus de booster pour ce jeu : joue encore un peu pour en gagner un !")
-    g = get_game(gid)
-    defs = game_defs(gid)
-    with SYNC_LOCK:
-        rar = [roll_rarity() for _ in range(GAME_PACK_SIZE)]
-        if all(r == "commune" for r in rar):
-            rar[-1] = "rare"
-        with conn() as con:
-            owned = {r[0] for r in con.execute("SELECT DISTINCT def_id FROM cards WHERE def_id IS NOT NULL").fetchall()}
-            out = [_draw(con, g, defs, r, owned) for r in rar]
-        packs = game_boosters()
-        packs[gid] = packs.get(gid, 0) - 1
-        set_setting("game_boosters", json.dumps({str(k): v for k, v in packs.items() if v > 0}))
-        set_setting("boosters_opened", str(int(get_setting("boosters_opened", "0") or 0) + 1))
-    note_lucky(out)
-    out.sort(key=lambda c: RARITIES.index(c["rarity"]))
-    return {"cards": out, "available": max(0, packs.get(gid, 0)), "game_id": gid}
-
-
-def open_booster(b=None):
-    if b and b.get("game_id"):
-        return open_game_booster(int(b["game_id"]))
-    st = cards_counts()
-    if st["available"] <= 0:
-        raise ValueError("Plus de booster : joue, termine des jeux ou débloque des succès pour en gagner !")
-    games = [g for g in list_games() if g["status"] != "wishlist"]
-    if not games:
-        raise ValueError("Ajoute d'abord des jeux à ta ludothèque.")
-    weights = [1 + min(9, game_minutes(g) / 600) + (2 if g["favorite"] else 0) for g in games]
-    rar = [roll_rarity() for _ in range(PACK_SIZE)]
-    if all(r == "commune" for r in rar):  # au moins une rare garantie
-        rar[-1] = "rare"
-    chosen = [RNG.choices(games, weights=weights)[0] for _ in rar]
-    defs = {g["id"]: game_defs(g["id"]) for g in chosen}
-    with SYNC_LOCK:
-        with conn() as con:
-            owned = {r[0] for r in con.execute("SELECT DISTINCT def_id FROM cards WHERE def_id IS NOT NULL").fetchall()}
-            out = [_draw(con, g, defs[g["id"]], r, owned) for g, r in zip(chosen, rar)]
-        set_setting("mixed_opened", str(int(get_setting("mixed_opened", "0") or 0) + 1))
-        set_setting("boosters_opened", str(int(get_setting("boosters_opened", "0") or 0) + 1))
-    note_lucky(out)
-    out.sort(key=lambda c: RARITIES.index(c["rarity"]))  # la plus rare à la fin, pour le suspense
-    return {"cards": out, "available": st["available"] - 1}
-
-
-def note_lucky(cards):
-    if sum(1 for c in cards if c["rarity"] == "legendaire") >= 2:
-        set_setting("lucky_packs", str(int(get_setting("lucky_packs", "0") or 0) + 1))
-
-
-def recycle_duplicates(b):
-    """Garde un exemplaire de chaque carte et transforme les doublons en poussière."""
-    did = b.get("def_id")
-    dust = 0
-    with conn() as con:
-        q = "SELECT def_id, rarity, COUNT(*) n, MIN(id) keep FROM cards WHERE def_id IS NOT NULL"
-        args = []
-        if did:
-            q += " AND def_id=?"
-            args = [int(did)]
-        for r in con.execute(q + " GROUP BY def_id HAVING n > 1", args).fetchall():
-            con.execute("DELETE FROM cards WHERE def_id=? AND id != ?", (r["def_id"], r["keep"]))
-            dust += (r["n"] - 1) * DUST_VALUE.get(r["rarity"], 5)
-    set_setting("card_dust", str(int(get_setting("card_dust", "0") or 0) + dust))
-    set_setting("dust_total", str(int(get_setting("dust_total", "0") or 0) + dust))
-    return {"dust_gained": dust}
-
-
-def craft_card(b):
-    did = int(b.get("def_id") or 0)
-    with conn() as con:
-        d = con.execute("SELECT * FROM card_defs WHERE id=?", (did,)).fetchone()
-    if not d:
-        raise ValueError("Carte inconnue.")
-    cost = CRAFT_COST[d["rarity"]]
-    dust = int(get_setting("card_dust", "0") or 0)
-    if dust < cost:
-        raise ValueError(f"Il te faut {cost} poussières (tu en as {dust}).")
-    set_setting("card_dust", str(dust - cost))
-    set_setting("crafted", str(int(get_setting("crafted", "0") or 0) + 1))
-    with conn() as con:
-        con.execute("INSERT INTO cards(game_id,def_id,rarity,obtained_at,source) VALUES(?,?,?,?,'fabrication')",
-                    (d["game_id"], did, d["rarity"], now()))
-    return {"ok": True}
-
-
-def rebuild_card_set(gid):
-    build_card_set(gid, force=True)
-    return {"ok": True}
 
 
 # ---------------------------------------------------------------- statistiques
@@ -2424,42 +1755,8 @@ BADGE_FAMILIES = [
                          (15, "argent", "Globe-trotteur", "Jouer à 15 jeux différents cette année")]),
     ("finished_year", "📆", [(3, "argent", "Bonne année", "Terminer 3 jeux cette année"),
                              (12, "or", "Un par mois", "Terminer 12 jeux cette année")]),
-    ("cards_unique", "🃏", [(10, "bronze", "Premières cartes", "Collectionner 10 cartes différentes"),
-                            (50, "argent", "Classeur", "Collectionner 50 cartes différentes"),
-                            (150, "or", "Album complet", "Collectionner 150 cartes différentes")]),
-    ("cards_legend", "🌈", [(1, "or", "Holo !", "Obtenir une carte légendaire"),
-                            (5, "platine", "Main d'or", "Obtenir 5 cartes légendaires différentes")]),
-    ("boosters_opened", "🎁", [(1, "bronze", "Déballage", "Ouvrir un booster"),
-                               (25, "argent", "Accro aux boosters", "Ouvrir 25 boosters"),
-                               (100, "or", "Collectionneur fou", "Ouvrir 100 boosters")]),
 ]
-BADGE_FAMILIES.append(("sets", "📒", [(1, "bronze", "Premier set", "Compléter le set de cartes d'un jeu"),
-                                     (5, "argent", "Classeur bien rempli", "Compléter 5 sets"),
-                                     (20, "or", "Maître du classeur", "Compléter 20 sets"),
-                                     (50, "platine", "Collection légendaire", "Compléter 50 sets")]))
 BADGE_FAMILIES += [
-    ("boss_cards", "🐉", [(3, "bronze", "Tueur de boss", "Collectionner 3 cartes Boss"),
-                          (15, "argent", "Chasseur de boss", "Collectionner 15 cartes Boss"),
-                          (40, "or", "Fléau des boss", "Collectionner 40 cartes Boss")]),
-    ("perso_cards", "🎭", [(10, "bronze", "Casting", "Collectionner 10 cartes Personnage"),
-                           (40, "argent", "Grand casting", "Collectionner 40 cartes Personnage"),
-                           (100, "or", "Toute la troupe", "Collectionner 100 cartes Personnage")]),
-    ("arme_cards", "⚔️", [(5, "bronze", "Armurier", "Collectionner 5 cartes Arme"),
-                          (20, "argent", "Arsenal", "Collectionner 20 cartes Arme"),
-                          (50, "or", "Maître d'armes", "Collectionner 50 cartes Arme")]),
-    ("lieu_cards", "🗺️", [(5, "bronze", "Voyageur", "Collectionner 5 cartes Lieu"),
-                          (20, "argent", "Cartographe", "Collectionner 20 cartes Lieu"),
-                          (50, "or", "Atlas vivant", "Collectionner 50 cartes Lieu")]),
-    ("collector", "💿", [(1, "or", "Édition collector", "Obtenir une carte Collector (jaquette holographique)"),
-                         (10, "platine", "Vitrine de collectionneur", "Obtenir 10 cartes Collector")]),
-    ("crafted", "🔨", [(1, "bronze", "Artisan", "Fabriquer une carte avec de la poussière"),
-                       (10, "argent", "Forgeron", "Fabriquer 10 cartes"),
-                       (30, "or", "Maître artisan", "Fabriquer 30 cartes")]),
-    ("dust_total", "✨", [(500, "bronze", "Poussière d'étoiles", "Récolter 500 poussières"),
-                          (5000, "argent", "Alchimiste", "Récolter 5 000 poussières")]),
-    ("daily", "☀️", [(7, "bronze", "Fidèle au poste", "Récupérer 7 bonus quotidiens"),
-                     (30, "argent", "Un mois de bonus", "Récupérer 30 bonus quotidiens"),
-                     (100, "or", "Habitué", "Récupérer 100 bonus quotidiens")]),
     ("rated", "📝", [(10, "bronze", "Noteur", "Noter 10 jeux"),
                      (50, "argent", "Juge", "Noter 50 jeux"),
                      (150, "or", "Jury suprême", "Noter 150 jeux")]),
@@ -2468,11 +1765,8 @@ BADGE_FAMILIES += [
     ("early_bird", "🌅", [(1, "bronze", "Lève-tôt", "Lancer une session entre 5 h et 8 h du matin")]),
     ("harsh", "🧊", [(1, "bronze", "Critique sévère", "Donner 1 étoile ou moins à un jeu")]),
     ("retro", "👾", [(1, "argent", "Nostalgique", "Ajouter un jeu rétro à ta ludothèque")]),
-    ("lucky", "🍀", [(1, "platine", "Main chanceuse", "Obtenir 2 légendaires dans le même booster")]),
 ]
-SECRET_FAMILIES = {"early_bird", "harsh", "retro", "lucky", "night"}
-CARD_FAMILIES = {"cards_unique", "cards_legend", "boosters_opened", "sets", "boss_cards", "perso_cards", "arme_cards",
-                 "lieu_cards", "collector", "crafted", "dust_total", "lucky"}  # ces badges ne donnent pas de boosters
+SECRET_FAMILIES = {"early_bird", "harsh", "retro", "night"}
 TIER_ORDER = {"bronze": 0, "argent": 1, "or": 2, "platine": 3}
 
 
@@ -2580,26 +1874,11 @@ def profile():
         counts["platforms"] = q1("SELECT COUNT(DISTINCT platform) FROM games WHERE status != 'wishlist'")
         counts["max_game_hours"] = round(q1("""SELECT COALESCE(MAX(MAX(COALESCE(g.steam_minutes,0), COALESCE(t.m,0))),0)
             FROM games g LEFT JOIN (SELECT game_id, SUM(minutes) m FROM sessions GROUP BY game_id) t ON t.game_id=g.id""") / 60)
-        counts["cards_unique"] = q1("SELECT COUNT(DISTINCT def_id) FROM cards WHERE def_id IS NOT NULL")
-        counts["cards_legend"] = q1("SELECT COUNT(DISTINCT def_id) FROM cards WHERE def_id IS NOT NULL AND rarity='legendaire'")
-        for kind in ("boss", "perso", "arme", "lieu"):
-            counts[f"{kind}_cards"] = q1("""SELECT COUNT(DISTINCT c.def_id) FROM cards c JOIN card_defs d ON d.id=c.def_id
-                                            WHERE d.kind=?""", kind)
-        counts["collector"] = q1("""SELECT COUNT(DISTINCT c.def_id) FROM cards c JOIN card_defs d ON d.id=c.def_id
-                                    WHERE d.kind='jaquette'""")
-        counts["crafted"] = int(get_setting("crafted", "0") or 0)
-        counts["dust_total"] = int(get_setting("dust_total", "0") or 0)
-        counts["daily"] = len(json.loads(get_setting("daily_claims", "[]") or "[]"))
         counts["rated"] = q1("SELECT COUNT(*) FROM games WHERE rating IS NOT NULL")
         counts["favorites"] = q1("SELECT COUNT(*) FROM games WHERE favorite=1")
         counts["early_bird"] = q1("SELECT COUNT(*) FROM sessions WHERE CAST(substr(start,12,2) AS INTEGER) BETWEEN 5 AND 7")
         counts["harsh"] = q1("SELECT COUNT(*) FROM games WHERE rating IS NOT NULL AND rating <= 1")
         counts["retro"] = q1("SELECT COUNT(*) FROM games WHERE platform='Rétro'")
-        counts["lucky"] = int(get_setting("lucky_packs", "0") or 0)
-        counts["boosters_opened"] = int(get_setting("boosters_opened", "0") or 0)
-        counts["sets"] = q1("""SELECT COUNT(*) FROM (SELECT d.game_id, COUNT(*) total,
-                                  SUM(EXISTS(SELECT 1 FROM cards c WHERE c.def_id=d.id)) have
-                                  FROM card_defs d GROUP BY d.game_id) WHERE total > 0 AND have = total""")
         days = [r[0] for r in con.execute("SELECT DISTINCT substr(start,1,10) FROM sessions").fetchall()]
         counts["streak"] = best_streak(days)
         counts["backlog_ttb"] = q1("SELECT COALESCE(SUM(ttb_main),0) FROM games WHERE status='backlog'")
@@ -2710,7 +1989,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/icon.png" and (BASE / "icon.png").is_file():
             return self.send_file(BASE / "icon.png", "image/png")
         if p.startswith("/covers/"):
-            f = (CARDS_DIR if p.startswith("/covers/cards/") else COVERS) / os.path.basename(p)
+            f = COVERS / os.path.basename(p)
             if f.is_file():
                 ext = f.suffix.lower()
                 return self.send_file(f, {"png": "image/png", "webp": "image/webp"}.get(ext[1:], "image/jpeg"))
@@ -2736,15 +2015,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(profile)
         if p == "/api/hub":
             return self.guard(hub)
-        if p == "/api/cards":
-            return self.guard(cards_state)
-        if p == "/api/cards/summary":
-            return self.guard(cards_counts)
-        if p == "/api/news":
-            return self.guard(news_feed, qs.get("game", [None])[0], qs.get("kind", ["all"])[0])
-        m = re.fullmatch(r"/api/games/(\d+)/news", p)
-        if m:
-            return self.guard(game_news, int(m.group(1)))
         if p == "/api/lists":
             return self.guard(self.lists_all)
         m = re.fullmatch(r"/api/lists/(\d+)", p)
@@ -2829,23 +2099,6 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/games/(\d+)/launch", p)
         if m:
             return self.guard(launch_game, int(m.group(1)))
-        if p == "/api/news/seen":
-            return self.guard(lambda: (set_setting("news_seen", str(int(time.time()))), {"ok": True})[1])
-        if p == "/api/news/refresh":
-            return self.guard(refresh_news_now)
-        if p == "/api/cards/open":
-            return self.guard(open_booster, self.body())
-        if p == "/api/cards/drops-seen":
-            return self.guard(lambda: (set_setting("drops_unseen", "[]"), {"ok": True})[1])
-        if p == "/api/cards/daily":
-            return self.guard(claim_daily)
-        if p == "/api/cards/recycle":
-            return self.guard(recycle_duplicates, self.body())
-        if p == "/api/cards/craft":
-            return self.guard(craft_card, self.body())
-        m = re.fullmatch(r"/api/cards/rebuild/(\d+)", p)
-        if m:
-            return self.guard(rebuild_card_set, int(m.group(1)))
         if p == "/api/dedupe":
             return self.guard(dedupe_games)
         if p == "/api/ttb/all":
@@ -3393,10 +2646,7 @@ def main():
     queue_missing_ttb()
     SteamSync().start()
     Updater().start()
-    NewsSync().start()
     ach_list_worker.start()
-    cardset_worker.start()
-    queue_card_sets()
     queue_achievement_lists()
     if ach_auto():  # au démarrage : succès des jeux jamais synchronisés
         with conn() as con:

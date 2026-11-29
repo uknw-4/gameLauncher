@@ -216,27 +216,9 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .toplist.tight b{font-size:12.5px;white-space:nowrap}
 .toplist.tight .th{width:20px;flex:none}
 @media (max-width:1100px){ .dash{height:auto;grid-template-columns:1fr 1fr;grid-template-areas:"k k" "c c" "s a" "b d" "e e"} .dash-kpis{grid-template-columns:repeat(4,1fr)} .dash-chart{height:260px} }
-.newsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-bottom:26px}
-.newsl.one{grid-template-columns:1fr;max-height:520px;overflow:auto}
-.news{display:flex;gap:14px;padding:14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);transition:.15s}
-.news:hover{background:var(--surface2);border-color:var(--line2)}
-.news.press{opacity:.92}
-.news-g{width:58px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;background:#1d2230;flex:none;cursor:pointer;align-self:flex-start}
-.news-g img{width:100%;height:100%;object-fit:cover}
-.news-b{flex:1;min-width:0}
-.news-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-.news-m b{color:var(--text);cursor:pointer;font-size:12.5px}
-.news-m b:hover{color:var(--a2)}
 .src{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.07)}
 .src.off{color:var(--a2);background:color-mix(in srgb,var(--a1) 15%,transparent)}
-.news h3{margin:5px 0 4px;font:700 15.5px var(--head);letter-spacing:-.2px;line-height:1.3}
-.news h3 a{text-decoration:none}
-.news h3 a:hover{color:var(--a2)}
-.news p{margin:0;color:#bfc6d2;font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.news-l{display:inline-block;margin-top:7px;font-size:12.5px;color:var(--blue);text-decoration:none}
-.news-l:hover{text-decoration:underline}
 .dock button.notif::before{content:"";position:absolute;top:6px;right:16px;width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger)}
-@media (max-width:980px){ .newsl{grid-template-columns:1fr} }
 /* --- ludothèque plus vivante */
 .libhero{position:relative;margin:-28px calc(50% - 50vw) 22px;padding:46px max(24px,calc(50vw - 596px)) 30px;overflow:hidden;
   background:radial-gradient(700px 300px at 15% 0%,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%),radial-gradient(700px 300px at 85% 10%,rgba(176,107,255,.2),transparent 70%)}
@@ -269,107 +251,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .lcard .poster:hover{box-shadow:0 0 0 2px var(--c),0 18px 40px rgba(0,0,0,.55)}
 .cprog{height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
 .cprog i{display:block;height:100%;border-radius:99px;background:var(--c);box-shadow:0 0 8px var(--c)}
-/* --- cartes à collectionner */
-@keyframes legend{50%{filter:hue-rotate(-12deg) brightness(1.1)}}
-@keyframes foil{to{background-position:300% 300%}}
-.cardhero{display:flex;gap:40px;align-items:center;margin:4px 0 26px;padding:26px 30px;border-radius:22px;
-  background:radial-gradient(600px 260px at 15% 50%,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%),radial-gradient(600px 260px at 85% 0%,rgba(176,107,255,.2),transparent 70%),var(--surface);border:1px solid var(--line)}
-.ch-txt{flex:1}
-.ch-txt p{color:var(--muted);margin:6px 0 0;max-width:560px}
-.ch-stats{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:16px;font-size:13.5px;color:var(--muted);align-items:center}
-.ch-stats b{color:var(--text)}
-.earn{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:30px}
-.earn-i{display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:var(--rs);background:var(--surface);border:1px solid var(--line)}
-.earn-i i{font-style:normal;font-size:20px}
-.earn-i b{font:700 17px var(--head);margin-right:6px}
-.earn-i span{font-size:12px;color:var(--muted)}
-.earn-i small{display:block;font-size:11px;color:var(--dim)}
-.albumhead{display:flex;align-items:center;gap:14px}
-.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 18px}
-.alb-dots{display:flex;justify-content:center;gap:6px;margin-top:9px}
-.alb-dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c);opacity:.45}
-.alb-dots i.on{background:var(--c);opacity:1;box-shadow:0 0 8px var(--c)}
-.variants{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.var{display:flex;flex-direction:column;align-items:center;gap:10px}
-.var .gcard{width:100%}
-.var-ok{color:var(--good);font-size:12.5px}
-.hub-boost{display:flex;align-items:center;gap:20px;padding:14px 22px 14px 18px;margin-bottom:30px;border-radius:18px;cursor:pointer;
-  background:linear-gradient(100deg,color-mix(in srgb,var(--a1) 22%,transparent),rgba(122,60,255,.18) 60%,var(--surface));border:1px solid color-mix(in srgb,var(--a1) 40%,transparent)}
-.hub-boost>div:nth-child(2){flex:1}
-.hub-boost b{display:block;font:700 18px var(--head)}
-.hub-boost span{color:var(--muted);font-size:13.5px}
-/* étagère des boosters de jeu */
-.shelf-txt{color:var(--muted);font-size:13.5px;margin:6px 0 14px}
-.shelf{display:flex;gap:26px;overflow-x:auto;padding:14px 6px 18px;margin-bottom:22px}
-.shelf-i{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;flex:none;width:130px}
-.shelf-i b{font-size:12.5px;text-align:center;line-height:1.25;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shelf-i:hover .pack{transform:translateY(-6px) rotate(-2deg);transition:transform .3s}
-.pk-pack{display:inline-block!important;margin-top:5px;font-size:10.5px!important;font-weight:700;color:#1a0d05!important;background:var(--grad);padding:2px 8px;border-radius:99px;cursor:pointer}
-/* classeur */
-.drops-bar{display:flex;align-items:center;gap:18px;padding:14px 18px;margin:-8px 0 22px;border-radius:16px;background:linear-gradient(100deg,rgba(62,226,160,.16),var(--surface) 70%);border:1px solid rgba(62,226,160,.35)}
-.drops-bar b{display:block;font:700 17px var(--head)}
-.drops-bar span{color:var(--muted);font-size:13px}
-.db-cards{display:flex;padding-left:10px}
-.db-cards span{width:40px;aspect-ratio:5/7;border-radius:6px;overflow:hidden;margin-left:-14px;background:#1d2230;box-shadow:0 0 0 2px var(--rc),0 6px 14px rgba(0,0,0,.5);transform:rotate(calc((var(--i) - 1.5) * 7deg))}
-.db-cards img{width:100%;height:100%;object-fit:cover}
-.binder-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.bh-stats{text-align:right}
-.bh-stats b{font:800 26px var(--head)}
-.bh-stats span{color:var(--muted);font-size:13px;margin-left:6px}
-.bh-stats small{display:block;color:var(--dim);font-size:12px;margin-top:4px}
-.binder{display:flex;align-items:center;gap:12px}
-.bnav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);font-size:26px;line-height:1;color:var(--text);flex:none}
-.bnav:disabled{opacity:.25;cursor:default}
-.bnav:not(:disabled):hover{background:var(--surface2);border-color:var(--a1)}
-.spread{flex:1;display:grid;grid-template-columns:1fr 34px 1fr;padding:18px;border-radius:18px;position:relative;
-  background:linear-gradient(135deg,#2a1d16,#1b120d 50%,#2a1d16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.05),0 24px 60px rgba(0,0,0,.55);transition:transform .22s,opacity .22s}
-.spread::before{content:"";position:absolute;inset:7px;border-radius:13px;border:1px dashed rgba(255,220,180,.15);pointer-events:none}
-.spread.turnR{transform:perspective(1400px) rotateY(-8deg) translateX(-14px);opacity:.3}
-.spread.turnL{transform:perspective(1400px) rotateY(8deg) translateX(14px);opacity:.3}
-.bpage{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px;border-radius:10px;background:linear-gradient(180deg,#191d26,#12151c);box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
-.bpage.blank{background:linear-gradient(180deg,#171a22,#101319);opacity:.6}
-.pnum{position:absolute;bottom:-1px;left:50%;transform:translate(-50%,100%);font-size:11px;color:rgba(255,220,180,.4)}
-.rings{display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:20px 0}
-.rings i{width:26px;height:12px;border-radius:99px;background:linear-gradient(180deg,#d9dee7,#7d8594 60%,#b8bfcc);box-shadow:0 2px 4px rgba(0,0,0,.6)}
-.pocket{position:relative;border-radius:12px;padding:6px 6px 8px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);cursor:pointer;transition:background .2s}
-.pocket::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.1),transparent 35%)}
-.pocket:hover{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03))}
-.pocket.none{cursor:default;background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);min-height:120px}
-.pocket.full{box-shadow:inset 0 0 0 2px rgba(255,197,61,.55),0 0 22px rgba(255,197,61,.18)}
-.pocket .gcard{width:100%}
-.pk-empty{position:relative;aspect-ratio:5/7;border-radius:12px;overflow:hidden;border:1.5px dashed rgba(255,255,255,.18);display:flex;align-items:flex-end;background:#151821}
-.pk-empty img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.85) brightness(.5)}
-.pk-empty b{position:relative;padding:8px;font-size:12px;color:var(--muted);line-height:1.2}
-.pk-info{text-align:center;margin-top:7px}
-.pk-info .alb-dots{margin-top:0}
-.pk-info span{display:block;font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.3}
-.pocket.full .pk-info span{color:#ffd86b;font-weight:700}
-.pk-ribbon{position:absolute;z-index:5;top:16px;right:-6px;font-size:9px;font-weight:800;letter-spacing:.8px;padding:3px 8px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#ffd86b,#e0a422);color:#3a2600;box-shadow:0 3px 10px rgba(0,0,0,.4)}
-.bcount{text-align:center;color:var(--dim);font-size:12.5px;margin-top:22px}
-@media (max-width:980px){ .spread{grid-template-columns:1fr} .rings{display:none} .bpage+ .rings + .bpage{margin-top:12px} }
-/* cartes : nouveautés v1.7 */
-.gh-img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:cover;border-radius:9px;filter:grayscale(1) brightness(.28) blur(1.5px)}
-.gh-txt{position:absolute;inset:auto 10px 12px;text-align:left}
-.gh-txt span{font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--rc);opacity:.8}
-.gh-txt b{display:block;font:700 13px var(--head);color:#cfd5df;line-height:1.2;margin-top:2px}
-.gh-txt small{color:var(--dim);font-size:11px}
-.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;max-height:58vh;overflow:auto;padding:6px 4px 10px}
-.var-src{font-size:11px;color:var(--dim);text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.var-src:hover{color:var(--blue)}
-.setfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
-.box:has(.setgrid){max-width:1100px}
-.earnbox{margin-bottom:26px}
-.earnbox summary{cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:12px}
-.building{color:var(--a2)}
-.pk-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 4px 5px}
-.pk-bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
-.pocket.full .pk-bar i{background:linear-gradient(90deg,#ffd86b,#e0a422)}
-.pk-n{font-weight:700;color:#cfd5df!important;font-size:11px!important}
-.pk-next{font-size:10px!important}
-.spread.inR{animation:pgin .35s cubic-bezier(.2,.8,.2,1)}
-.spread.inL{animation:pgin2 .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes pgin{from{transform:perspective(1400px) rotateY(8deg) translateX(14px);opacity:.3}}
-@keyframes pgin2{from{transform:perspective(1400px) rotateY(-8deg) translateX(-14px);opacity:.3}}
 /* badges secrets + notification de badge */
 .badge-c.secret{border-style:dashed}
 .medal.secretm{--c1:#3a4152;--c2:#262b37;--c3:#171a22;--hi:#5a6377;filter:none;opacity:1}
@@ -386,160 +267,6 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 @keyframes btin{from{opacity:0;transform:translateX(60px) scale(.9)}}
 @keyframes btout{to{opacity:0;transform:translateX(60px)}}
 @keyframes btmed{from{transform:scale(.2) rotate(-160deg)}}
-/* ouverture d'un booster */
-.box.transparent{background:transparent;border:0;box-shadow:none;max-width:1100px}
-.box.transparent .close{top:0;right:0}
-.opening{min-height:78vh;display:grid;place-items:center}
-/* ================= CARTE RÉALISTE (format TCG 63×88) ================= */
-.gcard{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;container-type:inline-size;aspect-ratio:63/88;width:100%;perspective:900px;user-select:none}
-.gc-in{position:absolute;inset:0;border-radius:4.8cqw;padding:3.6cqw;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .25s;
-  background:linear-gradient(145deg,#f4f6f9,#a9b0bb 30%,#e6e9ee 48%,#8a929e 70%,#d9dde3);
-  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 2.5cqw 6cqw rgba(0,0,0,.55),0 .6cqw 1.2cqw rgba(0,0,0,.4);overflow:hidden}
-.gcard.hov .gc-in{transition:transform .06s linear,box-shadow .25s}
-.gcard.rare .gc-in{background:linear-gradient(145deg,#cfe6ff,#3d79c9 28%,#9cc8ff 48%,#24508f 72%,#7fb2f0)}
-.gcard.epique .gc-in{background:linear-gradient(145deg,#ecd7ff,#7a3fc4 28%,#cf9cff 48%,#4b1f86 72%,#b27cf0)}
-.gcard.legendaire .gc-in{background:conic-gradient(from 210deg at 50% 50%,#fff3b8,#e2a417,#fff1a6,#b9770b,#ffe58a,#d9930f,#fff3b8);animation:legend 4s ease-in-out infinite}
-.gc-face{position:relative;height:100%;display:flex;flex-direction:column;gap:1.6cqw;padding:2.4cqw;border-radius:2.6cqw;overflow:hidden;
-  background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.08),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),linear-gradient(170deg,#1d2230,#10131b);
-  box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.55),inset 0 0 0 .9cqw color-mix(in srgb,var(--rc) 45%,transparent)}
-.gc-head{display:flex;align-items:center;gap:2cqw;padding:1.4cqw 2.6cqw;border-radius:2cqw;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 0 .4cqw rgba(255,255,255,.08)}
-.gc-head b{flex:1;min-width:0;font:700 7.4cqw/1.15 var(--head);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .4cqw 1cqw #000}
-.gc-gem{flex:none;display:grid;place-items:center;width:8.5cqw;height:8.5cqw;border-radius:50%;font-size:5.4cqw;color:#fff;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--rc) 45%,color-mix(in srgb,var(--rc) 50%,#000));box-shadow:0 0 2.5cqw color-mix(in srgb,var(--rc) 70%,transparent)}
-.gc-art{position:relative;flex:1 1 auto;min-height:0;border-radius:1.6cqw;overflow:hidden;background:#05070b;
-  box-shadow:0 0 0 .7cqw #0a0c11,0 0 0 1.3cqw color-mix(in srgb,var(--rc) 60%,#777),inset 0 0 4cqw rgba(0,0,0,.7)}
-.gc-art img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04);transition:transform .4s}
-.gc-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 5cqw rgba(0,0,0,.55);pointer-events:none}
-.gc-ph{display:grid;place-items:center;height:100%;padding:6cqw;text-align:center;font:700 8cqw var(--head);color:#cfd6e4;background:linear-gradient(135deg,#1b2233,#0b0e15)}
-.gc-type{display:flex;padding:.9cqw 2.6cqw;margin:0 -1cqw;border-radius:1.2cqw;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 55%,#0000),color-mix(in srgb,var(--rc) 15%,#0000));font-size:4.6cqw;font-weight:700;line-height:1.3;color:#fff;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 .3cqw .8cqw #000}
-.gc-text{padding:1.6cqw 2.8cqw;min-height:13cqw;border-radius:1.4cqw;background:linear-gradient(180deg,#e9e3d3,#cdc5b0);color:#2a2418;font-size:4.5cqw;line-height:1.3;box-shadow:inset 0 0 0 .4cqw rgba(0,0,0,.25);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gc-text b{font-weight:700}
-.gc-foot{display:flex;justify-content:space-between;align-items:center;padding:0 1cqw;font:600 3.7cqw var(--mono,monospace);color:rgba(255,255,255,.62);letter-spacing:.04em}
-.gc-foot>span:last-child{color:var(--rc);text-transform:uppercase}
-.gc-set{display:flex;align-items:center;gap:1.2cqw}
-.gc-set i{display:grid;place-items:center;width:5cqw;height:5cqw;border-radius:1cqw;font:800 3.6cqw var(--head);font-style:normal;color:#10131b;background:var(--rc)}
-.gc-n{position:absolute;top:1.4cqw;right:1.4cqw;z-index:4;padding:.6cqw 2.4cqw;border-radius:99px;background:#10131b;color:#fff;font:800 5cqw var(--head);box-shadow:0 0 0 .5cqw var(--rc),0 1cqw 2cqw rgba(0,0,0,.6);transform:translateZ(20px)}
-.gc-foil{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color-dodge;opacity:.45;border-radius:inherit;
-  background:repeating-linear-gradient(115deg,#ff006a 0%,#ffd000 6%,#3dff7a 12%,#00d0ff 18%,#a24bff 24%,#ff006a 30%);background-size:220% 220%;background-position:var(--mx) var(--my);
-  -webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.35) 45%,transparent 80%);mask:radial-gradient(circle at var(--mx) var(--my),#000 0,rgba(0,0,0,.35) 45%,transparent 80%);transition:opacity .3s}
-.gcard.legendaire .gc-foil{opacity:.6}
-.gcard:not(.hov) .gc-foil{animation:foil 9s linear infinite}
-.gc-glare{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,.08) 30%,transparent 60%);mix-blend-mode:overlay}
-.gcard.hov .gc-glare{opacity:1}
-.gcard[onclick]{cursor:zoom-in}
-/* variantes spéciales */
-.gcard.k-doree .gc-face{background:radial-gradient(120% 70% at 50% 0%,rgba(255,230,140,.25),transparent 60%),linear-gradient(170deg,#3a2a08,#1a1204)}
-.gcard.k-doree .gc-art img{filter:sepia(.55) saturate(1.6) hue-rotate(-8deg) contrast(1.05)}
-.gcard.k-doree .gc-text{background:linear-gradient(180deg,#f7e3a3,#d8b45a)}
-.gcard.k-affiche .gc-art,.gcard.k-jaquette .gc-art{flex-grow:1.4}
-.gcard.k-jaquette .gc-face{background:radial-gradient(120% 80% at 50% 0%,rgba(255,200,90,.22),transparent 60%),repeating-linear-gradient(-45deg,rgba(255,215,120,.05) 0 3px,transparent 3px 7px),linear-gradient(170deg,#241a2e,#0e0a14)}
-/* carte manquante */
-.gcard.ghost .gc-in{background:linear-gradient(145deg,#3a3f4b,#22262f);box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.45)}
-.gcard.ghost .gc-face{justify-content:flex-end;padding:4cqw;background:#0c0e14;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.06)}
-.gh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.28) blur(1px);opacity:.9}
-.gh-txt{position:relative;display:flex;flex-direction:column;gap:1.2cqw;text-shadow:0 .4cqw 1.2cqw #000}
-.gh-txt span{font-size:4.6cqw;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.05em}
-.gh-txt b{font:700 7.5cqw/1.15 var(--head);color:rgba(255,255,255,.8)}
-.gh-txt small{font-size:4.3cqw;color:var(--rc);opacity:.75}
-/* dos de carte */
-.cardback{position:relative;container-type:inline-size;width:100%;height:100%;border-radius:4.8%/3.4%;padding:3.6%;background:linear-gradient(145deg,#2a3550,#141a2a);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 2.5cqw 6cqw rgba(0,0,0,.55);overflow:hidden}
-.cb-in{position:relative;height:100%;border-radius:2.6cqw;overflow:hidden;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 50%,rgba(122,162,255,.35),transparent 55%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.05) 0 6deg,transparent 6deg 12deg),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 3px,transparent 3px 9px),linear-gradient(160deg,#18223d,#0a0f1d);
-  box-shadow:inset 0 0 0 .8cqw rgba(160,190,255,.35),inset 0 0 0 1.6cqw rgba(0,0,0,.4),inset 0 0 0 2.2cqw rgba(160,190,255,.18)}
-.cb-ring{position:absolute;width:62cqw;height:62cqw;border-radius:50%;border:1cqw solid rgba(170,200,255,.25);box-shadow:0 0 0 3cqw rgba(170,200,255,.06),inset 0 0 8cqw rgba(122,162,255,.3)}
-.cb-logo{position:relative;display:flex;flex-direction:column;align-items:center;gap:2cqw}
-.cb-logo i{display:grid;place-items:center;width:30cqw;height:30cqw;border-radius:8cqw;font:800 20cqw var(--head);font-style:normal;color:#0d1426;background:linear-gradient(145deg,#eef3ff,#8fb0ff 50%,#4f73d8);box-shadow:0 0 8cqw rgba(122,162,255,.6),inset 0 -1cqw 0 rgba(0,0,0,.2);transform:rotate(-8deg)}
-.cb-logo span{font:700 6cqw var(--head);color:#c9d7ff;letter-spacing:.06em;text-shadow:0 0 3cqw rgba(122,162,255,.7)}
-.cb-info{position:absolute;inset:6cqw;display:flex;flex-direction:column;gap:2.4cqw;padding:6cqw;border-radius:3cqw;background:rgba(8,11,20,.88);backdrop-filter:blur(4px);box-shadow:inset 0 0 0 .5cqw var(--rc);color:#e6ebf5;font-size:4.6cqw}
-.cb-info small{color:var(--rc);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-.cb-info b{font:700 8cqw/1.15 var(--head)}
-.cb-info dl{display:grid;grid-template-columns:auto 1fr;gap:1.8cqw 4cqw;margin:2cqw 0}
-.cb-info dt{color:rgba(255,255,255,.5)}.cb-info dd{margin:0;font-weight:600}
-.cb-info a{margin-top:auto;color:#9cc0ff;font-weight:600}.cb-info span{margin-top:auto;color:rgba(255,255,255,.5)}
-.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:4.8%/3.4%}
-.flip-front{position:absolute;inset:0;backface-visibility:hidden}
-
-/* ================= BOOSTER EN ALUMINIUM ================= */
-.pack{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;container-type:inline-size;width:150px;aspect-ratio:5/8.4;flex:none;perspective:900px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.4))}
-.pack-in{position:absolute;inset:0;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .3s ease-out;background:linear-gradient(160deg,#3b4a7a,#1a2140)}
-.pack.mix .pack-in{background:linear-gradient(160deg,#7a3fc4,#2a1752 60%,#13203f)}
-.pk-foil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.18) 35%,transparent 45%,rgba(255,255,255,.1) 60%,transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
-.pk-art{position:absolute;left:8%;right:8%;top:24%;height:46%;width:84%;object-fit:cover;border-radius:3cqw;box-shadow:0 0 0 1.4cqw rgba(255,255,255,.85),0 0 0 2.2cqw rgba(0,0,0,.35),0 4cqw 8cqw rgba(0,0,0,.5);transform:rotate(-3deg)}
-.pk-burst{background:radial-gradient(circle,#ffe38a 0 10%,transparent 11%),repeating-conic-gradient(from 0deg,#ffcf4d 0 10deg,#ff8a3d 10deg 20deg);box-shadow:0 0 0 1.4cqw rgba(255,255,255,.85),0 4cqw 8cqw rgba(0,0,0,.5)}
-.pk-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 14%,transparent 86%,rgba(0,0,0,.45)),linear-gradient(180deg,rgba(255,255,255,.12),transparent 18%,transparent 80%,rgba(0,0,0,.35)),radial-gradient(90% 60% at 50% 45%,rgba(255,255,255,.12),transparent 70%)}
-.pk-crimp{position:absolute;left:0;right:0;height:7.5%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1.5px,rgba(0,0,0,.25) 1.5px 3px),linear-gradient(180deg,#d9dee8,#8b93a3);opacity:.9}
-.pk-crimp.top{top:0;box-shadow:0 1px 0 rgba(0,0,0,.4)}.pk-crimp.bot{bottom:0;box-shadow:0 -1px 0 rgba(0,0,0,.4)}
-.pk-tearline{position:absolute;left:4%;right:4%;top:13.5%;border-top:1.2px dashed rgba(255,255,255,.35)}
-.pk-brand{position:absolute;top:8.5%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2cqw;font:700 6.4cqw var(--head);color:#fff;letter-spacing:.04em;opacity:.9}
-.pk-brand i{display:grid;place-items:center;width:8cqw;height:8cqw;margin-top:4cqw;border-radius:2cqw;font:800 6cqw var(--head);font-style:normal;background:#fff;color:#1a2140}
-.pk-brand{top:13%}
-.pk-title{position:absolute;left:0;right:0;bottom:15%;display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:0 8cqw;text-align:center}
-.pk-title b{font:900 14cqw/1 var(--head);letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#fff,#ffd86b 55%,#e09a1a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1cqw 0 rgba(0,0,0,.45))}
-.pk-title small{max-width:100%;font:700 6.2cqw/1.2 var(--head);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .6cqw 1.6cqw #000}
-.pk-count{position:absolute;bottom:9%;left:0;right:0;text-align:center;font:800 4.6cqw var(--head);letter-spacing:.2em;color:rgba(255,255,255,.75)}
-.pk-sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(105deg,transparent calc(var(--mx) - 25%),rgba(255,255,255,.35) var(--mx),transparent calc(var(--mx) + 25%)),repeating-linear-gradient(115deg,rgba(255,0,120,.07) 0 8%,rgba(0,220,255,.07) 8% 16%,rgba(255,220,0,.07) 16% 24%);opacity:.8}
-.pack:not(.hov) .pk-sheen{animation:packsheen 5s ease-in-out infinite}
-@keyframes packsheen{0%,100%{--mx:20%}50%{--mx:80%}}
-@property --mx{syntax:"<percentage>";inherits:true;initial-value:50%}
-.pack.empty{filter:grayscale(.85) brightness(.6) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
-.pack-n{position:absolute;top:-8px;right:-10px;z-index:3;min-width:34px;padding:4px 10px;border-radius:99px;background:linear-gradient(180deg,#ff5d6c,#d61f3a);color:#fff;font:800 14px var(--head);text-align:center;box-shadow:0 0 0 3px #10131b,0 6px 14px rgba(214,31,58,.5)}
-.hub-boost .pack{width:66px}.hub-boost .pack-n{font-size:11px;min-width:24px;padding:2px 7px;top:-6px;right:-8px}
-.shelf-i .pack{width:120px}
-/* ouverture */
-.pack.shake{animation:shake .55s ease-in-out infinite}
-.pk-strip{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 0 86% 0);animation:tearoff .75s cubic-bezier(.3,.6,.4,1) forwards;transform-origin:100% 0}
-
-@keyframes tearoff{0%{transform:none}25%{transform:translate(4%,-3%) rotate(4deg)}100%{transform:translate(70%,-90%) rotate(38deg);opacity:0}}
-.pack.torn{animation:none}
-.pack.emptying{animation:packdrop .45s cubic-bezier(.5,0,.8,.4) forwards}
-@keyframes packdrop{to{transform:translateY(60%) scale(.85);opacity:0}}
-.pack.burst{animation:burst .4s forwards}
-
-/* ================= VISIONNEUSE ================= */
-.inspect{position:fixed;inset:0;z-index:300;display:grid;place-items:center;animation:fade .25s}
-.inspect.out{animation:insout .25s forwards}
-@keyframes insout{to{opacity:0}}
-.ins-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(30,40,70,.75),rgba(3,5,10,.94));backdrop-filter:blur(10px)}
-.ins-stage{position:relative;display:grid;place-items:center;width:min(92vw,720px);height:min(86vh,720px);perspective:1400px}
-.ins-flip{--irx:0deg;--iry:0deg;position:relative;width:min(380px,62vh*.716);aspect-ratio:63/88;transform-style:preserve-3d;transform:rotateX(var(--irx)) rotateY(calc(var(--iry) + 0deg));transition:transform .12s linear;cursor:pointer;animation:insin .45s cubic-bezier(.2,.9,.25,1.15)}
-.ins-flip.on{transform:rotateX(var(--irx)) rotateY(calc(var(--iry) + 180deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.ins-flip.slideR{animation:insR .35s ease-out}.ins-flip.slideL{animation:insL .35s ease-out}
-@keyframes insin{from{transform:scale(.6) rotateY(-25deg);opacity:0}}
-@keyframes insR{from{transform:translateX(80px) rotateY(-20deg);opacity:0}}
-@keyframes insL{from{transform:translateX(-80px) rotateY(20deg);opacity:0}}
-.ins-front,.ins-back{position:absolute;inset:0;backface-visibility:hidden}
-.ins-back{transform:rotateY(180deg)}
-.ins-front .gcard{height:100%}
-.ins-front .gc-in{transform:none;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 60px color-mix(in srgb,var(--rc) 30%,transparent)}
-.ins-front .gc-foil{opacity:.55}
-.ins-x{position:absolute;top:22px;right:26px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
-.ins-x:hover{background:rgba(255,255,255,.2)}
-.ins-nav{position:absolute;top:50%;z-index:2;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:34px;line-height:1;cursor:pointer}
-.ins-nav.prev{left:4vw}.ins-nav.next{right:4vw}.ins-nav:disabled{opacity:.2;cursor:default}
-.ins-nav:not(:disabled):hover{background:rgba(255,255,255,.22)}
-.ins-bar{position:absolute;bottom:26px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:16px;color:#c8cfdc;font-size:13.5px}
-.ins-help{opacity:.6}
-.op-stage{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
-.op-stage>.pack{width:220px}
-.op-hint{color:#d7dce6;font-size:15px;margin:0;text-shadow:0 2px 10px #000}
-@keyframes shake{10%,90%{transform:translateX(-2px) rotate(-1deg)}20%,80%{transform:translateX(4px) rotate(2deg)}30%,50%,70%{transform:translateX(-8px) rotate(-3deg)}40%,60%{transform:translateX(8px) rotate(3deg)}}
-@keyframes burst{to{transform:scale(1.35);opacity:0;filter:brightness(3) blur(4px)}}
-.op-cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.flip{width:190px;aspect-ratio:63/88;perspective:1200px;cursor:pointer;animation:deal .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 90ms)}
-@keyframes deal{from{opacity:0;transform:translateY(60px) scale(.7) rotate(-8deg)}}
-.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.flip.on .flip-in{transform:rotateY(180deg)}
-.flip-front{transform:rotateY(180deg)}
-.flip-front .gcard{width:100%;height:100%}
-.flip:not(.on):hover .flip-in{transform:translateY(-8px) rotate(-1deg)}
-.flip[data-r="epique"]:not(.on) .flip-back{box-shadow:0 0 0 2px rgba(180,107,255,.4),0 0 26px rgba(180,107,255,.35),0 14px 30px rgba(0,0,0,.6)}
-.flip[data-r="legendaire"]:not(.on) .flip-back{box-shadow:0 0 0 2px rgba(255,197,61,.6),0 0 40px rgba(255,197,61,.55),0 14px 30px rgba(0,0,0,.6);animation:pulse 1.2s infinite}
-.flip.boom::before{content:"";position:absolute;inset:-40%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--bc,rgba(255,210,80,.75)),transparent);animation:boom 1.2s ease-out forwards}
-.flip[data-r="epique"].boom{--bc:rgba(180,107,255,.7)}
-.flip{position:relative}
-@keyframes boom{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
-.newb{position:absolute;z-index:6;left:50%;bottom:-11px;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:99px;background:var(--good);color:#06150e;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.op-actions{justify-content:center;margin-top:8px}
-@media (max-width:980px){ .cardhero{flex-direction:column;text-align:center} .variants{grid-template-columns:1fr 1fr} .flip{width:140px} }
 /* ---------- animations : ouverture de l'appli */
 #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);
   transition:opacity .7s cubic-bezier(.2,.8,.2,1),filter .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -953,8 +680,6 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
   <button data-p="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Profil</span></button>
   <button data-p="jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Jeux</span></button>
   <button data-p="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Journal</span></button>
-  <button data-p="actus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M18 9h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg><span>Actus</span></button>
-  <button data-p="cartes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3" width="12" height="16" rx="2" transform="rotate(8 13.5 11)"/><rect x="3.5" y="5" width="12" height="16" rx="2" transform="rotate(-6 9.5 13)"/><path d="m9.5 10.5 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z"/></svg><span>Cartes</span></button>
   <button data-p="listes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Listes</span></button>
   <button data-p="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button>
   <i class="dock-sep"></i>
@@ -1056,8 +781,6 @@ async function render(){
     else if(page === "listes") await renderLists();
     else if(page.startsWith("liste-")) await renderList(+page.slice(6));
     else if(page === "stats") await renderStats();
-    else if(page === "actus") await renderNews();
-    else if(page === "cartes") await renderCards();
     else if(page === "reglages") await renderSettings();
     animateIn();
   }catch(e){ fail(e); }
@@ -1114,7 +837,6 @@ async function renderHub(){
     </div>
   </div>
 
-  ${h.boosters ? `<div class="hub-boost" onclick="go('cartes')">${packHTML(h.boosters)}<div><b>${h.boosters} booster${h.boosters>1?"s":""} à ouvrir</b><span>Tes cartes t'attendent dans l'onglet Cartes.</span></div><button class="btn primary" onclick="event.stopPropagation();go('cartes')">🎁 Ouvrir</button></div>` : ""}
   ${h.playing.length ? `<section class="hub-sec"><h2 class="sec">En cours <a onclick="STATE.status='en_cours';go('jeux')">Tout voir</a></h2>
     <div class="rail">${h.playing.map(g => `<div class="wwrap">${wide(g)}${playBtn(g)}</div>`).join("")}</div></section>` : ""}
 
@@ -1129,8 +851,6 @@ async function renderHub(){
         <div class="achbar" style="margin:6px 0 0"><i style="width:${achPct(g)}%"></i></div></div><span>${g.ach_unlocked}/${g.ach_total}</span></li>`).join("")}</ul></section>` : ""}
   </div>
 
-  ${h.news && h.news.items.length ? `<section class="hub-sec"><h2 class="sec">Actus de tes jeux <a onclick="go('actus')">Tout voir</a></h2>
-    <div class="newsl">${h.news.items.map(n => newsCard(n)).join("")}</div></section>` : ""}
   ${h.forgotten.length ? `<section class="hub-sec"><h2 class="sec">Tu l'avais oublié ?</h2>
     <div class="hrow">${h.forgotten.map(g => hubPoster(g, `<small>pas joué depuis ${ago(lastPlayed(g)).replace("il y a ","")}</small>`)).join("")}</div></section>` : ""}
   ${h.installed_unplayed.length ? `<section class="hub-sec"><h2 class="sec">Installés, jamais lancés</h2>
@@ -1138,323 +858,6 @@ async function renderHub(){
   <section class="hub-sec"><h2 class="sec">Ajoutés récemment <a onclick="STATE.sort='added';go('jeux')">Tout voir</a></h2>
     <div class="hrow">${h.added.map(g => hubPoster(g, `<small>${ago(g.added_at)}</small>`)).join("")}</div></section>`;
 }
-
-/* ======================================================= ACTUS (Steam News : titre, extrait et lien vers l'original) */
-function newsCard(n, withGame=true){
-  const d = new Date(n.date*1000);
-  return `<article class="news ${n.official ? "off" : "press"}">
-    ${withGame ? `<div class="news-g" onclick="openGame(${n.game_id})">${n.cover ? `<img src="${esc(n.cover)}" alt="">` : ""}</div>` : ""}
-    <div class="news-b">
-      <div class="news-m">${withGame ? `<b onclick="openGame(${n.game_id})">${esc(n.game)}</b>` : ""}
-        <span class="src ${n.official ? "off" : ""}">${n.official ? "Officiel" : esc(n.feedlabel || "Presse")}</span>
-        <span title="${d.toLocaleString("fr-FR")}">${ago(d.toISOString())}</span></div>
-      <h3><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3>
-      ${n.excerpt ? `<p>${esc(n.excerpt)}</p>` : ""}
-      <a class="news-l" href="${esc(n.url)}" target="_blank" rel="noopener">Lire l'article ↗</a>
-    </div></article>`;
-}
-async function renderNews(){
-  STATE.newsKind = STATE.newsKind || "official";
-  const games = (GAMES.length ? GAMES : await loadGames()).filter(g => g.platform === "PC" && g.steam_appid).sort((a,b) => a.name.localeCompare(b.name,"fr"));
-  const r = await api("GET", `/api/news?kind=${STATE.newsKind}${STATE.newsGame ? `&game=${STATE.newsGame}` : ""}`);
-  const groups = {};
-  r.items.forEach(n => { const d = new Date(n.date*1000), k = (Date.now()/1000 - n.date) < 86400*7 ? "Cette semaine" : (Date.now()/1000 - n.date) < 86400*31 ? "Ce mois-ci" : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; (groups[k] = groups[k] || []).push(n); });
-  $("#app").innerHTML = `
-    <div class="pagehead"><div style="flex:1"><h1 class="page">Actus de tes jeux</h1><p>Annonces, patchs et événements de tes jeux Steam. Chaque article s'ouvre sur sa source.</p></div>
-      <button class="btn" id="nRef">⟳ Actualiser</button></div>
-    <div class="toolbar">
-      <div class="seg" id="nKind"><button data-k="official">Officielles</button><button data-k="press">Presse</button><button data-k="all">Toutes</button></div>
-      <select class="input" id="nGame"><option value="">Tous mes jeux suivis</option>${games.map(g => `<option value="${g.id}" ${String(STATE.newsGame)===String(g.id)?"selected":""}>${esc(g.name)}</option>`).join("")}</select>
-    </div>
-    ${r.items.length ? Object.entries(groups).map(([k, list]) => `<h2 class="sec" style="margin-top:8px">${k}</h2><div class="newsl">${list.map(n => newsCard(n)).join("")}</div>`).join("")
-      : `<p class="empty box">Pas encore d'actus. Elles arrivent toutes seules pour tes jeux en cours, favoris et récents (Steam), ou clique sur « Actualiser ».</p>`}`;
-  document.querySelectorAll("#nKind button").forEach(b => { b.classList.toggle("on", b.dataset.k === STATE.newsKind); b.onclick = () => { STATE.newsKind = b.dataset.k; render(); }; });
-  $("#nGame").onchange = e => { STATE.newsGame = e.target.value; render(); };
-  $("#nRef").onclick = async e => { const b = e.target; b.disabled = true; b.textContent = "Chargement…";
-    try{ if(STATE.newsGame) await api("GET", `/api/games/${STATE.newsGame}/news`); else { const x = await api("POST","/api/news/refresh"); toast(`${x.fetched} actus récupérées`); } render(); }
-    catch(err){ fail(err); b.disabled = false; b.textContent = "⟳ Actualiser"; } };
-  api("POST","/api/news/seen").then(() => setNewsDot(0)).catch(() => {});
-}
-function setNewsDot(n){ const b = document.querySelector('#nav [data-p="actus"]'); if(b) b.classList.toggle("notif", n > 0); }
-async function loadGameNews(g){
-  const pane = document.querySelector('[data-pane="news"]'); if(!pane) return;
-  pane.innerHTML = `<p class="empty">Chargement des actus…</p>`;
-  try{ const r = await api("GET", `/api/games/${g.id}/news`);
-    pane.innerHTML = r.items.length ? `<div class="newsl one">${r.items.slice(0,15).map(n => newsCard(n,false)).join("")}</div>` : `<p class="empty">Aucune actu pour ce jeu.</p>`;
-  }catch(e){ pane.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
-}
-
-/* ======================================================= CARTES (mini-jeu de collection) */
-const RAR = {commune:{l:"Commune",c:"#aeb6c4"}, rare:{l:"Rare",c:"#4ea8ff"}, epique:{l:"Épique",c:"#b46bff"}, legendaire:{l:"Légendaire",c:"#ffc53d"}};
-const RAR_ORDER = ["commune","rare","epique","legendaire"];
-const KIND_ICON = {perso:"🎭", boss:"🐉", arme:"⚔️", lieu:"🗺️", ennemi:"👾", objet:"💎", succes:"🏆", scene:"🌄", jaquette:"💿", couverture:"📀", affiche:"🖼️", doree:"🥇"};
-const GEM = {commune:"●", rare:"◆", epique:"✦", legendaire:"★"};
-const FLAVOR = {perso:"Personnage de", boss:"Boss redoutable de", arme:"Arme tirée de", lieu:"Un lieu de", ennemi:"Ennemi de", objet:"Objet de",
-  succes:"Succès de", scene:"Capture de", jaquette:"Édition collector de", couverture:"Jaquette de", affiche:"Affiche de", doree:"Édition dorée de"};
-function cardHTML(c, opts={}){
-  const r = RAR[c.rarity] || RAR.commune, img = c.image || c.cover;
-  return `<div class="gcard ${c.rarity} k-${c.kind}" data-tilt style="--rc:${r.c}" ${opts.click ? `onclick="${opts.click}"` : ""}>
-    <div class="gc-in">
-      <div class="gc-face">
-        <div class="gc-head"><b title="${esc(c.name)}">${esc(c.name)}</b><span class="gc-gem">${GEM[c.rarity]}</span></div>
-        <div class="gc-art">${img ? `<img src="${esc(img)}" alt="" draggable="false" loading="lazy" onerror="this.src='${esc(c.cover || "")}';this.onerror=null">` : `<div class="gc-ph">${esc(c.name)}</div>`}</div>
-        <div class="gc-type"><span>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label || "")}</span></div>
-        <div class="gc-text"><i>${esc(FLAVOR[c.kind] || "Tiré de")} <b>${esc(c.game)}</b>.</i></div>
-        <div class="gc-foot"><span class="gc-set"><i>G</i>${String(c.num || 1).padStart(3,"0")}${c.total ? `/${String(c.total).padStart(3,"0")}` : ""}</span><span>${r.l}</span></div>
-      </div>
-      ${c.count > 1 ? `<span class="gc-n">×${c.count}</span>` : ""}
-      ${c.rarity === "legendaire" || c.rarity === "epique" || c.kind === "doree" ? `<div class="gc-foil"></div>` : ""}<div class="gc-glare"></div>
-    </div></div>`;
-}
-function cardBack(extra=""){
-  return `<div class="cardback"><div class="cb-in"><div class="cb-ring"></div><div class="cb-logo"><i>G</i><span>gameLauncher</span></div>${extra}</div></div>`;
-}
-function ghostCard(c){
-  const r = RAR[c.rarity];
-  return `<div class="gcard ghost" style="--rc:${r.c}"><div class="gc-in"><div class="gc-face">
-    ${c.image || c.cover ? `<img class="gh-img" src="${esc(c.image || c.cover)}" alt="" loading="lazy">` : ""}
-    <div class="gh-txt"><span>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label)}</span><b>${esc(c.name)}</b><small>${GEM[c.rarity]} ${r.l} · manquante</small></div></div></div></div>`;
-}
-function bindTilt(root){
-  (root || document).querySelectorAll("[data-tilt]").forEach(el => {
-    if(el._tilt) return; el._tilt = true;
-    el.addEventListener("mousemove", e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left)/r.width, y = (e.clientY - r.top)/r.height;
-      el.style.setProperty("--rx", `${(0.5 - y) * 16}deg`); el.style.setProperty("--ry", `${(x - 0.5) * 18}deg`);
-      el.style.setProperty("--mx", `${x*100}%`); el.style.setProperty("--my", `${y*100}%`); el.classList.add("hov"); });
-    el.addEventListener("mouseleave", () => { el.style.setProperty("--rx","0deg"); el.style.setProperty("--ry","0deg"); el.classList.remove("hov"); });
-  });
-}
-// bords sertis (dents de scie) d'un sachet de booster
-const CRIMP = (() => { const n = 18, t = [], b = [];
-  for(let i = 0; i <= n * 2; i++){ const x = (i / (n * 2) * 100).toFixed(2); t.push(`${x}% ${i % 2 ? 0 : 1.6}%`); b.unshift(`${x}% ${i % 2 ? 100 : 98.4}%`); }
-  return `polygon(${t.join(",")},${b.join(",")})`; })();
-const TORN = (() => { const pts = [], n = 26; for(let i = 0; i <= n; i++){ pts.push(`${(i/n*100).toFixed(2)}% ${(14 + (i % 3 === 1 ? 1.4 : i % 3 === 2 ? -.6 : .4)).toFixed(2)}%`); }
-  const n2 = 18, b = []; for(let i = 0; i <= n2 * 2; i++) b.unshift(`${(i/(n2*2)*100).toFixed(2)}% ${i % 2 ? 100 : 98.4}%`);
-  return `polygon(${pts.join(",")},${b.join(",")})`; })();
-function packHTML(n, game){
-  const name = game ? (game.game || game.name || "") : "Booster mixte", cnt = game ? 3 : 5;
-  return `<div class="pack ${game ? "game" : "mix"} ${n ? "" : "empty"}" data-tilt>
-    <div class="pack-in" style="clip-path:${CRIMP}">
-      <div class="pk-foil"></div>
-      ${game && game.cover ? `<img class="pk-art" src="${esc(game.cover)}" alt="" draggable="false" onerror="this.outerHTML='<div class=&quot;pk-art pk-burst&quot;></div>'">` : `<div class="pk-art pk-burst"></div>`}
-      <div class="pk-shade"></div>
-      <div class="pk-crimp top"></div><div class="pk-crimp bot"></div><div class="pk-tearline"></div>
-      <div class="pk-brand"><i>G</i><span>gameLauncher</span></div>
-      <div class="pk-title"><b>BOOSTER</b><small>${esc(name)}</small></div>
-      <div class="pk-count">${cnt} CARTES</div>
-      <div class="pk-sheen"></div>
-    </div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
-}
-// --------- visionneuse : examiner une carte en grand, l'incliner, la retourner
-function inspectCards(list, idx){
-  if(!list || !list.length) return;
-  document.querySelector(".inspect")?.remove();
-  const ov = document.createElement("div"); ov.className = "inspect";
-  let i = idx || 0, flipped = false;
-  const draw = () => {
-    const c = list[i], r = RAR[c.rarity];
-    ov.innerHTML = `<div class="ins-bg"></div>
-      <button class="ins-x" title="Fermer (Échap)">×</button>
-      ${list.length > 1 ? `<button class="ins-nav prev" ${i === 0 ? "disabled" : ""}>‹</button><button class="ins-nav next" ${i === list.length - 1 ? "disabled" : ""}>›</button>` : ""}
-      <div class="ins-stage"><div class="ins-flip ${flipped ? "on" : ""}" data-tilt>
-        <div class="ins-front">${cardHTML(c)}</div>
-        <div class="ins-back">${cardBack(`<div class="cb-info" style="--rc:${r.c}">
-          <small>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label || "")}</small><b>${esc(c.name)}</b>
-          <dl><dt>Jeu</dt><dd>${esc(c.game)}</dd><dt>Rareté</dt><dd style="color:${r.c}">${GEM[c.rarity]} ${r.l}</dd>
-          <dt>N°</dt><dd>${c.num || 1}${c.total ? ` / ${c.total}` : ""}</dd>${c.count ? `<dt>Exemplaires</dt><dd>${c.count}</dd>` : ""}</dl>
-          ${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">Voir sur ${esc(c.source || "le wiki")} ↗</a>` : c.source ? `<span>Source : ${esc(c.source)}</span>` : ""}</div>`)}</div>
-      </div></div>
-      <div class="ins-bar"><span>${i + 1} / ${list.length}</span><button class="btn small" id="insFlip">↻ Retourner</button><span class="ins-help">Bouge la souris pour l'incliner · Espace : retourner · ← → : changer</span></div>`;
-    const card = ov.querySelector(".ins-flip");
-    ov.querySelector(".ins-stage").addEventListener("mousemove", e => {
-      const rr = card.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width, y = (e.clientY - rr.top) / rr.height;
-      card.style.setProperty("--irx", `${(0.5 - y) * 26}deg`); card.style.setProperty("--iry", `${(x - 0.5) * 30}deg`);
-      ov.querySelectorAll(".gcard, .cardback").forEach(el => { el.style.setProperty("--mx", `${Math.max(0, Math.min(100, x*100))}%`); el.style.setProperty("--my", `${Math.max(0, Math.min(100, y*100))}%`); el.classList.add("hov"); });
-    });
-    ov.querySelector(".ins-stage").addEventListener("mouseleave", () => { card.style.setProperty("--irx","0deg"); card.style.setProperty("--iry","0deg"); });
-    card.onclick = () => { flipped = !flipped; card.classList.toggle("on", flipped); };
-    ov.querySelector("#insFlip").onclick = () => card.onclick();
-    ov.querySelector(".ins-x").onclick = close; ov.querySelector(".ins-bg").onclick = close;
-    ov.querySelector(".prev")?.addEventListener("click", () => go2(-1)); ov.querySelector(".next")?.addEventListener("click", () => go2(1));
-  };
-  const go2 = d => { const j = i + d; if(j < 0 || j >= list.length) return; i = j; flipped = false; draw(); ov.querySelector(".ins-flip").classList.add(d > 0 ? "slideR" : "slideL"); };
-  const key = e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } else if(e.key === "ArrowRight") go2(1); else if(e.key === "ArrowLeft") go2(-1); else if(e.key === " "){ e.preventDefault(); ov.querySelector(".ins-flip").onclick(); } };
-  function close(){ ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 250); }
-  document.addEventListener("keydown", key, true);
-  document.body.appendChild(ov); draw();
-}
-
-async function renderCards(){
-  const st = await api("GET","/api/cards");
-  STATE.cards = st;
-  const pct = st.total_possible ? Math.round(100*st.unique/st.total_possible) : 0;
-  const dups = st.binder.reduce((a,b) => a + b.cards.reduce((x,c) => x + Math.max(0, c.count - 1), 0), 0);
-  STATE.binF = STATE.binF || "all"; STATE.binPage = STATE.binPage || 0;
-  $("#app").innerHTML = `
-  <div class="cardhero">
-    <div class="ch-pack">${packHTML(st.available)}</div>
-    <div class="ch-txt">
-      <h1 class="page">Cartes</h1>
-      <p>Chaque jeu a son set de cartes : <b>personnages</b>, <b>boss</b>, <b>armes</b>, <b>lieux</b>… tirés du wiki du jeu. Ouvre des boosters et complète ton classeur. Vise les <b style="color:${RAR.legendaire.c}">légendaires</b> holographiques.</p>
-      <div class="row" style="gap:10px;margin-top:14px">
-        <button class="btn primary big" id="openB" ${st.available ? "" : "disabled"}>🎁 Booster mixte${st.available ? ` (${st.available})` : ""}</button>
-        <button class="btn" id="dailyB" ${st.daily_available ? "" : "disabled"}>${st.daily_available ? "📅 Bonus du jour" : "✓ Bonus du jour récupéré"}</button>
-      </div>
-      <div class="ch-stats">
-        <span>📒 <b>${st.unique}</b> / ${st.total_possible} cartes · ${pct} %</span>
-        <span>🏁 <b>${st.sets_done}</b> sets complets</span>
-        <span>✨ <b>${st.dust.toLocaleString("fr-FR")}</b> poussières</span>
-        ${dups ? `<button class="btn small ghost" id="recB">♻ Recycler ${dups} doublon${dups>1?"s":""}</button>` : ""}
-        ${st.building ? `<span class="building">⏳ Préparation de ${st.building} set${st.building>1?"s":""}…</span>` : ""}
-      </div>
-    </div>
-  </div>
-  <div class="shelf-head"><h2 class="sec" style="flex:1;margin:0">🎁 Boosters de tes jeux ${st.game_packs_total ? `<a>${st.game_packs_total} à ouvrir</a>` : ""}</h2></div>
-  <p class="shelf-txt">Comme sur Steam : plus tu joues à un jeu, plus il te donne de boosters (après 1 h, 2 h, puis toutes les 4 h de jeu). Chaque booster contient 3 cartes de ce jeu.</p>
-  ${st.game_packs.length ? `<div class="shelf">${st.game_packs.map(x => `<div class="shelf-i" onclick="openBoosterFlow(${x.game_id})">${packHTML(x.count, x)}<b>${esc(x.game)}</b></div>`).join("")}</div>`
-    : `<p class="empty box" style="margin-bottom:26px">Aucun booster de jeu pour l'instant : lance un jeu, et au bout d'une heure son premier booster tombe ici.</p>`}
-  <details class="earnbox"><summary>Comment gagner des boosters mixtes</summary>
-  <div class="earn">${st.sources.map(s => `<div class="earn-i"><i>${s.icon}</i><div style="flex:1"><b>${s.count}</b><span>${esc(s.label)}</span>${s.hint ? `<small>${esc(s.hint)}</small>` : ""}
-    ${s.progress !== undefined ? `<div class="bprog" style="width:100%;margin-top:5px"><i style="width:${s.progress}%"></i></div>` : ""}</div></div>`).join("")}</div></details>
-  <div class="binder-head">
-    <div><h2 class="page" style="font-size:24px;margin:0">📒 Mon classeur</h2>
-      <p style="color:var(--muted);margin:4px 0 0;font-size:13.5px">Une pochette par jeu. Complète les sets : chaque set complet rapporte un booster.</p></div>
-    <div class="bh-stats"><b>${st.sets_done}</b><span>sets complets / ${st.binder.length}</span><div class="achbar" style="width:200px;margin:6px 0 0"><i style="width:${pct}%"></i></div><small>${st.unique} / ${st.total_possible} cartes · ${pct} %</small></div>
-  </div>
-  <div class="row" style="margin:14px 0 10px;justify-content:space-between">
-    <div class="chips" style="margin:0">${[["all","Tous","#eef0f5"],["full","Complets","#ffc53d"],["started","Commencés","#4ea8ff"],["empty","Vides","#7c8597"]].map(([k,l,c]) => `<button class="chip scol ${STATE.binF===k?"on":""}" data-bf="${k}" style="--c:${c}"><i></i>${l}</button>`).join("")}</div>
-    <div class="search" style="max-width:260px;flex:none;width:260px"><input class="input" id="binQ" placeholder="Chercher un jeu…" value="${esc(STATE.binQ || "")}"></div>
-  </div>
-  <div id="binder"></div>`;
-  drawBinder();
-  bindTilt($("#app"));
-  document.querySelectorAll("[data-bf]").forEach(c => c.onclick = () => { STATE.binF = c.dataset.bf; STATE.binPage = 0; renderCards(); });
-  $("#binQ").oninput = e => { STATE.binQ = e.target.value; STATE.binPage = 0; drawBinder(); };
-  $("#openB").onclick = () => openBoosterFlow();
-  $("#dailyB").onclick = async () => { try{ await api("POST","/api/cards/daily"); toast("🎁 +1 booster ! Reviens demain pour le suivant."); renderCards(); }catch(e){ fail(e); } };
-  if($("#recB")) $("#recB").onclick = async () => { if(!confirm("Garder un exemplaire de chaque carte et recycler les doublons en poussière ?")) return;
-    try{ const r = await api("POST","/api/cards/recycle",{}); toast(`✨ +${r.dust_gained} poussières`); renderCards(); }catch(e){ fail(e); } };
-  if(st.new_packs) api("POST","/api/cards/drops-seen").catch(() => {});
-  setCardsDot(st.available + st.game_packs_total);
-  if(st.building && !STATE._cardPoll){ STATE._cardPoll = setTimeout(() => { STATE._cardPoll = null; if(STATE.page === "cartes" && $("#modal").classList.contains("hidden")) renderCards(); }, 8000); }
-}
-const BINDER_PER_PAGE = 9;
-function drawBinder(){
-  const st = STATE.cards, q = (STATE.binQ || "").toLowerCase();
-  const list = st.binder.filter(b => (!q || b.game.toLowerCase().includes(q)) &&
-    (STATE.binF === "full" ? b.complete : STATE.binF === "started" ? b.have > 0 && !b.complete : STATE.binF === "empty" ? b.have === 0 : true));
-  const pages = Math.max(1, Math.ceil(list.length / BINDER_PER_PAGE));
-  STATE.binPage = Math.min(STATE.binPage, pages - 1);
-  const first = STATE.binPage - (STATE.binPage % 2), spread = [first, first + 1];
-  const pageHTML = pi => { const items = list.slice(pi * BINDER_PER_PAGE, (pi+1) * BINDER_PER_PAGE);
-    if(pi >= pages) return `<div class="bpage blank"></div>`;
-    return `<div class="bpage">${items.map(pocket).join("")}${Array(BINDER_PER_PAGE - items.length).fill(`<div class="pocket none"></div>`).join("")}<span class="pnum">${pi+1}</span></div>`; };
-  $("#binder").innerHTML = list.length ? `
-    <div class="binder"><button class="bnav" id="bPrev" ${first <= 0 ? "disabled" : ""}>‹</button>
-      <div class="spread" id="spread">${pageHTML(spread[0])}<div class="rings">${Array(6).fill("<i></i>").join("")}</div>${pageHTML(spread[1])}</div>
-      <button class="bnav" id="bNext" ${spread[1] >= pages - 1 ? "disabled" : ""}>›</button></div>
-    <p class="bcount">Pages ${spread[0]+1}–${Math.min(spread[1]+1, pages)} sur ${pages}</p>`
-    : `<p class="empty box">Rien ici pour l'instant.</p>`;
-  bindTilt($("#binder"));
-  const turn = d => { const sp = $("#spread"); sp.classList.add(d > 0 ? "turnR" : "turnL"); setTimeout(() => { STATE.binPage = first + d*2; drawBinder(); $("#binder .spread").classList.add(d > 0 ? "inR" : "inL"); }, 230); };
-  if($("#bPrev")) $("#bPrev").onclick = () => turn(-1);
-  if($("#bNext")) $("#bNext").onclick = () => turn(1);
-}
-function pocket(b){
-  const pct = b.total ? Math.round(100 * b.have / b.total) : 0;
-  return `<div class="pocket ${b.complete ? "full" : b.have ? "" : "empty"}" onclick="cardDetail(${b.game_id})" title="${esc(b.game)}">
-    ${b.best ? cardHTML(b.best) : `<div class="pk-empty">${b.cover ? `<img src="${esc(b.cover)}" alt="" onerror="this.remove()">` : ""}<b>${esc(b.game)}</b></div>`}
-    <div class="pk-info">
-      <div class="pk-bar"><i style="width:${pct}%"></i></div>
-      <span class="pk-n">${b.built ? `${b.have}/${b.total} cartes` : "set en préparation…"}</span>
-      ${b.packs ? `<span class="pk-pack" onclick="event.stopPropagation();openBoosterFlow(${b.game_id})">🎁 ${b.packs} booster${b.packs>1?"s":""}</span>` : `<span class="pk-next">prochain booster : ${fmtMin(b.next_drop)} de jeu</span>`}
-    </div>
-    ${b.complete ? `<span class="pk-ribbon">SET COMPLET</span>` : ""}</div>`;
-}
-async function cardDetail(gid){
-  const st = await api("GET","/api/cards"); STATE.cards = st;
-  const b = st.binder.find(x => x.game_id === gid); if(!b) return;
-  STATE.cdKind = "all";
-  const kinds = [...new Set(b.cards.map(c => c.kind))];
-  const draw = () => {
-    const list = b.cards.filter(c => STATE.cdKind === "all" || c.kind === STATE.cdKind).sort((x,y) => RAR_ORDER.indexOf(y.rarity) - RAR_ORDER.indexOf(x.rarity));
-    const owned = list.filter(c => c.count); window._owned = owned;
-    $("#setGrid").innerHTML = list.map(c => `<div class="var">
-      ${c.count ? cardHTML(c, {click:`inspectCards(window._owned, ${owned.indexOf(c)})`}) : ghostCard(c)}
-      ${c.count ? (c.count > 1 ? `<button class="btn small ghost" onclick="recycleOne(${c.def_id},${gid})">♻ ${c.count-1} doublon${c.count>2?"s":""} · +${(c.count-1)*st.dust_value[c.rarity]} ✨</button>` : `<small class="var-ok">✓ obtenue</small>`)
-        : `<button class="btn small ${st.dust >= st.craft_cost[c.rarity] ? "primary" : ""}" ${st.dust >= st.craft_cost[c.rarity] ? "" : "disabled"} onclick="craftOne(${c.def_id},${gid})">🔨 ${st.craft_cost[c.rarity]} ✨</button>`}
-      ${c.source_url ? `<a class="var-src" href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source)} ↗</a>` : ""}</div>`).join("");
-    bindTilt($("#setGrid"));
-    document.querySelectorAll("#cdK button").forEach(x => x.classList.toggle("on", x.dataset.k === STATE.cdKind));
-  };
-  modal(`<div class="box-in">
-    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;padding-right:48px">
-      <div><h2 style="margin:0">${esc(b.game)}</h2>
-        <p style="color:var(--muted);margin:6px 0 0">Set ${b.have}/${b.total} · ${b.drops} booster${b.drops>1?"s":""} gagné${b.drops>1?"s":""} en jouant · prochain dans <b style="color:var(--text)">${fmtMin(b.next_drop)}</b> de jeu · ✨ ${st.dust.toLocaleString("fr-FR")}</p></div>
-      ${b.packs ? `<button class="btn primary" onclick="openBoosterFlow(${gid})">🎁 Ouvrir (${b.packs})</button>` : ""}
-    </div>
-    <div class="achbar" style="margin:14px 0 16px"><i style="width:${b.total ? 100*b.have/b.total : 0}%"></i></div>
-    <div class="seg" id="cdK" style="display:inline-flex;margin-bottom:16px"><button data-k="all">Toutes</button>${kinds.map(k => `<button data-k="${k}">${KIND_ICON[k] || ""} ${esc(st.kinds[k] || k)}</button>`).join("")}</div>
-    <div class="setgrid" id="setGrid"></div>
-    <div class="setfoot">
-      <span>${b.wiki ? `Cartes tirées du wiki communautaire <b>${esc(b.wiki)}</b> (images © leurs auteurs, usage perso).` : "Pas de wiki trouvé : cartes faites avec les captures d'écran et les succès du jeu."}</span>
-      <span class="row" style="gap:6px"><input class="input" id="wikiU" placeholder="Adresse du wiki (ex. https://hades.fandom.com)" style="width:290px;padding:6px 10px">
-      <button class="btn small" id="wikiB">↻ Refaire le set</button></span>
-    </div></div>`);
-  draw();
-  document.querySelectorAll("#cdK button").forEach(x => x.onclick = () => { STATE.cdKind = x.dataset.k; draw(); });
-  $("#wikiB").onclick = async () => { const u = $("#wikiU").value.trim();
-    try{ if(u) await api("PATCH",`/api/games/${gid}`,{wiki_url:u}); $("#wikiB").disabled = true; $("#wikiB").textContent = "Préparation…";
-      await api("POST",`/api/cards/rebuild/${gid}`); toast("Set refait"); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); $("#wikiB").disabled = false; } };
-  STATE.afterClose = () => { if(STATE.page === "cartes") renderCards(); };
-}
-async function recycleOne(did, gid){ try{ const x = await api("POST","/api/cards/recycle",{def_id:did}); toast(`✨ +${x.dust_gained} poussières`); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); } }
-async function craftOne(did, gid){ try{ await api("POST","/api/cards/craft",{def_id:did}); toast("🔨 Carte fabriquée !"); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); } }
-function setCardsDot(n){ const b = document.querySelector('#nav [data-p="cartes"]'); if(b) b.classList.toggle("notif", n > 0); }
-
-async function openBoosterFlow(gid){
-  const st = await api("GET","/api/cards");
-  const gp = gid ? st.game_packs.find(x => x.game_id === gid) : null;
-  const left = gid ? (gp ? gp.count : 0) : st.available;
-  if(!left) return toast("Plus de booster pour l'instant.", true);
-  modal(`<div class="opening"><div class="op-stage" id="opStage">${packHTML(left, gp)}<p class="op-hint">Clique sur le booster pour l'ouvrir</p></div></div>`);
-  $("#box").classList.add("transparent");
-  bindTilt($("#box"));
-  const pack = $("#opStage .pack");
-  let busy = false;
-  pack.onclick = async () => {
-    if(busy) return; busy = true;
-    pack.classList.add("shake");
-    $("#opStage .op-hint").textContent = gid ? "Préparation des cartes du jeu…" : "…";
-    let r; try{ r = await api("POST","/api/cards/open", gid ? {game_id: gid} : {}); }catch(e){ closeModal(); return fail(e); }
-    await new Promise(ok => setTimeout(ok, 600));
-    // la bande du haut se déchire et s'envole
-    const pin = pack.querySelector(".pack-in"), strip = document.createElement("div");
-    strip.className = "pk-strip"; strip.appendChild(pin.cloneNode(true)); pack.appendChild(strip);
-    pin.style.clipPath = TORN; pack.classList.remove("shake"); pack.classList.add("torn");
-    $("#opStage .op-hint").textContent = "";
-    await new Promise(ok => setTimeout(ok, 650));
-    pack.classList.add("emptying");
-    await new Promise(ok => setTimeout(ok, 420));
-    const best = r.cards[r.cards.length - 1].rarity;
-    $("#opStage").innerHTML = `<div class="op-cards">${r.cards.map((c,i) => `<div class="flip" style="--i:${i}" data-r="${c.rarity}">
-        <div class="flip-in"><div class="flip-back" style="--rc:${RAR[c.rarity].c}">${cardBack()}</div><div class="flip-front">${cardHTML(c)}${c.new ? `<span class="newb">NOUVEAU</span>` : ""}</div></div></div>`).join("")}</div>
-      <p class="op-hint" id="opHint">Retourne tes cartes ${best === "legendaire" ? "… quelque chose brille 👀" : best === "epique" ? "… ça sent l'épique" : ""}</p>
-      <div class="row op-actions"><button class="btn" id="revAll">Tout révéler</button>
-        ${r.available ? `<button class="btn primary hidden" id="again">🎁 Ouvrir un autre (${r.available})</button>` : ""}<button class="btn ghost hidden" id="done">Ranger dans le classeur</button></div>`;
-    bindTilt($("#opStage"));
-    const flips = [...document.querySelectorAll(".flip")];
-    const check = () => { if(flips.every(f => f.classList.contains("on"))){ $("#revAll").classList.add("hidden"); $("#done").classList.remove("hidden"); $("#again")?.classList.remove("hidden");
-      $("#opHint").textContent = "Clique sur une carte pour l'examiner"; } };
-    const reveal = f => { if(f.classList.contains("on")) return; f.classList.add("on"); if(f.dataset.r === "legendaire" || f.dataset.r === "epique") f.classList.add("boom"); check(); };
-    flips.forEach((f, k) => f.onclick = () => f.classList.contains("on") ? inspectCards(r.cards, k) : reveal(f));
-    $("#revAll").onclick = () => flips.forEach((f,i) => setTimeout(() => reveal(f), i * 220));
-    $("#done").onclick = () => closeModal();
-    if($("#again")) $("#again").onclick = () => { STATE.afterClose = null; openBoosterFlow(gid); };
-  };
-  STATE.afterClose = () => { $("#box").classList.remove("transparent"); if(STATE.page === "cartes") renderCards(); else checkCards(); checkBadges(); };
-}
-const checkCards = () => api("GET","/api/cards/summary").then(st => { if(STATE.page !== "cartes") setCardsDot(st.available + st.game_packs_total); }).catch(() => {});
 
 /* ======================================================= notification « nouveau badge » */
 async function checkBadges(){
@@ -1883,10 +1286,9 @@ async function openGame(id){
               ${lastPlayed(g) ? `<div><b>${ago(lastPlayed(g))}</b><span>dernière partie</span></div>` : ""}
             </div>
           </div>
-          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button><button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button>${g.steam_appid && g.platform === "PC" ? `<button data-t="news">Actus</button>` : ""}<button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
+          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button><button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button><button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
           <div data-pane="ovw"><p class="empty">Chargement…</p></div>
           <div data-pane="ach" class="hidden"><p class="empty">Chargement…</p></div>
-          <div data-pane="news" class="hidden"></div>
           <div data-pane="rev" class="hidden">
             <textarea class="input" id="rev" rows="5" style="width:100%;resize:vertical" placeholder="Qu'est-ce que tu en as pensé ?">${esc(g.review)}</textarea>
             <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="saveReview(${g.id})">Enregistrer la critique</button></div>
@@ -1935,8 +1337,6 @@ async function openGame(id){
     loadOverview(g);
     const achTab = document.querySelector('[data-t="ach"]');
     if(achTab) achTab.addEventListener("click", () => loadAchievements(g, false), {once:true});
-    const newsTab = document.querySelector('[data-t="news"]');
-    if(newsTab) newsTab.addEventListener("click", () => loadGameNews(g), {once:true});
     STATE.afterClose = () => render();
   }catch(e){ fail(e); }
 }
@@ -2488,9 +1888,8 @@ async function endBoot(){
 }
 STATE.page = (location.hash.slice(1) || "accueil");
 api("GET","/api/profile").then(p => applyAccent(p.extra && p.extra.accent)).catch(() => {});
-const checkNews = () => api("GET","/api/news?kind=official&limit=40").then(r => { if(STATE.page !== "actus") setNewsDot(r.unread); }).catch(() => {});
-checkNews(); setInterval(checkNews, 15 * 60000);
-checkCards(); setInterval(checkCards, 10 * 60000);
+
+
 setTimeout(checkBadges, 4000); setInterval(checkBadges, 2 * 60000);
 loadGames().catch(() => {});
 render().finally(endBoot); setTimeout(() => document.body.classList.contains("booting") && endBoot(), 6000); pollLive();

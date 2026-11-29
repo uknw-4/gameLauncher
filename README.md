@@ -12,8 +12,6 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 - **Succès sans clé API** : liste officielle Steam (icônes, rareté) à cocher, ou automatique avec le compte Steam ; succès perso pour les autres jeux.
 - **Temps pour finir** (HowLongToBeat) : histoire, extras, 100 %, et le temps qu'il te reste.
 - **Profil complet** : statut, pronoms, liens, genres, plateformes, couleur de l'appli, bannière perso, badges, bilan de l'année, sections à afficher.
-- **Actus de tes jeux** : annonces et patchs via l'API publique Steam News (titre, date, source, court extrait et lien vers l'article d'origine).
-- **Cartes à collectionner** : chaque jeu a son set (personnages, boss, armes, lieux… tirés du wiki communautaire du jeu), du commun au légendaire holographique. Boosters gagnés en jouant, comme sur Steam, et classeur de complétion. Cartes au format réel, sachets en aluminium à déchirer, et visionneuse pour examiner chaque carte en grand (inclinaison, verso, navigation).
 - **85 badges** en bronze, argent, or et platine, dont des badges secrets, avec notification animée.
 - **Animations** : écran d'ouverture et transitions fluides entre les pages.
 - **Joueurs en ligne** : compteur anonyme des personnes qui ont l'appli ouverte.
@@ -30,7 +28,7 @@ Ou télécharge le [zip](../../releases/latest/download/gameLauncher.zip), dézi
 
 Fermer la fenêtre laisse gameLauncher tourner en arrière-plan pour chronométrer tes jeux. Le bouton ⏻ l'arrête complètement. Option « Lancer avec Windows » dans Réglages.
 
-Sans le `.exe` : `python gamelauncher.py`. Optionnel : `pip install psutil` pour une détection des jeux plus légère.
+Sans le `.exe` : `python gamelauncher.py`. psutil (détection des jeux lancés) s'installe tout seul au premier lancement.
 
 ## Comment c'est fait
 

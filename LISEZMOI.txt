@@ -54,46 +54,8 @@ PROFIL
   couleur de l'appli, bannière (affiche d'un jeu ou ta propre image) et
   sections à afficher. Le profil montre aussi ton année en jeu et tes badges.
 
-ACTUS
-  L'onglet « Actus » du dock rassemble les annonces, patchs et événements
-  de tes jeux Steam suivis (en cours, favoris, joués récemment), mis à jour
-  toutes les 3 heures. Chaque fiche de jeu a aussi son onglet « Actus ».
-  Seuls le titre, la date, la source et un court extrait sont affichés :
-  « Lire l'article » ouvre l'article complet sur son site d'origine.
-
-CARTES (mini-jeu)
-  Chaque jeu a son propre set de cartes : personnages, boss, armes, lieux,
-  ennemis et objets, tirés du wiki communautaire du jeu, plus une carte
-  « Collector » holographique. Pour trouver le wiki, gameLauncher essaie
-  tout : variantes du nom et sigles (wow, gta, bg3…) sur Fandom et wiki.gg,
-  la recherche de tous les wikis Fandom, puis une recherche web qui trouve
-  aussi les wikis indépendants. Les jeux sans wiki sont recherchés à
-  nouveau tous les 3 jours. Sans wiki, le set est fait
-  avec les captures d'écran Steam, les succès et la jaquette du jeu.
-  Raretés : commune, rare, épique, légendaire (holographique).
-  - Boosters de jeu (comme sur Steam) : plus tu joues à un jeu, plus il te
-    donne de boosters (après 1 h, 2 h, puis toutes les 4 h de jeu).
-    Chaque booster contient 3 cartes de ce jeu.
-  - Boosters mixtes (5 cartes de tous tes jeux) : toutes les 2 h de jeu,
-    par jeu terminé, tous les 10 succès, par badge, par set complété, et un
-    bonus chaque jour.
-  - Le classeur : une pochette par jeu, à feuilleter page par page. Clique
-    sur une pochette pour voir tout le set, cartes manquantes comprises.
-    Les doublons se recyclent en poussière, qui sert à fabriquer les cartes
-    manquantes. Si le mauvais wiki a été trouvé, indique la bonne adresse
-    et clique « Refaire le set ».
-  - Les cartes ont le format d'une vraie carte (cadre métal selon la
-    rareté, numéro dans le set, reflets holographiques) et les boosters
-    sont de vrais sachets en aluminium qu'on déchire en haut.
-  - Examiner une carte : clique sur une carte déjà retournée dans le
-    booster, ou sur une carte de ton classeur. Elle s'affiche en grand ;
-    bouge la souris pour l'incliner, Espace (ou clic) pour la retourner et
-    lire sa fiche, flèches ← → pour passer à la suivante, Échap pour fermer.
-  Les images restent sur ton PC, pour ton usage perso ; chaque carte garde
-  le lien vers sa page d'origine.
-
 BADGES
-  85 badges en bronze, argent, or et platine, dont des badges secrets
+  50 badges en bronze, argent, or et platine, dont des badges secrets
   (leur nom reste caché tant que tu ne les as pas débloqués). Une
   notification apparaît dès que tu en gagnes un.
 
@@ -108,12 +70,15 @@ MISES À JOUR
 
 WOW FOREVER
   Détecté automatiquement dans le dossier World of Warcraft\_forever_.
-  Sinon, indique son dossier dans Réglages.
+  Sinon, indique son dossier dans Réglages. Même s'il n'a pas été trouvé
+  au scan, le chrono le reconnaît dès qu'il tourne (Wow.exe) et l'ajoute
+  tout seul à ta ludothèque, puis retient son dossier.
 
 CHRONO AUTOMATIQUE
   Quand tu lances un jeu PC installé (Steam, WoW Forever, ou un jeu dont tu as
   indiqué le dossier dans sa fiche > Infos), une session démarre toute seule,
-  et elle s'arrête quand tu quittes le jeu. Pour la PS5 ou ailleurs, ajoute
+  et elle s'arrête quand tu quittes le jeu. Un petit raté de détection ne
+  coupe plus la session : il faut que le jeu soit fermé depuis une minute. Pour la PS5 ou ailleurs, ajoute
   tes sessions à la main dans la fiche du jeu > Sessions.
 
 CONNEXION STEAM (optionnelle, dans Réglages)
@@ -134,4 +99,4 @@ TES DONNÉES
 
 SANS LE .EXE
   Tu peux aussi lancer gameLauncher avec : python gamelauncher.py
-  (optionnel : pip install psutil, pour un chrono encore plus léger)
+  (psutil, qui sert à repérer les jeux lancés, s'installe tout seul)

@@ -20,8 +20,9 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 ## Installation (Windows)
 
 1. Installe [Python 3](https://www.python.org/downloads/) en cochant « Add python.exe to PATH ».
-2. Télécharge le zip de la [dernière version](../../releases/latest) et dézippe-le.
-3. Double-clique sur `gameLauncher.exe` : l'appli s'ouvre dans sa propre fenêtre, et des raccourcis sont créés sur le Bureau et dans le menu Démarrer.
+2. Télécharge **[gameLauncher.exe](../../releases/latest/download/gameLauncher.exe)** et lance-le : il installe tout seul l'appli dans `%LOCALAPPDATA%\Programs\gameLauncher`, crée les raccourcis et l'ouvre.
+
+Ou télécharge le [zip](../../releases/latest/download/gameLauncher.zip), dézippe-le où tu veux et lance `gameLauncher.exe`.
 
 Fermer la fenêtre laisse gameLauncher tourner en arrière-plan pour chronométrer tes jeux. Le bouton ⏻ l'arrête complètement. Option « Lancer avec Windows » dans Réglages.
 

@@ -37,9 +37,9 @@ jobs:
         run: |
           V="v$(tr -d '[:space:]' < VERSION)"
           git log -1 --pretty=%B | grep -v -e '^Co-Authored-By' -e '^Claude-Session' > notes.md
-          printf '\n---\nTélécharge **gameLauncher.zip**, dézippe-le et lance `gameLauncher.exe` (Python 3 requis).\n' >> notes.md
+          printf '\n---\n**Le plus simple :** télécharge **gameLauncher.exe** et lance-le, il installe tout seul le reste de gameLauncher.\nOu télécharge **gameLauncher.zip**, dézippe-le et lance `gameLauncher.exe`. Python 3 requis.\n' >> notes.md
           if gh release view "$V" > /dev/null 2>&1; then
-            gh release upload "$V" dist/gameLauncher.zip --clobber
+            gh release upload "$V" dist/gameLauncher.zip gameLauncher.exe --clobber
           else
-            gh release create "$V" dist/gameLauncher.zip --title "gameLauncher $V" --notes-file notes.md --latest
+            gh release create "$V" dist/gameLauncher.zip gameLauncher.exe --title "gameLauncher $V" --notes-file notes.md --latest
           fi

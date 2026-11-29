@@ -863,6 +863,8 @@ class Handler(BaseHTTPRequestHandler):
         p, qs = u.path, urllib.parse.parse_qs(u.query)
         if p in ("/", "/index.html"):
             return self.send_file(INDEX_HTML, "text/html; charset=utf-8")
+        if p == "/icon.png" and (BASE / "icon.png").is_file():
+            return self.send_file(BASE / "icon.png", "image/png")
         if p.startswith("/covers/"):
             f = COVERS / os.path.basename(p)
             if f.is_file():
@@ -900,6 +902,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(lambda: {"live": watcher.live(), "covers_pending": covers_worker.pending})
         if p == "/api/stats":
             return self.guard(stats)
+        if p == "/api/system":
+            return self.guard(system_info)
         if p == "/api/settings":
             return self.guard(lambda: {
                 "steam_api_key": get_setting("steam_api_key"), "steam_id": get_setting("steam_id"),
@@ -932,6 +936,14 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/lists/(\d+)/order", p)
         if m:
             return self.guard(self.list_order, int(m.group(1)), self.body())
+        if p == "/api/quit":
+            return self.guard(quit_app)
+        if p == "/api/system/autostart":
+            return self.guard(lambda: (set_autostart(bool(self.body().get("on"))), system_info())[1])
+        if p == "/api/system/shortcuts":
+            return self.guard(create_shortcuts)
+        if p == "/api/window":
+            return self.guard(lambda: (open_window(f"http://127.0.0.1:{PORT}"), {"ok": True})[1])
         if p == "/api/covers/refresh":
             return self.guard(self.refresh_missing_covers)
         m = re.fullmatch(r"/api/games/(\d+)/cover", p)
@@ -1171,29 +1183,169 @@ class Handler(BaseHTTPRequestHandler):
         return {"ok": True}
 
 
+# ---------------------------------------------------------------- mode application (fenêtre à part)
+
+IS_WIN = sys.platform == "win32"
+QUIT = threading.Event()
+APP_DIR = Path(os.environ.get("LOCALAPPDATA") or BASE) / "gameLauncher"
+ICON = BASE / "gamelauncher.ico"
+
+
+def app_browser():
+    """Edge (toujours présent sur Windows 10/11) ou Chrome, pour ouvrir une fenêtre d'appli sans barre d'adresse."""
+    cands = []
+    if IS_WIN:
+        for var in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
+            root = os.environ.get(var)
+            if root:
+                cands += [os.path.join(root, r"Microsoft\Edge\Application\msedge.exe"),
+                          os.path.join(root, r"Google\Chrome\Application\chrome.exe")]
+    elif sys.platform == "darwin":
+        cands += ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+                  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    else:
+        import shutil
+        cands += [shutil.which(n) or "" for n in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser")]
+    return next((c for c in cands if c and os.path.isfile(c)), None)
+
+
+def open_window(url):
+    exe = app_browser()
+    if not exe:
+        webbrowser.open(url)
+        return
+    profile = APP_DIR / "fenetre"
+    profile.mkdir(parents=True, exist_ok=True)
+    subprocess.Popen([exe, f"--app={url}", f"--user-data-dir={profile}", "--window-size=1440,920",
+                      "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=0x08000000 if IS_WIN else 0)
+
+
+def launch_command():
+    """Commande qui relance gameLauncher (pour les raccourcis et le démarrage de Windows)."""
+    exe = os.environ.get("GAMELAUNCHER_EXE")
+    if exe and os.path.isfile(exe):
+        return exe, []
+    pyw = Path(sys.executable).with_name("pythonw.exe")
+    return (str(pyw) if pyw.exists() else sys.executable), [str(Path(__file__).resolve())]
+
+
+def autostart_enabled():
+    if not IS_WIN:
+        return False
+    import winreg
+    try:
+        k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run")
+        winreg.QueryValueEx(k, "gameLauncher")
+        return True
+    except OSError:
+        return False
+
+
+def set_autostart(on):
+    if not IS_WIN:
+        raise ValueError("Disponible seulement sous Windows.")
+    import winreg
+    k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0,
+                       winreg.KEY_SET_VALUE)
+    if on:
+        exe, args = launch_command()
+        cmd = " ".join(f'"{a}"' for a in [exe, *args]) + " --background"
+        winreg.SetValueEx(k, "gameLauncher", 0, winreg.REG_SZ, cmd)
+    else:
+        try:
+            winreg.DeleteValue(k, "gameLauncher")
+        except OSError:
+            pass
+
+
+def create_shortcuts():
+    """Raccourcis gameLauncher sur le Bureau et dans le menu Démarrer."""
+    if not IS_WIN:
+        raise ValueError("Disponible seulement sous Windows.")
+    exe, args = launch_command()
+    q = lambda v: "'" + str(v).replace("'", "''") + "'"
+    ps = f"""
+$sh = New-Object -ComObject WScript.Shell
+foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {{
+  $l = $sh.CreateShortcut((Join-Path $dir 'gameLauncher.lnk'))
+  $l.TargetPath = {q(exe)}
+  $l.Arguments = {q(" ".join(f'"{a}"' for a in args))}
+  $l.WorkingDirectory = {q(BASE)}
+  $l.IconLocation = {q(str(ICON) + ",0" if ICON.exists() else exe + ",0")}
+  $l.Description = 'gameLauncher : ta ludothèque'
+  $l.Save()
+}}"""
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
+                       capture_output=True, text=True, timeout=30, creationflags=0x08000000)
+    if r.returncode != 0:
+        raise ValueError("Impossible de créer les raccourcis : " + (r.stderr or "").strip()[:200])
+    return {"ok": True}
+
+
+def system_info():
+    return {"windows": IS_WIN, "autostart": autostart_enabled(), "window": bool(app_browser())}
+
+
+def quit_app():
+    """Ferme proprement : les sessions en cours sont enregistrées, puis le programme s'arrête."""
+    with watcher.lock, conn() as con:
+        for a in watcher.active.values():
+            mins = int((datetime.now() - a["start"]).total_seconds() // 60)
+            if mins < MIN_SESSION_MIN:
+                con.execute("DELETE FROM sessions WHERE id=?", (a["sid"],))
+            else:
+                con.execute("UPDATE sessions SET end=?, minutes=? WHERE id=?", (now(), mins, a["sid"]))
+        watcher.active.clear()
+    threading.Timer(0.3, QUIT.set).start()
+    return {"ok": True}
+
+
+def server_running(url):
+    try:
+        urllib.request.urlopen(url + "/api/live", timeout=2).read()
+        return True
+    except Exception:
+        return False
+
+
 def main():
+    background = "--background" in sys.argv          # démarrage avec Windows : pas de fenêtre
+    no_window = background or "--no-browser" in sys.argv
+    if sys.stdout is None:                             # lancé sans console (pythonw) : journal dans un fichier
+        log = open(BASE / "gamelauncher.log", "a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = log
+    url = f"http://127.0.0.1:{PORT}"
+    if server_running(url):                            # déjà lancé : on rouvre juste la fenêtre
+        if not no_window:
+            open_window(url)
+        return
     init_db()
-    watcher.start()
-    covers_worker.start()
-    covers_worker.event.set()
     try:
         server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:
-        print(f"gameLauncher tourne déjà : http://127.0.0.1:{PORT}")
-        webbrowser.open(f"http://127.0.0.1:{PORT}")
+        print(f"Le port {PORT} est déjà utilisé par un autre programme.")
         return
-    url = f"http://127.0.0.1:{PORT}"
-    print("=" * 52)
-    print("  GAMELAUNCHER est lancé  →  " + url)
-    print("  Laisse cette fenêtre ouverte pour chronométrer")
-    print("  tes sessions. Ferme-la pour quitter.")
-    print("=" * 52)
-    if "--no-browser" not in sys.argv:
-        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    watcher.start()
+    covers_worker.start()
+    covers_worker.event.set()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    print(f"[{now()}] gameLauncher lancé → {url}")
+    if not no_window:
+        open_window(url)
+    if IS_WIN and not get_setting("shortcuts_done"):  # premier lancement : raccourcis Bureau + menu Démarrer
+        try:
+            create_shortcuts()
+            set_setting("shortcuts_done", "1")
+        except Exception as e:
+            print("Raccourcis :", e)
     try:
-        server.serve_forever()
+        QUIT.wait()
     except KeyboardInterrupt:
-        print("\nÀ plus !")
+        quit_app()
+    server.shutdown()
+    print(f"[{now()}] gameLauncher fermé")
 
 
 if __name__ == "__main__":

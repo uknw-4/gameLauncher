@@ -7,3 +7,4 @@ avatar.*
 *.exe
 dist/
 __pycache__/
+gamelauncher.log

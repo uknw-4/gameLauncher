@@ -14,9 +14,9 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 
 1. Installe [Python 3](https://www.python.org/downloads/) en cochant « Add python.exe to PATH ».
 2. Télécharge le zip de la [dernière version](../../releases/latest) et dézippe-le.
-3. Double-clique sur `gameLauncher.exe`. L'appli s'ouvre dans ton navigateur (http://127.0.0.1:8765).
+3. Double-clique sur `gameLauncher.exe` : l'appli s'ouvre dans sa propre fenêtre, et des raccourcis sont créés sur le Bureau et dans le menu Démarrer.
 
-Garde la fenêtre noire ouverte (réduite si tu veux) : c'est elle qui chronomètre tes sessions.
+Fermer la fenêtre laisse gameLauncher tourner en arrière-plan pour chronométrer tes jeux. Le bouton ⏻ l'arrête complètement. Option « Lancer avec Windows » dans Réglages.
 
 Sans le `.exe` : `python gamelauncher.py`. Optionnel : `pip install psutil` pour une détection des jeux plus légère.
 
@@ -26,8 +26,11 @@ Sans le `.exe` : `python gamelauncher.py`. Optionnel : `pip install psutil` pour
 |---|---|
 | `gamelauncher.py` | Serveur local en Python (bibliothèque standard uniquement) : base SQLite, scan Steam/Epic, API Steam, téléchargement des images, chrono |
 | `index.html` | Interface (HTML, CSS, JavaScript sans framework) |
-| `launcher/main.go` | Code du petit `gameLauncher.exe` qui lance `gamelauncher.py` |
+| `launcher/main.go` | Code du petit `gameLauncher.exe` qui lance `gamelauncher.py` sans console |
+| `tools/make_icon.py` | Génère l'icône (`gamelauncher.ico`, `icon.png`) et la ressource intégrée au `.exe` |
 
 Tes données restent sur ta machine : `gamelauncher.db` (base SQLite), `covers/` (jaquettes et affiches) et `avatar.*`. Ces fichiers sont exclus du dépôt.
 
-Recompiler le lanceur : `cd launcher && GOOS=windows GOARCH=amd64 go build -o ../gameLauncher.exe .`
+Recompiler le lanceur : `cd launcher && GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o ../gameLauncher.exe .`
+
+La fenêtre utilise le mode application de Microsoft Edge (présent sur Windows 10/11), ou de Chrome.

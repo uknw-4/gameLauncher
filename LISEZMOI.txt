@@ -2,16 +2,22 @@ GAMELAUNCHER — ta ludothèque perso (façon Backloggd + profil façon Letterbo
 =========================================================================
 
 DÉMARRER
-  1. Dézippe le dossier où tu veux (ex. Documents\gameLauncher). Garde les fichiers ensemble.
-  2. Double-clique sur gameLauncher.exe.
-     Une fenêtre noire s'ouvre, puis gameLauncher s'ouvre dans ton navigateur
-     (adresse : http://127.0.0.1:8765).
-  3. Au premier lancement, tes jeux Steam et Epic installés sont scannés tout seuls.
+  1. Dézippe le dossier où tu veux (ex. Documents\gameLauncher), et garde
+     tous les fichiers ensemble.
+  2. Double-clique sur gameLauncher.exe. L'appli s'ouvre dans sa propre
+     fenêtre, comme un vrai logiciel.
+  3. Au premier lancement, des raccourcis gameLauncher sont créés sur le
+     Bureau et dans le menu Démarrer, et tes jeux Steam et Epic installés
+     sont scannés.
 
-  Laisse la fenêtre noire ouverte (tu peux la réduire) : c'est elle qui
-  chronomètre tes sessions. La fermer quitte gameLauncher.
-  Si Windows affiche « Windows a protégé votre ordinateur » : « Informations
-  complémentaires » puis « Exécuter quand même » (le .exe n'est pas signé).
+  Quand tu fermes la fenêtre, gameLauncher continue de tourner discrètement
+  pour chronométrer tes jeux. Pour l'arrêter complètement : bouton ⏻ en haut
+  à droite. Dans Réglages > Application, tu peux le lancer avec Windows.
+
+  Si Windows affiche « Windows a protégé votre ordinateur » : clique sur
+  « Informations complémentaires », puis « Exécuter quand même » (le .exe
+  n'est pas signé).
+  Python 3 doit être installé (python.org, case « Add python.exe to PATH »).
 
 CE QUE ÇA FAIT
   - Profil : avatar, pseudo, bio, 4 jeux favoris, activité récente, critiques,

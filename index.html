@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gameLauncher</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff6a3d'/><stop offset='1' stop-color='%23b06bff'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M22 11.5a7 7 0 1 0 0 9V16h-5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" type="image/png" href="/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +41,20 @@ nav button{background:none;border:0;padding:6px 14px;border-radius:99px;color:va
 nav button:hover{color:var(--text)}
 nav button.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
 .spacer{flex:1}
+.quitb{padding:8px 11px;font-size:15px}
+.quitb:hover{color:var(--danger)}
+.switch{position:relative;width:44px;height:24px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;border-radius:99px;background:#2a303c;transition:.2s;cursor:pointer}
+.switch span::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+span{background:var(--a1)}
+.switch input:checked+span::before{transform:translateX(20px)}
+.optrow{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.optrow div{flex:1}
+.optrow b{display:block;font-size:14.5px}
+.optrow small{color:var(--muted);font-size:13px}
+.bye{min-height:70vh;display:grid;place-items:center;text-align:center}
+.bye h1{font:800 34px var(--head);margin:0 0 6px}
 .live{display:flex;align-items:center;gap:9px;background:rgba(62,226,160,.1);color:var(--good);border:1px solid rgba(62,226,160,.3);padding:6px 14px 6px 10px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
 .live img{width:22px;height:22px;border-radius:6px;object-fit:cover}
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);animation:pulse 1.4s infinite}
@@ -368,6 +382,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
     <div class="spacer"></div>
     <div id="live" class="live hidden"></div>
     <button class="btn primary" onclick="openAdd()">＋ Ajouter</button>
+    <button class="btn ghost quitb" onclick="quitApp()" title="Quitter gameLauncher (arrête aussi le chrono)">⏻</button>
   </div>
 </header>
 <main id="app"></main>
@@ -987,7 +1002,7 @@ async function renderStats(){
 
 /* ======================================================= RÉGLAGES */
 async function renderSettings(){
-  const s = await api("GET","/api/settings");
+  const [s, sys] = await Promise.all([api("GET","/api/settings"), api("GET","/api/system").catch(() => ({}))]);
   $("#app").innerHTML = `
     <div class="pagehead"><div><h1 class="page">Réglages</h1><p>Connexions, scan et chrono.</p></div></div>
     <div class="panel">
@@ -1017,12 +1032,24 @@ async function renderSettings(){
         <button class="btn ghost" onclick="api('POST','/api/covers/refresh').then(() => toast('Recherche des images manquantes lancée'))">Chercher les jaquettes et affiches manquantes</button></div>
     </div>
     <div class="panel">
+      <h3>Application</h3>
+      <p>Quand tu fermes la fenêtre, gameLauncher continue de tourner discrètement pour chronométrer tes jeux. Pour l'arrêter complètement, utilise le bouton ⏻ en haut à droite.</p>
+      ${sys.windows ? `
+      <div class="optrow"><div><b>Lancer avec Windows</b><small>Démarre gameLauncher en arrière-plan à l'allumage du PC, pour ne rater aucune session.</small></div>
+        <label class="switch"><input type="checkbox" id="autoSt" ${sys.autostart ? "checked" : ""}><span></span></label></div>
+      <div class="optrow"><div><b>Raccourcis</b><small>Icône gameLauncher sur le Bureau et dans le menu Démarrer.</small></div>
+        <button class="btn small" onclick="api('POST','/api/system/shortcuts').then(() => toast('Raccourcis créés')).catch(fail)">Recréer les raccourcis</button></div>` : ""}
+      <div class="optrow"><div><b>Quitter gameLauncher</b><small>Ferme l'appli et arrête le chrono.</small></div>
+        <button class="btn small danger" onclick="quitApp()">⏻ Quitter</button></div>
+    </div>
+    <div class="panel">
       <h3>Chrono automatique</h3>
-      <p>Toutes les 15 secondes, gameLauncher regarde si un programme lancé vient du dossier d'un de tes jeux installés. Si oui, une session démarre ; elle s'arrête quand tu quittes le jeu (les sessions de moins de 2 min sont ignorées).
-      Laisse la fenêtre noire de gameLauncher ouverte (tu peux la réduire).</p>
+      <p>Toutes les 15 secondes, gameLauncher regarde si un programme lancé vient du dossier d'un de tes jeux installés. Si oui, une session démarre ; elle s'arrête quand tu quittes le jeu (les sessions de moins de 2 min sont ignorées).</p>
       <p>Détection : ${s.psutil ? `<span class="ok">rapide (psutil)</span>` : `standard — optionnel : <code>pip install psutil</code> pour la rendre plus légère`}.</p>
       <p style="margin:0">Base de données : <code>${esc(s.db)}</code></p>
     </div>`;
+  const a = $("#autoSt");
+  if(a) a.onchange = () => api("POST","/api/system/autostart",{on:a.checked}).then(r => toast(r.autostart ? "gameLauncher démarrera avec Windows" : "Démarrage automatique désactivé")).catch(e => { a.checked = !a.checked; fail(e); });
 }
 async function saveSettings(){
   await api("POST","/api/settings",{steam_path:$("#stPath").value, steam_api_key:$("#stKey").value, steam_id:$("#stId").value, rawg_key:$("#rawg").value});
@@ -1031,6 +1058,14 @@ async function steamImport(btn){
   btn.disabled = true; btn.textContent = "Import en cours…";
   try{ await saveSettings(); const r = await api("POST","/api/steam/import"); toast(`${r.total} jeux Steam : ${r.added} ajoutés, ${r.updated} mis à jour. Les images arrivent…`); }
   catch(e){ fail(e); } finally{ btn.disabled = false; btn.textContent = "Importer ma bibliothèque Steam"; }
+}
+
+async function quitApp(){
+  if(!confirm("Quitter gameLauncher ? Le chrono des sessions s'arrêtera aussi.")) return;
+  try{ await api("POST","/api/quit"); }catch(e){}
+  document.querySelector("header").remove();
+  $("#app").innerHTML = `<div class="bye"><div><h1>À plus 👋</h1><p style="color:var(--muted)">gameLauncher est fermé. Tu peux fermer cette fenêtre.</p></div></div>`;
+  setTimeout(() => window.close(), 1200);
 }
 
 /* ======================================================= fenêtres + direct */
@@ -1049,6 +1084,7 @@ async function pollLive(){
       el.innerHTML = (g && g.cover ? `<img src="${esc(g.cover)}" alt="">` : "") + esc(r.live.map(l => `${l.name} · ${fmtMin(l.minutes)}`).join("  |  "));
       el.onclick = () => openGame(r.live[0].game_id);
     } else el.classList.add("hidden");
+    STATE.offline = false;
     if(lastPending > 0 && r.covers_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil"].includes(STATE.page)) render();
     lastPending = r.covers_pending;
   }catch(e){}

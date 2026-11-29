@@ -30,8 +30,23 @@ CE QUE ÇA FAIT
   - Listes : crée des listes (classées ou non) comme sur Letterboxd.
   - Stats : heures par mois, top jeux, répartition.
 
+TEMPS DE JEU MÊME QUAND L'APPLI EST FERMÉE
+  gameLauncher lit le temps de jeu que Steam enregistre sur ton PC (temps
+  total, 2 dernières semaines, dernière partie), même pour les jeux
+  désinstallés. Toutes les 30 minutes, il compare : le temps joué pendant que
+  gameLauncher était fermé est ajouté comme une session « Steam ».
+
+SUCCÈS STEAM
+  Une fois ton compte Steam connecté (Réglages), chaque jeu a un onglet
+  « Succès » : ceux que tu as, ceux qui restent, et leur rareté. Ton profil
+  affiche tes derniers succès et les plus rares.
+
+WOW FOREVER
+  Détecté automatiquement dans le dossier World of Warcraft\_forever_.
+  Sinon, indique son dossier dans Réglages.
+
 CHRONO AUTOMATIQUE
-  Quand tu lances un jeu PC installé (Steam, Epic, ou un jeu dont tu as
+  Quand tu lances un jeu PC installé (Steam, WoW Forever, ou un jeu dont tu as
   indiqué le dossier dans sa fiche > Infos), une session démarre toute seule,
   et elle s'arrête quand tu quittes le jeu. Pour la PS5 ou ailleurs, ajoute
   tes sessions à la main dans la fiche du jeu > Sessions.

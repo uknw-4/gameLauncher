@@ -243,6 +243,39 @@ h2.sec a:hover{color:var(--a2)}
 .drow .dur{font:600 15px var(--head);text-align:right}
 .tag{font-size:10px;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
 .tag.auto{color:var(--good);background:rgba(62,226,160,.1)}
+.tag.steam{color:var(--blue);background:rgba(100,179,255,.12)}
+.trophy{color:var(--a2);font-size:11.5px;font-weight:600}
+.poster.unin img{filter:saturate(.35) brightness(.7)}
+.poster .unin-b{position:absolute;bottom:7px;left:7px;z-index:2;background:rgba(0,0,0,.65);font-size:10px;padding:2px 7px;border-radius:6px;color:#c9cfdb}
+.gstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.gstats div{background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px}
+.gstats b{display:block;font:700 19px var(--head);letter-spacing:-.3px}
+.gstats span{font-size:12px;color:var(--muted)}
+.mbars{display:flex;align-items:flex-end;gap:5px;height:90px}
+.mbars div{flex:1;height:100%;display:flex;align-items:flex-end}
+.mbars i{display:block;width:100%;background:var(--grad);border-radius:4px 4px 1px 1px;min-height:2px;opacity:.9}
+.mbars-l{display:flex;gap:5px;margin-top:5px}
+.mbars-l span{flex:1;text-align:center;font-size:10px;color:var(--dim)}
+.two-in{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.achbar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:6px 0 14px}
+.achbar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.achs{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.achs li{display:flex;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.achs img{width:44px;height:44px;border-radius:8px;flex:none;background:#1d2230}
+.achs li.lock img{filter:grayscale(1) brightness(.6)}
+.achs li.lock b{color:var(--muted)}
+.achs .tx{flex:1;min-width:0}
+.achs .tx b{display:block;font-size:14px}
+.achs .tx small{color:var(--muted);font-size:12.5px;display:block}
+.achs .rar{text-align:right;font-size:12px;color:var(--muted);flex:none;width:96px}
+.achs .rar b{display:block;font-size:13px;color:var(--text)}
+.achs .rar.ultra b{color:#ffcf5a}
+.achrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.achcard{display:flex;gap:10px;align-items:center;padding:10px;border-radius:var(--rs);background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.15s}
+.achcard:hover{background:var(--surface2)}
+.achcard img{width:40px;height:40px;border-radius:7px;flex:none}
+.achcard b{display:block;font-size:13px;line-height:1.25}
+.achcard small{color:var(--muted);font-size:11.5px}
 .x{background:none;border:0;color:var(--dim);font-size:19px;padding:0 4px;border-radius:6px}
 .x:hover{color:var(--danger);background:rgba(255,95,115,.1)}
 
@@ -418,16 +451,21 @@ function starsTxt(r){ if(!r) return ""; const f = Math.floor(r); return "★".re
 function stars(r, cls=""){ return r ? `<span class="stars ${cls}">${starsTxt(r)}</span>` : ""; }
 function stBadge(s){ return `<span class="st st-${s}">${STATUS[s]||s}</span>`; }
 function today(){ return new Date().toISOString().slice(0,10); }
-const playTime = g => (g.tracked_minutes||0) + (g.steam_minutes||0);
+const playTime = g => Math.max(g.tracked_minutes||0, g.steam_minutes||0);
+const twoWeeks = g => Math.max(g.tracked_2w||0, g.steam_2weeks||0);
+const lastPlayed = g => { const a = g.last_played || "", b = g.steam_last_played ? new Date(g.steam_last_played*1000).toISOString().slice(0,19) : ""; return a > b ? a : b; };
+const achPct = g => g.ach_total ? Math.round(100*(g.ach_unlocked||0)/g.ach_total) : null;
+const fromUnix = t => t ? new Date(t*1000).toISOString() : null;
 
 function poster(g, opts={}){
   if(!g) return `<div class="poster slot">＋</div>`;
   const img = g.cover ? `<img src="${esc(g.cover)}" loading="lazy" alt="" onerror="this.remove()">` : "";
   const ov = opts.ov ? `<div class="ov"><b>${esc(g.name)}</b>${g.rating ? stars(g.rating) : stBadge(g.status)}${playTime(g) ? ` · ${fmtHours(playTime(g))}` : ""}</div>` : "";
-  return `<div class="poster ${opts.static ? "static" : ""}" ${opts.click!==false ? `onclick="openGame(${g.id})"` : ""} title="${esc(g.name)}">
+  const unin = opts.badge && g.platform === "PC" && !g.installed && (g.steam_appid || g.install_dir);
+  return `<div class="poster ${opts.static ? "static" : ""} ${unin ? "unin" : ""}" ${opts.click!==false ? `onclick="openGame(${g.id})"` : ""} title="${esc(g.name)}">
     <div class="ph">${esc(g.name)}</div>${img}
     ${opts.badge && g.platform !== "PC" ? `<span class="badge">${esc(g.platform)}</span>` : ""}
-    ${opts.fav && g.favorite ? `<span class="fav">♥</span>` : ""}${ov}
+    ${opts.fav && g.favorite ? `<span class="fav">♥</span>` : ""}${unin ? `<span class="unin-b">Non installé</span>` : ""}${ov}
   </div>`;
 }
 function wide(g, label){
@@ -494,6 +532,7 @@ async function renderProfile(){
       <div onclick="go('journal')"><b>${c.this_year}</b><span>En ${p.year}</span></div>
       <div onclick="STATE.status='termine';go('jeux')"><b>${c.finished}</b><span>Terminés</span></div>
       <div onclick="go('stats')"><b>${c.hours.toLocaleString("fr-FR")}</b><span>Heures</span></div>
+      ${c.achievements ? `<div onclick="STATE.sort='ach';go('jeux')"><b>${c.achievements.toLocaleString("fr-FR")}</b><span>Succès</span></div>` : ""}
       <div onclick="go('listes')"><b>${c.lists}</b><span>Listes</span></div>
     </div>
   </div>
@@ -512,6 +551,11 @@ async function renderProfile(){
         ${p.recent.length ? `<div class="recent6">${p.recent.map(g => `<div>${poster(g,{ov:true})}${stars(g.rating)}</div>`).join("")}</div>`
           : `<p class="empty box">Lance un jeu en laissant gameLauncher ouvert, ou ajoute une session à la main dans le Journal.</p>`}
       </section>
+      ${p.last_achievements.length ? `<section>
+        <h2 class="sec">Derniers succès <a onclick="STATE.sort='ach';go('jeux')">${c.perfect ? `${c.perfect} jeu${c.perfect>1?"x":""} à 100 %` : "Par jeu"}</a></h2>
+        <div class="achrow">${p.last_achievements.slice(0,6).map(a => `<div class="achcard" onclick="openGame(${a.game_id})" title="${esc(a.description)}">
+          <img src="${esc(a.icon)}" alt=""><div><b>${esc(a.name)}</b><small>${esc(a.game)} · ${ago(fromUnix(a.unlock_time))}</small></div></div>`).join("")}</div>
+      </section>` : ""}
       <section>
         <h2 class="sec">Critiques récentes <a onclick="STATE.sort='review';go('jeux')">Toutes</a></h2>
         ${p.reviews.length ? p.reviews.map(g => `
@@ -529,6 +573,12 @@ async function renderProfile(){
         <div class="hist-l"><span>★</span><span>★★★★★</span></div>
         ${avg ? `<div class="hist-avg"><b>${avg}</b> / 5 de moyenne</div>` : ""}
       </section>
+      ${p.rare_achievements.length ? `<section class="card-s">
+        <h2 class="sec">Succès les plus rares</h2>
+        <ul class="diary-mini">${p.rare_achievements.map(a => `<li onclick="openGame(${a.game_id})" title="${esc(a.description)}">
+          <span class="th" style="width:26px;aspect-ratio:1"><img src="${esc(a.icon)}" alt=""></span><span class="n">${esc(a.name)}<br><small style="color:var(--dim)">${esc(a.game)}</small></span>
+          <span class="m" style="color:var(--a2)">${a.percent.toFixed(1).replace(".",",")} %</span></li>`).join("")}</ul>
+      </section>` : ""}
       <section class="card-s">
         <h2 class="sec">Journal <a onclick="go('journal')">Tout</a></h2>
         ${p.diary.length ? `<ul class="diary-mini">${p.diary.map(s => `
@@ -640,9 +690,9 @@ async function renderLibrary(){
     <div class="search"><input class="input" id="q" placeholder="Rechercher dans ta ludothèque…" value="${esc(STATE.q)}"></div>
     <select class="input" id="plat"><option value="">Toutes plateformes</option>${plats.map(p => `<option ${STATE.platform===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
     <select class="input" id="sort">
-      ${[["name","Nom"],["rating","Note"],["time","Temps de jeu"],["recent","Joué récemment"],["added","Ajout récent"],["review","Avec critique"]].map(([v,l]) => `<option value="${v}" ${STATE.sort===v?"selected":""}>Tri : ${l}</option>`).join("")}
+      ${[["name","Nom"],["rating","Note"],["time","Temps de jeu"],["two","2 dernières semaines"],["recent","Joué récemment"],["ach","Succès (%)"],["added","Ajout récent"],["review","Avec critique"]].map(([v,l]) => `<option value="${v}" ${STATE.sort===v?"selected":""}>Tri : ${l}</option>`).join("")}
     </select>
-    <label class="check"><input type="checkbox" id="inst" ${STATE.installed?"checked":""}> Installés</label>
+    <select class="input" id="inst"><option value="">Installés ou non</option><option value="yes" ${STATE.installed==="yes"?"selected":""}>Installés</option><option value="no" ${STATE.installed==="no"?"selected":""}>Non installés</option></select>
     <div class="seg" id="seg"><button data-z="normal" class="${STATE.size==="normal"?"on":""}">▦</button><button data-z="big" class="${STATE.size==="big"?"on":""}">▢</button></div>
   </div>
   <div class="chips">
@@ -653,7 +703,7 @@ async function renderLibrary(){
   $("#q").oninput = e => { STATE.q = e.target.value; drawGrid(); };
   $("#plat").onchange = e => { STATE.platform = e.target.value; drawGrid(); };
   $("#sort").onchange = e => { STATE.sort = e.target.value; drawGrid(); };
-  $("#inst").onchange = e => { STATE.installed = e.target.checked; drawGrid(); };
+  $("#inst").onchange = e => { STATE.installed = e.target.value; drawGrid(); };
   document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { STATE.size = b.dataset.z; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x===b)); $("#grid").classList.toggle("big", STATE.size==="big"); });
   document.querySelectorAll(".chip").forEach(c => c.onclick = () => { STATE.status = c.dataset.s; document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x===c)); drawGrid(); });
   drawGrid();
@@ -661,12 +711,14 @@ async function renderLibrary(){
 function drawGrid(){
   const q = STATE.q.toLowerCase();
   let list = GAMES.filter(g => (!q || g.name.toLowerCase().includes(q)) && (!STATE.status || g.status === STATE.status)
-    && (!STATE.platform || g.platform === STATE.platform) && (!STATE.installed || g.installed));
+    && (!STATE.platform || g.platform === STATE.platform) && (!STATE.installed || (STATE.installed === "yes" ? g.installed : !g.installed)));
   const sorters = {
     name: (a,b) => a.name.localeCompare(b.name, "fr"),
     rating: (a,b) => (b.rating||0) - (a.rating||0) || a.name.localeCompare(b.name,"fr"),
     time: (a,b) => playTime(b) - playTime(a),
-    recent: (a,b) => (b.last_played||"").localeCompare(a.last_played||""),
+    recent: (a,b) => lastPlayed(b).localeCompare(lastPlayed(a)),
+    two: (a,b) => twoWeeks(b) - twoWeeks(a),
+    ach: (a,b) => (achPct(b) ?? -1) - (achPct(a) ?? -1),
     added: (a,b) => b.added_at.localeCompare(a.added_at),
     review: (a,b) => (b.reviewed_at||"").localeCompare(a.reviewed_at||""),
   };
@@ -675,7 +727,7 @@ function drawGrid(){
   $("#grid").innerHTML = list.length ? list.map(g => `
     <div class="card">${poster(g,{badge:true,fav:true,ov:true})}
       <div class="meta"><div class="t" title="${esc(g.name)}">${esc(g.name)}</div>
-      <div class="s">${g.rating ? stars(g.rating) : stBadge(g.status)}${playTime(g) ? `<span>${fmtHours(playTime(g))}</span>` : ""}${g.installed ? `<span class="dot" title="Installé"></span>` : ""}</div></div>
+      <div class="s">${g.rating ? stars(g.rating) : stBadge(g.status)}${playTime(g) ? `<span>${fmtHours(playTime(g))}</span>` : ""}${achPct(g) !== null ? `<span class="trophy" title="${g.ach_unlocked}/${g.ach_total} succès">🏆 ${achPct(g)} %</span>` : ""}${g.installed ? `<span class="dot" title="Installé"></span>` : ""}</div></div>
     </div>`).join("")
     : `<div class="empty box" style="grid-column:1/-1">${GAMES.length ? "Aucun jeu ne correspond." : "Ta ludothèque est vide. Clique « Scanner mon PC », importe ta bibliothèque Steam dans Réglages, ou ajoute un jeu."}</div>`;
 }
@@ -707,13 +759,15 @@ async function openGame(id){
             <small id="rateTxt"></small>
             <button class="favbtn ${g.favorite?"on":""}" id="favb" title="Coup de cœur">♥</button>
             <div class="times">
-              <div><b>${fmtMin(g.tracked_minutes)}</b><span>suivi · ${g.session_count} session${g.session_count>1?"s":""}</span></div>
-              ${g.steam_minutes ? `<div><b>${fmtMin(g.steam_minutes)}</b><span>temps Steam</span></div>` : ""}
-              ${g.last_played ? `<div><b>${ago(g.last_played)}</b><span>dernière session</span></div>` : ""}
+              <div><b>${fmtMin(playTime(g))}</b><span>temps total</span></div>
+              <div><b id="tw">–</b><span>2 dernières semaines</span></div>
+              ${lastPlayed(g) ? `<div><b>${ago(lastPlayed(g))}</b><span>dernière partie</span></div>` : ""}
             </div>
           </div>
-          <div class="tabs2" id="tabs2"><button data-t="rev" class="on">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
-          <div data-pane="rev">
+          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button>${g.steam_appid ? `<button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button>` : ""}<button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
+          <div data-pane="ovw"><p class="empty">Chargement…</p></div>
+          <div data-pane="ach" class="hidden"><p class="empty">Chargement…</p></div>
+          <div data-pane="rev" class="hidden">
             <textarea class="input" id="rev" rows="5" style="width:100%;resize:vertical" placeholder="Qu'est-ce que tu en as pensé ?">${esc(g.review)}</textarea>
             <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="saveReview(${g.id})">Enregistrer la critique</button></div>
           </div>
@@ -758,8 +812,72 @@ async function openGame(id){
     });
     $("#favb").onclick = async () => { g.favorite = g.favorite ? 0 : 1; await patch(g.id,{favorite:g.favorite}); $("#favb").classList.toggle("on", !!g.favorite); };
     setupRate(g);
+    loadOverview(g);
+    const achTab = document.querySelector('[data-t="ach"]');
+    if(achTab) achTab.addEventListener("click", () => loadAchievements(g, false), {once:true});
     STATE.afterClose = () => render();
   }catch(e){ fail(e); }
+}
+async function loadOverview(g){
+  const pane = document.querySelector('[data-pane="ovw"]'); if(!pane) return;
+  try{
+    const st = await api("GET",`/api/games/${g.id}/stats`);
+    $("#tw") && ($("#tw").textContent = st.two_weeks ? fmtMin(st.two_weeks) : "0 min");
+    const wmax = Math.max(1, ...st.weeks.map(w => w.minutes)), dmax = Math.max(1, ...st.weekday);
+    const cells = [
+      ["Temps total", fmtMin(st.total)],
+      ["2 dernières semaines", fmtMin(st.two_weeks)],
+      ["Ce mois-ci", fmtMin(st.this_month)],
+      ["Sessions", st.sessions],
+      ["Durée moyenne", st.sessions ? fmtMin(st.avg_session) : "–"],
+      ["Plus longue session", st.longest ? fmtMin(st.longest.minutes) : "–"],
+      ["Jours joués", st.days_played],
+      ["Première session", st.first_played ? fmtDate(st.first_played) : "–"],
+      ["Dernière partie", st.last_played ? fmtDate(st.last_played) : "–"],
+    ];
+    if(st.ach_total) cells.push(["Succès", `${st.ach_unlocked||0} / ${st.ach_total}`]);
+    pane.innerHTML = `
+      <div class="gstats">${cells.map(([l,v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+      ${st.sessions ? `<div class="two-in">
+        <div><h2 class="sec">12 dernières semaines</h2>
+          <div class="mbars">${st.weeks.map(w => `<div title="Semaine du ${fmtDate(w.week)} : ${fmtMin(w.minutes)}"><i style="height:${w.minutes/wmax*100}%"></i></div>`).join("")}</div>
+          <div class="mbars-l">${st.weeks.map((w,i) => `<span>${i%3===0 ? new Date(w.week).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}) : ""}</span>`).join("")}</div></div>
+        <div><h2 class="sec">Jours préférés</h2>
+          <div class="mbars">${st.weekday.map((m,i) => `<div title="${fmtMin(m)}"><i style="height:${m/dmax*100}%"></i></div>`).join("")}</div>
+          <div class="mbars-l">${["L","M","M","J","V","S","D"].map(d => `<span>${d}</span>`).join("")}</div></div>
+      </div>` : ""}
+      ${st.steam_total && st.steam_total > st.tracked ? `<p style="color:var(--dim);font-size:12.5px;margin:14px 0 0">Le temps total vient de Steam (${fmtMin(st.steam_total)}). Les graphiques montrent les sessions enregistrées par gameLauncher.</p>` : ""}`;
+  }catch(e){ pane.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+async function loadAchievements(g, refresh){
+  const pane = document.querySelector('[data-pane="ach"]'); if(!pane) return;
+  pane.innerHTML = `<p class="empty">${refresh ? "Synchronisation avec Steam…" : "Chargement…"}</p>`;
+  try{
+    let d = await api(refresh ? "POST" : "GET", `/api/games/${g.id}/achievements`);
+    if(!refresh && !d.synced_at){ pane.innerHTML = `<p class="empty">Synchronisation avec Steam…</p>`; d = await api("POST",`/api/games/${g.id}/achievements`); }
+    if(!d.total){ pane.innerHTML = `<p class="empty">Ce jeu n'a pas de succès Steam.</p>`; return; }
+    const pct = Math.round(100*(d.unlocked||0)/d.total);
+    window._ach = d.items; window._achF = window._achF || "all";
+    pane.innerHTML = `
+      <div class="row" style="justify-content:space-between"><div><b style="font:700 20px var(--head)">${d.unlocked||0} / ${d.total}</b> <span style="color:var(--muted)">succès · ${pct} %</span></div>
+        <div class="row" style="gap:6px"><div class="seg" id="achF"><button data-f="all">Tous</button><button data-f="got">Débloqués</button><button data-f="lock">À faire</button></div>
+        <button class="btn small ghost" id="achR" title="Synchroniser avec Steam">⟳</button></div></div>
+      <div class="achbar"><i style="width:${pct}%"></i></div>
+      <ul class="achs" id="achL"></ul>
+      <p style="color:var(--dim);font-size:12px;margin:10px 0 0">Mis à jour ${ago(d.synced_at)}. Le pourcentage indique la part des joueurs Steam qui l'ont débloqué.</p>`;
+    const draw = () => {
+      document.querySelectorAll("#achF button").forEach(b => b.classList.toggle("on", b.dataset.f === window._achF));
+      const list = window._ach.filter(a => window._achF === "all" || (window._achF === "got" ? a.achieved : !a.achieved));
+      $("#achL").innerHTML = list.map(a => `<li class="${a.achieved ? "" : "lock"}">
+        <img src="${esc(a.achieved ? a.icon : (a.icon_gray || a.icon))}" alt="" loading="lazy">
+        <div class="tx"><b>${esc(a.name)}</b><small>${a.hidden && !a.achieved && !a.description ? "Succès caché" : esc(a.description)}</small>
+          ${a.achieved && a.unlock_time ? `<small style="color:var(--good)">Débloqué le ${fmtDate(fromUnix(a.unlock_time))}</small>` : ""}</div>
+        <div class="rar ${a.percent !== null && a.percent < 5 ? "ultra" : ""}">${a.percent !== null ? `<b>${a.percent.toFixed(1).replace(".",",")} %</b>des joueurs` : ""}</div></li>`).join("") || `<li class="empty">Rien ici.</li>`;
+    };
+    document.querySelectorAll("#achF button").forEach(b => b.onclick = () => { window._achF = b.dataset.f; draw(); });
+    $("#achR").onclick = () => loadAchievements(g, true);
+    draw();
+  }catch(e){ pane.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
 function setupRate(g){
   const el = $("#rate"), spans = [...el.children];
@@ -986,6 +1104,8 @@ async function renderStats(){
       <div class="kpi"><b>${s.avg_rating ? String(s.avg_rating).replace(".",",") : "–"}</b><span>note moyenne · ${s.rated} notés</span></div>
       <div class="kpi"><b>${(s.by_status.termine||0) + (s.by_status.complete||0)}</b><span>jeux terminés</span></div>
       <div class="kpi"><b>${s.by_status.backlog||0}</b><span>dans le backlog</span></div>
+      ${s.achievements.total ? `<div class="kpi"><b>${s.achievements.unlocked.toLocaleString("fr-FR")}</b><span>succès sur ${s.achievements.total.toLocaleString("fr-FR")}</span></div>
+      <div class="kpi"><b>${s.achievements.perfect}</b><span>jeux à 100 % · moyenne ${Math.round(s.achievements.avg||0)} %</span></div>` : ""}
     </div>
     <div class="card-s"><h2 class="sec">Temps de jeu par mois</h2>
     <div class="bars">${s.months.map(m => `<div><em>${m.minutes ? fmtHours(m.minutes) : ""}</em><i style="height:${m.minutes/max*100}%"></i></div>`).join("")}</div>
@@ -994,6 +1114,8 @@ async function renderStats(){
       <div class="card-s"><h2 class="sec">Top jeux · sessions</h2>${s.top.length ? top(s.top, topMax, fmtMin) : `<p class="empty">Pas encore de sessions.</p>`}</div>
       <div class="card-s"><h2 class="sec">Top jeux · temps Steam</h2>${s.top_steam.length ? top(s.top_steam, steamMax, fmtHours) : `<p class="empty">Importe ta bibliothèque Steam dans Réglages.</p>`}</div>
     </div>
+    ${s.top_achievements.length ? `<div class="two"><div class="card-s" style="grid-column:1/-1"><h2 class="sec">Meilleure progression de succès</h2>
+      <ol class="toplist">${s.top_achievements.map(g => `<li onclick="openGame(${g.id})">${thumb(byId[g.id]?.cover)}<span>${esc(g.name)}</span><span class="meter" style="width:180px"><i style="width:${100*g.ach_unlocked/g.ach_total}%"></i></span><b>${g.ach_unlocked}/${g.ach_total}</b></li>`).join("")}</ol></div></div>` : ""}
     <div class="two">
       <div class="card-s"><h2 class="sec">Par statut</h2><ol class="toplist" style="counter-reset:none">${Object.keys(STATUS).map(k => `<li style="cursor:default"><span>${stBadge(k)}</span><span class="meter"><i style="width:${(s.by_status[k]||0)/statMax*100}%;background:${STATUS_COLOR[k]}"></i></span><b>${s.by_status[k]||0}</b></li>`).join("")}</ol></div>
       <div class="card-s"><h2 class="sec">Par plateforme</h2><ol class="toplist">${plat.map(([p,n]) => `<li style="cursor:default"><span>${esc(p)}</span><span class="meter"><i style="width:${n/(plat[0]?.[1]||1)*100}%"></i></span><b>${n}</b></li>`).join("")}</ol></div>
@@ -1007,13 +1129,15 @@ async function renderSettings(){
     <div class="pagehead"><div><h1 class="page">Réglages</h1><p>Connexions, scan et chrono.</p></div></div>
     <div class="panel">
       <h3>Jeux installés sur ce PC</h3>
-      <p>gameLauncher lit les dossiers de Steam et d'Epic Games pour trouver tes jeux. Steam détecté : ${s.steam_detected ? `<span class="ok">${esc(s.steam_detected)}</span>` : `<span class="ko">non</span>`}</p>
+      <p>gameLauncher trouve tes jeux Steam (installés ou non) et WoW Forever. Steam détecté : ${s.steam_detected ? `<span class="ok">${esc(s.steam_detected)}</span>` : `<span class="ko">non</span>`}${s.steam_local ? ` · <span class="ok">temps de jeu lu sur ce PC</span>` : ""}</p>
       <div class="field"><label>Dossier Steam (seulement si non détecté)</label><input class="input" id="stPath" value="${esc(s.steam_path)}" placeholder="C:\\Program Files (x86)\\Steam"></div>
+      <div class="field"><label>Dossier de WoW Forever (seulement si non détecté)</label><input class="input" id="wowPath" value="${esc(s.wow_forever_path)}" placeholder="C:\\Program Files (x86)\\World of Warcraft\\_forever_"></div>
       <div class="row"><button class="btn" onclick="saveSettings().then(() => scanPC(this))">⟳ Scanner mon PC</button></div>
     </div>
     <div class="panel">
       <h3>Connexion à ton compte Steam</h3>
-      <p>Importe <b>tous</b> les jeux que tu possèdes (même non installés) avec ton temps de jeu Steam.</p>
+      <p>Ajoute <b>tous</b> les jeux que tu possèdes (même jamais lancés), tes <b>succès</b>, et le temps de jeu exact. Synchro automatique toutes les 30 min, et le temps joué pendant que gameLauncher était fermé devient une session « Steam ».
+      ${s.steam_last_sync ? `Dernière synchro : ${ago(s.steam_last_sync)}.` : ""}</p>
       <ol class="steps">
         <li>Récupère une clé API sur <a href="https://steamcommunity.com/dev/apikey" target="_blank">steamcommunity.com/dev/apikey</a> (nom de domaine : mets <code>localhost</code>).</li>
         <li>Colle l'adresse de ton profil Steam (ex. <code>https://steamcommunity.com/id/tonpseudo</code>).</li>
@@ -1021,7 +1145,8 @@ async function renderSettings(){
       </ol>
       <div class="field"><label>Clé API Steam</label><input class="input" id="stKey" type="password" value="${esc(s.steam_api_key)}"></div>
       <div class="field"><label>Profil Steam</label><input class="input" id="stId" value="${esc(s.steam_id)}" placeholder="https://steamcommunity.com/id/…"></div>
-      <div class="row"><button class="btn primary" id="impBtn" onclick="steamImport(this)">Importer ma bibliothèque Steam</button></div>
+      <div class="row"><button class="btn primary" id="impBtn" onclick="steamImport(this)">Synchroniser ma bibliothèque Steam</button>
+        <button class="btn ghost" onclick="api('POST','/api/achievements/sync').then(r => toast(r.queued + ' jeux : synchro des succès lancée')).catch(fail)">🏆 Synchroniser les succès</button></div>
     </div>
     <div class="panel">
       <h3>Catalogue toutes plateformes (RAWG)</h3>
@@ -1052,12 +1177,12 @@ async function renderSettings(){
   if(a) a.onchange = () => api("POST","/api/system/autostart",{on:a.checked}).then(r => toast(r.autostart ? "gameLauncher démarrera avec Windows" : "Démarrage automatique désactivé")).catch(e => { a.checked = !a.checked; fail(e); });
 }
 async function saveSettings(){
-  await api("POST","/api/settings",{steam_path:$("#stPath").value, steam_api_key:$("#stKey").value, steam_id:$("#stId").value, rawg_key:$("#rawg").value});
+  await api("POST","/api/settings",{wow_forever_path:$("#wowPath").value, steam_path:$("#stPath").value, steam_api_key:$("#stKey").value, steam_id:$("#stId").value, rawg_key:$("#rawg").value});
 }
 async function steamImport(btn){
   btn.disabled = true; btn.textContent = "Import en cours…";
-  try{ await saveSettings(); const r = await api("POST","/api/steam/import"); toast(`${r.total} jeux Steam : ${r.added} ajoutés, ${r.updated} mis à jour. Les images arrivent…`); }
-  catch(e){ fail(e); } finally{ btn.disabled = false; btn.textContent = "Importer ma bibliothèque Steam"; }
+  try{ await saveSettings(); const r = await api("POST","/api/steam/import"); toast(`${r.total} jeux Steam : ${r.added} ajoutés, ${r.updated} mis à jour${r.offline_sessions ? `, ${r.offline_sessions} session(s) récupérée(s)` : ""}. Images et succès arrivent…`); }
+  catch(e){ fail(e); } finally{ btn.disabled = false; btn.textContent = "Synchroniser ma bibliothèque Steam"; }
 }
 
 async function quitApp(){
@@ -1083,9 +1208,14 @@ async function pollLive(){
       el.classList.remove("hidden");
       el.innerHTML = (g && g.cover ? `<img src="${esc(g.cover)}" alt="">` : "") + esc(r.live.map(l => `${l.name} · ${fmtMin(l.minutes)}`).join("  |  "));
       el.onclick = () => openGame(r.live[0].game_id);
+    } else if(r.ach_pending){
+      el.classList.remove("hidden"); el.onclick = null;
+      el.textContent = `🏆 Succès : ${r.ach_done}/${r.ach_total}`;
     } else el.classList.add("hidden");
     STATE.offline = false;
     if(lastPending > 0 && r.covers_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil"].includes(STATE.page)) render();
+    if(STATE.achWas > 0 && r.ach_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil","stats"].includes(STATE.page)) render();
+    STATE.achWas = r.ach_pending;
     lastPending = r.covers_pending;
   }catch(e){}
   setTimeout(pollLive, 10000);

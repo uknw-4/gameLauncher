@@ -4,8 +4,10 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 
 - **Profil** : grande bannière avec l'affiche d'un jeu, avatar, bio, 4 jeux favoris, « En ce moment », activité récente, critiques, histogramme des notes, compteurs.
 - **Ludothèque** : jaquettes et affiches téléchargées automatiquement, statuts (À jouer, En cours, Terminé, 100 %, Abandonné, Envie…), notes en demi-étoiles, coups de cœur, critiques.
-- **Scan du PC** : jeux Steam (toutes les bibliothèques) et Epic Games installés.
-- **Compte Steam** : import de tous tes jeux avec le temps de jeu (clé API Steam gratuite).
+- **Scan du PC** : jeux Steam (toutes les bibliothèques), y compris ceux joués puis désinstallés, et WoW Forever (Battle.net).
+- **Compte Steam** : tous tes jeux possédés, même jamais lancés, avec le temps de jeu exact et les **succès** (icônes, rareté, progression). Clé API Steam gratuite.
+- **Temps de jeu même appli fermée** : synchro Steam toutes les 30 min ; le temps joué pendant que gameLauncher était fermé devient une session « Steam ».
+- **Fiche détaillée par jeu** : temps total, 2 dernières semaines, ce mois-ci, sessions, durée moyenne, plus longue session, jours joués, graphiques par semaine et par jour.
 - **Chrono automatique** : une session démarre quand un jeu installé tourne et s'arrête quand tu le quittes. Sessions manuelles possibles (PS5, Switch…).
 - **Journal**, **listes** (classées ou non) et **stats**.
 - **Catalogue** : recherche Steam sans clé ; jeux console avec une clé [RAWG](https://rawg.io/apidocs) gratuite.

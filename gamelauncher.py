@@ -20,6 +20,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -93,6 +94,19 @@ CREATE TABLE IF NOT EXISTS lists(
   created_at  TEXT NOT NULL,
   updated_at  TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS achievements(
+  game_id     INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  apiname     TEXT NOT NULL,
+  name        TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  icon        TEXT,
+  icon_gray   TEXT,
+  hidden      INTEGER NOT NULL DEFAULT 0,
+  achieved    INTEGER NOT NULL DEFAULT 0,
+  unlock_time INTEGER,                              -- horodatage Unix
+  percent     REAL,                                 -- % des joueurs qui l'ont
+  PRIMARY KEY(game_id, apiname)
+);
 CREATE TABLE IF NOT EXISTS list_items(
   list_id  INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
   game_id  INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
@@ -102,7 +116,9 @@ CREATE TABLE IF NOT EXISTS list_items(
 """
 
 # colonnes ajoutées après coup (les anciennes bases sont mises à jour toutes seules)
-MIGRATIONS = {"games": {"finished_at": "TEXT", "reviewed_at": "TEXT", "hero_file": "TEXT", "hero_url": "TEXT"}}
+MIGRATIONS = {"games": {"finished_at": "TEXT", "reviewed_at": "TEXT", "hero_file": "TEXT", "hero_url": "TEXT",
+                        "ach_total": "INTEGER", "ach_unlocked": "INTEGER", "ach_synced_at": "TEXT",
+                        "steam_2weeks": "INTEGER", "steam_last_played": "INTEGER", "steam_synced_at": "TEXT"}}
 
 
 @contextmanager
@@ -158,6 +174,7 @@ def list_games():
     with conn() as con:
         rows = con.execute("""
             SELECT g.*, COALESCE(SUM(s.minutes),0) AS tracked_minutes,
+                   COALESCE(SUM(CASE WHEN s.start >= strftime('%Y-%m-%dT%H:%M:%S','now','localtime','-14 days') THEN s.minutes END),0) AS tracked_2w,
                    COUNT(s.id) AS session_count, MAX(s.start) AS last_played
             FROM games g LEFT JOIN sessions s ON s.game_id = g.id
             GROUP BY g.id ORDER BY g.name COLLATE NOCASE""").fetchall()
@@ -296,7 +313,8 @@ def fetch_cover_for(gid):
             res = catalog_search(g["name"], g["platform"])
             if res:
                 best = res[0]
-                if best.get("steam_appid") and g["platform"] == "PC":
+                if (best.get("steam_appid") and g["platform"] == "PC"
+                        and best["name"].strip().lower() == g["name"].strip().lower()):
                     with conn() as con:
                         con.execute("UPDATE games SET steam_appid=COALESCE(steam_appid,?) WHERE id=?",
                                     (best["steam_appid"], gid))
@@ -495,6 +513,67 @@ def scan_epic():
     return found, f"Epic : {len(found)} jeu(x)"
 
 
+# Battle.net : on ne garde que WoW Forever (sous-dossier _forever_ de World of Warcraft)
+WOW_FOREVER_NAME = "World of Warcraft : Forever"
+
+
+def wow_roots():
+    roots = []
+    if sys.platform != "win32":
+        return roots
+    import winreg
+
+    def val(k, n):
+        try:
+            return str(winreg.QueryValueEx(k, n)[0] or "")
+        except OSError:
+            return ""
+
+    for hive, path in [(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+                       (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+                       (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall")]:
+        try:
+            k = winreg.OpenKey(hive, path)
+        except OSError:
+            continue
+        for i in range(winreg.QueryInfoKey(k)[0]):
+            try:
+                sub = winreg.OpenKey(k, winreg.EnumKey(k, i))
+            except OSError:
+                continue
+            if "world of warcraft" in val(sub, "DisplayName").lower():
+                loc = val(sub, "InstallLocation").strip().strip('"')
+                if loc:
+                    roots.append(loc)
+    for key in (r"SOFTWARE\WOW6432Node\Blizzard Entertainment\World of Warcraft",
+                r"SOFTWARE\Blizzard Entertainment\World of Warcraft"):
+        try:
+            k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key)
+            p = val(k, "InstallPath")
+            if p:
+                roots.append(os.path.dirname(os.path.normpath(p)) if os.path.basename(os.path.normpath(p)).startswith("_") else p)
+        except OSError:
+            pass
+    for var in ("ProgramFiles(x86)", "ProgramFiles"):
+        if os.environ.get(var):
+            roots.append(os.path.join(os.environ[var], "World of Warcraft"))
+    for drive in "CDEFG":
+        roots += [f"{drive}:\\World of Warcraft", f"{drive}:\\Games\\World of Warcraft", f"{drive}:\\Jeux\\World of Warcraft"]
+    return roots
+
+
+def scan_blizzard():
+    custom = get_setting("wow_forever_path").strip().strip('"')
+    cands = ([custom] if custom else []) + wow_roots()
+    for root in cands:
+        for folder in (os.path.join(root, "_forever_"), root):
+            if os.path.isdir(folder) and (folder.rstrip("\\/").endswith("_forever_") or folder == custom) \
+                    and glob.glob(os.path.join(folder, "*.exe")):
+                return ([{"name": WOW_FOREVER_NAME, "steam_appid": None, "epic_id": None, "source": "blizzard",
+                          "install_dir": os.path.normpath(folder)}], "WoW Forever : trouvé")
+    return [], ("WoW Forever : introuvable (indique son dossier dans Réglages)" if sys.platform == "win32" else "")
+
+
 def save_scanned(items):
     added = updated = 0
     t = now()
@@ -532,9 +611,16 @@ def save_scanned(items):
 
 def scan_pc():
     s_items, s_msg = scan_steam()
+    b_items, b_msg = scan_blizzard()
     e_items, e_msg = scan_epic()
-    added, updated = save_scanned(s_items + e_items)
-    return {"added": added, "updated": updated, "details": [s_msg, e_msg]}
+    added, updated = save_scanned(s_items + b_items + e_items)
+    try:  # jeux Steam joués mais désinstallés + temps de jeu
+        sync = steam_sync(use_api=False)
+        added += sync["added"]
+    except Exception as e:
+        print("Synchro Steam locale :", e)
+    details = [s_msg] + ([b_msg] if b_msg else []) + ([e_msg] if e_items else [])
+    return {"added": added, "updated": updated, "details": details}
 
 
 # ---------------------------------------------------------------- compte Steam
@@ -556,12 +642,48 @@ def resolve_steamid(key, sid):
     return r["steamid"]
 
 
-def steam_import():
+STEAM_ID64_BASE = 76561197960265728
+
+
+def steam_local_playtime():
+    """Lit le temps de jeu enregistré par Steam sur ce PC (userdata/*/config/localconfig.vdf).
+    Marche sans clé API et inclut les jeux désinstallés."""
+    root = steam_root()
+    if not root:
+        return {}
+    files = glob.glob(os.path.join(root, "userdata", "*", "config", "localconfig.vdf"))
+    if not files:
+        return {}
+    sid = get_setting("steam_id").strip()
+    chosen = None
+    if re.fullmatch(r"\d{17}", sid):
+        acc = str(int(sid) - STEAM_ID64_BASE)
+        chosen = next((f for f in files if os.path.basename(os.path.dirname(os.path.dirname(f))) == acc), None)
+    chosen = chosen or max(files, key=os.path.getmtime)  # le compte utilisé le plus récemment
+    try:
+        data = parse_vdf(read_text(chosen))
+    except Exception:
+        return {}
+    apps = (data.get("userlocalconfigstore", {}).get("software", {}).get("valve", {})
+            .get("steam", {}).get("apps", {}))
+    out = {}
+    for appid, v in apps.items():
+        if not appid.isdigit() or not isinstance(v, dict):
+            continue
+        mins, last = int(v.get("playtime", 0) or 0), int(v.get("lastplayed", 0) or 0)
+        if mins or last:
+            out[int(appid)] = {"minutes": mins, "two_weeks": int(v.get("playtime2wks", 0) or 0),
+                               "last_played": last, "name": None}
+    return out
+
+
+def steam_api_owned():
     key, sid = get_setting("steam_api_key").strip(), get_setting("steam_id").strip()
     if not key or not sid:
-        raise ValueError("Renseigne ta clé API Steam et ton profil Steam dans Réglages.")
-    sid = resolve_steamid(key, sid)
-    set_setting("steam_id", sid)
+        return None
+    if not re.fullmatch(r"\d{17}", sid):
+        sid = resolve_steamid(key, sid)
+        set_setting("steam_id", sid)
     data = http_json("https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?" +
                      urllib.parse.urlencode({"key": key, "steamid": sid, "include_appinfo": 1,
                                              "include_played_free_games": 1, "format": "json"}), 30)
@@ -569,27 +691,228 @@ def steam_import():
     if not games:
         raise ValueError("Aucun jeu reçu : mets « Détails du jeu » en Public dans la confidentialité "
                          "de ton profil Steam, puis réessaie.")
-    added = updated = 0
+    return {g["appid"]: {"minutes": g.get("playtime_forever", 0), "two_weeks": g.get("playtime_2weeks", 0),
+                         "last_played": g.get("rtime_last_played", 0), "name": g.get("name")} for g in games}
+
+
+def steam_app_name(appid):
+    try:
+        d = http_json(f"https://store.steampowered.com/api/appdetails?appids={appid}&l=french&filters=basic", 15)
+        info = d.get(str(appid), {})
+        if info.get("success") and info["data"].get("type") in ("game", "dlc", "demo", "mod"):
+            return info["data"]["name"] if info["data"]["type"] == "game" else None
+    except Exception:
+        pass
+    return None
+
+
+def steam_sync(use_api=True):
+    """Met à jour le temps de jeu Steam de chaque jeu (installé ou non) et crée une session « Steam »
+    pour le temps joué pendant que gameLauncher était fermé."""
+    merged = steam_local_playtime()
+    api_error = None
+    owned = None
+    if use_api:
+        try:
+            owned = steam_api_owned()
+        except Exception as e:
+            api_error = str(e)
+    for appid, v in (owned or {}).items():
+        m = merged.setdefault(appid, {"minutes": 0, "two_weeks": 0, "last_played": 0, "name": None})
+        m["minutes"] = max(m["minutes"], v["minutes"])
+        m["two_weeks"] = max(m["two_weeks"], v["two_weeks"])
+        m["last_played"] = max(m["last_played"], v["last_played"])
+        m["name"] = v["name"]
+        m["owned"] = True
+    added = updated = offline = 0
     t = now()
     with conn() as con:
-        for g in games:
-            appid, name, mins = g["appid"], g.get("name", f"App {g['appid']}"), g.get("playtime_forever", 0)
-            if appid in IGNORED_APPIDS or IGNORED_NAME_RE.search(name):
+        known = {r["steam_appid"]: r for r in con.execute(
+            "SELECT * FROM games WHERE platform='PC' AND steam_appid IS NOT NULL").fetchall()}
+    for appid, v in merged.items():
+        if appid in IGNORED_APPIDS:
+            continue
+        row = known.get(appid)
+        if not row:
+            name = v.get("name") or steam_app_name(appid)
+            if not name or IGNORED_NAME_RE.search(name):
                 continue
-            row = con.execute("SELECT id, status FROM games WHERE platform='PC' AND steam_appid=?",
-                              (appid,)).fetchone()
-            if row:
-                con.execute("UPDATE games SET steam_minutes=?, updated_at=? WHERE id=?", (mins, t, row["id"]))
-                if mins > 0 and row["status"] == "backlog":
-                    con.execute("UPDATE games SET status='joue' WHERE id=?", (row["id"],))
-                updated += 1
-            else:
-                con.execute("""INSERT INTO games(name,platform,source,steam_appid,status,steam_minutes,
-                               added_at,updated_at) VALUES(?,?,?,?,?,?,?,?)""",
-                            (name, "PC", "steam", appid, "joue" if mins > 0 else "backlog", mins, t, t))
-                added += 1
+            with conn() as con:
+                con.execute("""INSERT INTO games(name,platform,source,steam_appid,status,steam_minutes,steam_2weeks,
+                               steam_last_played,steam_synced_at,added_at,updated_at)
+                               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                            (name, "PC", "steam", appid, "joue" if v["minutes"] > 0 else "backlog", v["minutes"],
+                             v["two_weeks"], v["last_played"] or None, t, t, t))
+            added += 1
+            continue
+        old, new = row["steam_minutes"] or 0, v["minutes"]
+        with conn() as con:
+            if row["steam_synced_at"] and new - old >= MIN_SESSION_MIN:
+                tracked = con.execute("""SELECT COALESCE(SUM(minutes),0) FROM sessions WHERE game_id=?
+                                         AND source='auto' AND end >= ?""",
+                                      (row["id"], row["steam_synced_at"])).fetchone()[0]
+                missing = (new - old) - tracked
+                if missing >= MIN_SESSION_MIN:
+                    end_dt = datetime.fromtimestamp(v["last_played"]) if v["last_played"] else datetime.now()
+                    start_dt = end_dt - timedelta(minutes=missing)
+                    con.execute("""INSERT INTO sessions(game_id,start,end,minutes,source,note)
+                                   VALUES(?,?,?,?,'steam',?)""",
+                                (row["id"], start_dt.isoformat(timespec="seconds"), end_dt.isoformat(timespec="seconds"),
+                                 missing, "Temps enregistré par Steam pendant que gameLauncher était fermé"))
+                    offline += 1
+            con.execute("""UPDATE games SET steam_minutes=MAX(steam_minutes,?), steam_2weeks=?,
+                           steam_last_played=?, steam_synced_at=?,
+                           status=CASE WHEN status='backlog' AND ?>0 THEN 'joue' ELSE status END WHERE id=?""",
+                        (new, v["two_weeks"], v["last_played"] or row["steam_last_played"], t, new, row["id"]))
+        updated += 1
+    set_setting("steam_last_sync", t)
     covers_worker.event.set()
-    return {"added": added, "updated": updated, "total": len(games)}
+    if owned:
+        ach_worker.add_all()
+    return {"added": added, "updated": updated, "total": len(merged), "offline_sessions": offline,
+            "api_error": api_error, "used_api": owned is not None}
+
+
+def steam_import():
+    if not get_setting("steam_api_key").strip() or not get_setting("steam_id").strip():
+        raise ValueError("Renseigne ta clé API Steam et ton profil Steam dans Réglages.")
+    r = steam_sync()
+    if r["api_error"]:
+        raise ValueError(r["api_error"])
+    return r
+
+
+class SteamSync(threading.Thread):
+    """Toutes les 30 minutes : temps de jeu Steam, jeux non installés, sessions faites appli fermée."""
+    daemon = True
+
+    def run(self):
+        time.sleep(5)
+        while True:
+            try:
+                r = steam_sync()
+                if r["added"] or r["offline_sessions"]:
+                    print(f"Steam : {r['added']} jeu(x) ajouté(s), {r['offline_sessions']} session(s) récupérée(s)")
+            except Exception as e:
+                print("Synchro Steam :", e)
+            time.sleep(1800)
+
+
+# ---------------------------------------------------------------- succès Steam
+
+def steam_creds():
+    key, sid = get_setting("steam_api_key").strip(), get_setting("steam_id").strip()
+    if not key or not sid:
+        raise ValueError("Connecte ton compte Steam dans Réglages pour voir tes succès.")
+    if not re.fullmatch(r"\d{17}", sid):
+        sid = resolve_steamid(key, sid)
+        set_setting("steam_id", sid)
+    return key, sid
+
+
+def sync_achievements(gid):
+    """Récupère la liste des succès d'un jeu Steam, ceux que tu as débloqués et leur rareté."""
+    g = get_game(gid)
+    if not g or not g.get("steam_appid"):
+        raise ValueError("Ce jeu n'est pas lié à Steam.")
+    key, sid = steam_creds()
+    appid = g["steam_appid"]
+    api = "https://api.steampowered.com"
+    schema = http_json(f"{api}/ISteamUserStats/GetSchemaForGame/v2/?" +
+                       urllib.parse.urlencode({"key": key, "appid": appid, "l": "french"}), 20)
+    defs = ((schema.get("game") or {}).get("availableGameStats") or {}).get("achievements") or []
+    mine, owned = {}, True
+    if defs:
+        try:
+            pdata = http_json(f"{api}/ISteamUserStats/GetPlayerAchievements/v1/?" +
+                              urllib.parse.urlencode({"key": key, "steamid": sid, "appid": appid}), 20)
+            for a in (pdata.get("playerstats") or {}).get("achievements") or []:
+                mine[a["apiname"]] = a
+        except urllib.error.HTTPError:
+            owned = False  # jeu pas possédé sur ce compte, ou profil privé
+        pct = {}
+        try:
+            gp = http_json(f"{api}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid={appid}", 20)
+            pct = {a["name"]: float(a["percent"]) for a in (gp.get("achievementpercentages") or {}).get("achievements") or []}
+        except Exception:
+            pass
+    unlocked = 0
+    with conn() as con:
+        con.execute("DELETE FROM achievements WHERE game_id=?", (gid,))
+        for d in defs:
+            m = mine.get(d["name"], {})
+            got = 1 if m.get("achieved") else 0
+            unlocked += got
+            con.execute("""INSERT INTO achievements(game_id,apiname,name,description,icon,icon_gray,hidden,
+                           achieved,unlock_time,percent) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                        (gid, d["name"], d.get("displayName") or d["name"], d.get("description") or "",
+                         d.get("icon"), d.get("icongray"), int(d.get("hidden") or 0), got,
+                         m.get("unlocktime") or None, pct.get(d["name"])))
+        con.execute("UPDATE games SET ach_total=?, ach_unlocked=?, ach_synced_at=? WHERE id=?",
+                    (len(defs), unlocked if owned else 0, now(), gid))
+    return {"total": len(defs), "unlocked": unlocked, "owned": owned}
+
+
+def game_achievements(gid):
+    with conn() as con:
+        rows = [dict(r) for r in con.execute(
+            """SELECT * FROM achievements WHERE game_id=?
+               ORDER BY achieved DESC, unlock_time DESC, percent DESC""", (gid,)).fetchall()]
+    g = get_game(gid) or {}
+    return {"items": rows, "total": g.get("ach_total"), "unlocked": g.get("ach_unlocked"),
+            "synced_at": g.get("ach_synced_at"), "steam": bool(g.get("steam_appid"))}
+
+
+class AchievementSync(threading.Thread):
+    """Synchronise les succès de tous tes jeux Steam en arrière-plan."""
+    daemon = True
+
+    def __init__(self):
+        super().__init__()
+        self.queue, self.lock, self.event = [], threading.Lock(), threading.Event()
+        self.done = self.total = 0
+
+    def add(self, ids):
+        with self.lock:
+            new = [i for i in ids if i not in self.queue]
+            self.queue += new
+            self.total += len(new)
+        self.event.set()
+
+    def add_all(self):
+        with conn() as con:
+            ids = [r["id"] for r in con.execute(
+                """SELECT id FROM games WHERE platform='PC' AND steam_appid IS NOT NULL
+                   AND (source='steam' OR steam_minutes > 0 OR installed=1)
+                   ORDER BY steam_minutes DESC""").fetchall()]
+        self.add(ids)
+        return {"queued": len(ids)}
+
+    def pending(self):
+        return len(self.queue)
+
+    def run(self):
+        while True:
+            self.event.wait()
+            while True:
+                with self.lock:
+                    if not self.queue:
+                        self.event.clear()
+                        self.done = self.total = 0
+                        break
+                    gid = self.queue[0]
+                try:
+                    sync_achievements(gid)
+                except Exception as e:
+                    print("Succès :", gid, e)
+                with self.lock:
+                    if self.queue and self.queue[0] == gid:
+                        self.queue.pop(0)
+                    self.done += 1
+                time.sleep(0.3)
+
+
+ach_worker = AchievementSync()
 
 
 # ---------------------------------------------------------------- chrono automatique
@@ -671,6 +994,10 @@ class Watcher(threading.Thread):
                         con.execute("DELETE FROM sessions WHERE id=?", (a["sid"],))
                     print(f"■ Session terminée : {a['name']} ({mins} min)")
                     del self.active[gid]
+                    if get_setting("steam_api_key"):  # succès débloqués pendant la session
+                        r = con.execute("SELECT steam_appid FROM games WHERE id=?", (gid,)).fetchone()
+                        if r and r["steam_appid"]:
+                            ach_worker.add([gid])
 
     def live(self):
         with self.lock:
@@ -683,6 +1010,53 @@ watcher = Watcher()
 
 
 # ---------------------------------------------------------------- statistiques
+
+def game_stats(gid):
+    """Infos utiles pour un jeu : temps total, 2 dernières semaines, rythme de jeu…"""
+    g = get_game(gid)
+    if not g:
+        raise ValueError("Jeu introuvable")
+    with conn() as con:
+        ss = [dict(r) for r in con.execute(
+            "SELECT start, end, minutes, source FROM sessions WHERE game_id=? ORDER BY start", (gid,)).fetchall()]
+    nowdt = datetime.now()
+    since14 = (nowdt - timedelta(days=14)).isoformat(timespec="seconds")
+    month = nowdt.strftime("%Y-%m")
+    tracked = sum(x["minutes"] for x in ss)
+    two_weeks_tracked = sum(x["minutes"] for x in ss if x["start"] >= since14)
+    last = max([x["end"] for x in ss] or [""])
+    if g.get("steam_last_played"):
+        sl = datetime.fromtimestamp(g["steam_last_played"]).isoformat(timespec="seconds")
+        last = max(last, sl)
+    longest = max(ss, key=lambda x: x["minutes"], default=None)
+    monday = (nowdt - timedelta(days=nowdt.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    weeks = []
+    for i in range(11, -1, -1):
+        a, b = monday - timedelta(weeks=i), monday - timedelta(weeks=i - 1)
+        weeks.append({"week": a.strftime("%Y-%m-%d"),
+                      "minutes": sum(x["minutes"] for x in ss if a.isoformat() <= x["start"] < b.isoformat())})
+    weekday = [0] * 7
+    for x in ss:
+        weekday[datetime.fromisoformat(x["start"]).weekday()] += x["minutes"]
+    days = sorted({x["start"][:10] for x in ss})
+    return {
+        "total": max(g.get("steam_minutes") or 0, tracked),
+        "steam_total": g.get("steam_minutes") or 0,
+        "tracked": tracked,
+        "two_weeks": max(g.get("steam_2weeks") or 0, two_weeks_tracked),
+        "this_month": sum(x["minutes"] for x in ss if x["start"].startswith(month)),
+        "sessions": len(ss),
+        "avg_session": round(tracked / len(ss)) if ss else 0,
+        "longest": longest,
+        "first_played": ss[0]["start"] if ss else None,
+        "last_played": last or None,
+        "days_played": len(days),
+        "weeks": weeks,
+        "weekday": weekday,
+        "ach_total": g.get("ach_total"), "ach_unlocked": g.get("ach_unlocked"),
+        "by_source": {src: sum(x["minutes"] for x in ss if x["source"] == src) for src in ("auto", "steam", "manuel")},
+    }
+
 
 def stats():
     with conn() as con:
@@ -702,6 +1076,13 @@ def stats():
         top_steam = [dict(r) for r in q("SELECT id, name, steam_minutes mins FROM games WHERE steam_minutes>0 "
                                         "ORDER BY steam_minutes DESC LIMIT 10")]
         steam_total = q("SELECT COALESCE(SUM(steam_minutes),0) m FROM games")[0]["m"]
+        ach = dict(q("""SELECT COALESCE(SUM(ach_unlocked),0) unlocked, COALESCE(SUM(ach_total),0) total,
+                        COUNT(CASE WHEN ach_total>0 AND ach_unlocked=ach_total THEN 1 END) perfect,
+                        AVG(CASE WHEN ach_total>0 AND ach_unlocked>0 THEN 100.0*ach_unlocked/ach_total END) avg
+                        FROM games""")[0])
+        top_ach = [dict(r) for r in q("""SELECT id, name, ach_unlocked, ach_total FROM games
+                                         WHERE ach_total>0 AND ach_unlocked>0
+                                         ORDER BY 1.0*ach_unlocked/ach_total DESC, ach_unlocked DESC LIMIT 10""")]
         games_count = q("SELECT COUNT(*) n FROM games")[0]["n"]
     # 12 derniers mois, même vides
     labels, d = [], datetime.now().replace(day=1)
@@ -709,7 +1090,7 @@ def stats():
         labels.append(d.strftime("%Y-%m"))
         d = (d - timedelta(days=1)).replace(day=1)
     labels.reverse()
-    return {"tracked_minutes": total["m"], "sessions": total["n"], "games": games_count,
+    return {"achievements": ach, "top_achievements": top_ach, "tracked_minutes": total["m"], "sessions": total["n"], "games": games_count,
             "by_status": by_status, "by_platform": by_platform, "ratings": ratings,
             "avg_rating": round(avg["a"], 2) if avg["a"] else None, "rated": avg["n"],
             "months": [{"month": m, "minutes": months.get(m, 0)} for m in labels],
@@ -742,9 +1123,15 @@ def profile():
                              year, year),
             "finished": one("SELECT COUNT(*) FROM games WHERE status IN ('termine','complete')"),
             "finished_year": one("SELECT COUNT(*) FROM games WHERE substr(COALESCE(finished_at,''),1,4)=?", year),
-            "hours": round((one("SELECT COALESCE(SUM(minutes),0) FROM sessions")
-                            + one("SELECT COALESCE(SUM(steam_minutes),0) FROM games")) / 60),
+            "hours": round(one("""SELECT COALESCE(SUM(MAX(COALESCE(g.steam_minutes,0), COALESCE(t.m,0))),0)
+                                   FROM games g LEFT JOIN (SELECT game_id, SUM(minutes) m FROM sessions GROUP BY game_id) t
+                                   ON t.game_id=g.id""") / 60),
+            "two_weeks": one("""SELECT COALESCE(SUM(MAX(COALESCE(g.steam_2weeks,0), COALESCE(t.m,0))),0)
+                                FROM games g LEFT JOIN (SELECT game_id, SUM(minutes) m FROM sessions
+                                WHERE start >= strftime('%Y-%m-%dT%H:%M:%S','now','localtime','-14 days') GROUP BY game_id) t ON t.game_id=g.id"""),
             "reviews": one("SELECT COUNT(*) FROM games WHERE TRIM(review) != ''"),
+            "achievements": one("SELECT COALESCE(SUM(ach_unlocked),0) FROM games"),
+            "perfect": one("SELECT COUNT(*) FROM games WHERE ach_total > 0 AND ach_unlocked = ach_total"),
             "lists": one("SELECT COUNT(*) FROM lists"),
             "backlog": one("SELECT COUNT(*) FROM games WHERE status='backlog'"),
             "wishlist": one("SELECT COUNT(*) FROM games WHERE status='wishlist'"),
@@ -764,6 +1151,14 @@ def profile():
                    g.cover_file, g.platform FROM sessions s JOIN games g ON g.id=s.game_id
             ORDER BY s.start DESC LIMIT 8""")]
         lists = list_summaries(con, limit=3)
+        last_ach = [dict(r) for r in q("""
+            SELECT a.name, a.description, a.icon, a.unlock_time, a.percent, g.id AS game_id, g.name AS game
+            FROM achievements a JOIN games g ON g.id=a.game_id WHERE a.achieved=1 AND a.unlock_time IS NOT NULL
+            ORDER BY a.unlock_time DESC LIMIT 12""")]
+        rare_ach = [dict(r) for r in q("""
+            SELECT a.name, a.description, a.icon, a.unlock_time, a.percent, g.id AS game_id, g.name AS game
+            FROM achievements a JOIN games g ON g.id=a.game_id WHERE a.achieved=1 AND a.percent IS NOT NULL
+            ORDER BY a.percent ASC LIMIT 6""")]
         playing = [game_row(r) for r in q("""
             SELECT g.*, MAX(s.start) AS last_played, COALESCE(SUM(s.minutes),0) AS tracked_minutes
             FROM games g LEFT JOIN sessions s ON s.game_id=g.id WHERE g.status='en_cours'
@@ -780,7 +1175,8 @@ def profile():
     return {"playing": playing, "backdrop": backdrop if backdrop and backdrop.get("hero") else None,"username": get_setting("username", "Joueur"), "bio": get_setting("bio", ""),
             "location": get_setting("location", ""), "avatar": avatar_url(),
             "favorites": favorites, "counts": counts, "ratings": ratings,
-            "recent": recent, "reviews": reviews, "diary": diary, "lists": lists, "year": year}
+            "recent": recent, "reviews": reviews, "diary": diary, "lists": lists, "year": year,
+            "last_achievements": last_ach, "rare_achievements": rare_ach}
 
 
 def list_summaries(con, limit=None):
@@ -894,12 +1290,20 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/games/(\d+)/sessions", p)
         if m:
             return self.guard(self.game_sessions, int(m.group(1)))
+        m = re.fullmatch(r"/api/games/(\d+)/stats", p)
+        if m:
+            return self.guard(game_stats, int(m.group(1)))
         if p == "/api/sessions":
             return self.guard(self.all_sessions)
         if p == "/api/search":
             return self.guard(catalog_search, qs.get("q", [""])[0], qs.get("platform", ["PC"])[0])
         if p == "/api/live":
-            return self.guard(lambda: {"live": watcher.live(), "covers_pending": covers_worker.pending})
+            return self.guard(lambda: {"live": watcher.live(), "covers_pending": covers_worker.pending,
+                                       "ach_pending": ach_worker.pending(), "ach_done": ach_worker.done,
+                                       "ach_total": ach_worker.total})
+        m = re.fullmatch(r"/api/games/(\d+)/achievements", p)
+        if m:
+            return self.guard(game_achievements, int(m.group(1)))
         if p == "/api/stats":
             return self.guard(stats)
         if p == "/api/system":
@@ -908,6 +1312,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(lambda: {
                 "steam_api_key": get_setting("steam_api_key"), "steam_id": get_setting("steam_id"),
                 "steam_path": get_setting("steam_path"), "rawg_key": get_setting("rawg_key"),
+                "wow_forever_path": get_setting("wow_forever_path"), "steam_last_sync": get_setting("steam_last_sync"),
+                "steam_local": bool(steam_local_playtime()),
                 "steam_detected": steam_root(), "psutil": bool(psutil), "db": str(DB_PATH),
                 "statuses": STATUSES, "platforms": PLATFORMS})
         self.send_json({"error": "route inconnue"}, 404)
@@ -936,6 +1342,11 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/lists/(\d+)/order", p)
         if m:
             return self.guard(self.list_order, int(m.group(1)), self.body())
+        m = re.fullmatch(r"/api/games/(\d+)/achievements", p)
+        if m:
+            return self.guard(lambda: (sync_achievements(int(m.group(1))), game_achievements(int(m.group(1))))[1])
+        if p == "/api/achievements/sync":
+            return self.guard(ach_worker.add_all)
         if p == "/api/quit":
             return self.guard(quit_app)
         if p == "/api/system/autostart":
@@ -1177,7 +1588,7 @@ class Handler(BaseHTTPRequestHandler):
         return get_list(lid)
 
     def save_settings(self, b):
-        for k in ("steam_api_key", "steam_id", "steam_path", "rawg_key"):
+        for k in ("steam_api_key", "steam_id", "steam_path", "rawg_key", "wow_forever_path"):
             if k in b:
                 set_setting(k, (b[k] or "").strip())
         return {"ok": True}
@@ -1330,6 +1741,13 @@ def main():
     watcher.start()
     covers_worker.start()
     covers_worker.event.set()
+    ach_worker.start()
+    SteamSync().start()
+    if get_setting("steam_api_key"):  # au démarrage : succès des jeux jamais synchronisés
+        with conn() as con:
+            ach_worker.add([r["id"] for r in con.execute(
+                "SELECT id FROM games WHERE platform='PC' AND steam_appid IS NOT NULL AND ach_synced_at IS NULL "
+                "AND (source='steam' OR steam_minutes>0 OR installed=1)").fetchall()])
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"[{now()}] gameLauncher lancé → {url}")
     if not no_window:

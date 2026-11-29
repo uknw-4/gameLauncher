@@ -54,6 +54,13 @@ PROFIL
   couleur de l'appli, bannière (affiche d'un jeu ou ta propre image) et
   sections à afficher. Le profil montre aussi ton année en jeu et tes badges.
 
+ACTUS
+  L'onglet « Actus » du dock rassemble les annonces, patchs et événements
+  de tes jeux Steam suivis (en cours, favoris, joués récemment), mis à jour
+  toutes les 3 heures. Chaque fiche de jeu a aussi son onglet « Actus ».
+  Seuls le titre, la date, la source et un court extrait sont affichés :
+  « Lire l'article » ouvre l'article complet sur son site d'origine.
+
 JOUEURS EN LIGNE
   En haut de l'appli : le nombre de personnes qui ont gameLauncher ouvert.
   Seul un identifiant anonyme est partagé. Désactivable dans Réglages.

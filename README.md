@@ -12,6 +12,7 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 - **Succès sans clé API** : liste officielle Steam (icônes, rareté) à cocher, ou automatique avec le compte Steam ; succès perso pour les autres jeux.
 - **Temps pour finir** (HowLongToBeat) : histoire, extras, 100 %, et le temps qu'il te reste.
 - **Profil complet** : statut, pronoms, liens, genres, plateformes, couleur de l'appli, bannière perso, badges, bilan de l'année, sections à afficher.
+- **Actus de tes jeux** : annonces et patchs via l'API publique Steam News (titre, date, source, court extrait et lien vers l'article d'origine).
 - **Joueurs en ligne** : compteur anonyme des personnes qui ont l'appli ouverte.
 - **Mises à jour automatiques** depuis les Releases GitHub, sans réinstaller.
 - **Journal**, **listes** (classées ou non) et **stats**.

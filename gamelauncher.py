@@ -107,6 +107,19 @@ CREATE TABLE IF NOT EXISTS achievements(
   percent     REAL,                                 -- % des joueurs qui l'ont
   PRIMARY KEY(game_id, apiname)
 );
+CREATE TABLE IF NOT EXISTS news(
+  gid        TEXT PRIMARY KEY,
+  appid      INTEGER NOT NULL,
+  title      TEXT NOT NULL,
+  url        TEXT NOT NULL,
+  author     TEXT NOT NULL DEFAULT '',
+  feedlabel  TEXT NOT NULL DEFAULT '',
+  feedname   TEXT NOT NULL DEFAULT '',
+  official   INTEGER NOT NULL DEFAULT 0,
+  date       INTEGER NOT NULL,
+  excerpt    TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_news_app ON news(appid, date);
 CREATE TABLE IF NOT EXISTS list_items(
   list_id  INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
   game_id  INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
@@ -120,7 +133,8 @@ MIGRATIONS = {"games": {"finished_at": "TEXT", "reviewed_at": "TEXT", "hero_file
                         "ach_total": "INTEGER", "ach_unlocked": "INTEGER", "ach_synced_at": "TEXT",
                         "steam_2weeks": "INTEGER", "steam_last_played": "INTEGER", "steam_synced_at": "TEXT",
                         "ttb_main": "INTEGER", "ttb_extra": "INTEGER", "ttb_complete": "INTEGER",
-                        "ttb_source": "TEXT", "ttb_id": "INTEGER", "ttb_checked_at": "TEXT"},
+                        "ttb_source": "TEXT", "ttb_id": "INTEGER", "ttb_checked_at": "TEXT",
+                        "news_checked_at": "TEXT"},
               "achievements": {"source": "TEXT"}}
 
 
@@ -1140,6 +1154,113 @@ class AchievementSync(threading.Thread):
 ach_worker = AchievementSync()
 
 
+# ---------------------------------------------------------------- actualités des jeux (Steam News)
+# On ne garde que le titre, la date, la source, un court extrait et le lien vers l'article d'origine.
+
+NEWS_TTL_HOURS = 3
+NEWS_EXCERPT = 240
+
+
+def clean_excerpt(text):
+    import html as _html
+    t = re.sub(r"\{STEAM_CLAN_IMAGE\}\S*|\{STEAM_[A-Z_]+\}\S*", " ", text or "")
+    t = re.sub(r"\[img[^\]]*\].*?\[/img\]", " ", t, flags=re.S | re.I)
+    t = re.sub(r"\[/?[a-z0-9*]+(=[^\]]*)?\]", " ", t, flags=re.I)  # BBCode
+    t = re.sub(r"<[^>]+>", " ", t)                                    # HTML
+    t = _html.unescape(t)
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return (t[:NEWS_EXCERPT].rsplit(" ", 1)[0] + "…") if len(t) > NEWS_EXCERPT else t
+
+
+def fetch_news(appid):
+    data = http_json("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?" + urllib.parse.urlencode(
+        {"appid": appid, "count": 12, "maxlength": 600, "format": "json"}), 20)
+    items = (data.get("appnews") or {}).get("newsitems") or []
+    with conn() as con:
+        for it in items:
+            official = 1 if it.get("feed_type") == 1 or it.get("feedname") in ("steam_community_announcements", "steam_updates") else 0
+            con.execute("""INSERT OR REPLACE INTO news(gid,appid,title,url,author,feedlabel,feedname,official,date,excerpt)
+                           VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                        (str(it["gid"]), appid, (it.get("title") or "").strip(), it.get("url") or "",
+                         (it.get("author") or "").strip(), it.get("feedlabel") or "", it.get("feedname") or "",
+                         official, int(it.get("date") or 0), clean_excerpt(it.get("contents"))))
+        con.execute("UPDATE games SET news_checked_at=? WHERE platform='PC' AND steam_appid=?", (now(), appid))
+    return len(items)
+
+
+def news_stale(g):
+    return not g.get("news_checked_at") or g["news_checked_at"] < (datetime.now() - timedelta(hours=NEWS_TTL_HOURS)).isoformat()
+
+
+def news_games(limit=40):
+    """Les jeux dont on suit l'actualité : en cours, joués récemment, installés, favoris."""
+    rank = {"en_cours": 0, "joue": 1, "pause": 2, "backlog": 3, "termine": 4, "complete": 5, "wishlist": 3, "abandonne": 9}
+    games = [g for g in list_games() if g["platform"] == "PC" and g.get("steam_appid") and g["status"] != "abandonne"]
+    games.sort(key=lambda g: (0 if g["favorite"] else 1, rank.get(g["status"], 5), -(g.get("steam_last_played") or 0),
+                              0 if g["installed"] else 1))
+    return games[:limit]
+
+
+def news_feed(game_id=None, kind="all", limit=80):
+    q = """SELECT n.*, g.id AS game_id, g.name AS game, g.cover_file, g.hero_file FROM news n
+           JOIN games g ON g.steam_appid=n.appid AND g.platform='PC' WHERE 1=1"""
+    args = []
+    if game_id:
+        q += " AND g.id=?"; args.append(int(game_id))
+    if kind == "official":
+        q += " AND n.official=1"
+    elif kind == "press":
+        q += " AND n.official=0"
+    q += " ORDER BY n.date DESC LIMIT ?"; args.append(int(limit))
+    with conn() as con:
+        rows = [dict(r) for r in con.execute(q, args).fetchall()]
+    for r in rows:
+        r["cover"] = f"/covers/{r['cover_file']}" if r.get("cover_file") else None
+        r["hero"] = f"/covers/{r['hero_file']}" if r.get("hero_file") else None
+    seen = int(get_setting("news_seen", "0") or 0)
+    return {"items": rows, "seen": seen, "unread": sum(1 for r in rows if r["date"] > seen and r["official"])}
+
+
+def game_news(gid):
+    g = get_game(gid)
+    if g and g.get("steam_appid") and news_stale(g):
+        try:
+            fetch_news(g["steam_appid"])
+        except Exception as e:
+            print("Actus :", e)
+    return news_feed(game_id=gid, limit=30)
+
+
+class NewsSync(threading.Thread):
+    """Met à jour les actus de tes jeux suivis toutes les 3 heures."""
+    daemon = True
+
+    def run(self):
+        time.sleep(20)
+        while True:
+            for g in news_games():
+                if news_stale(g):
+                    try:
+                        fetch_news(g["steam_appid"])
+                    except Exception as e:
+                        print("Actus :", g["name"], e)
+                    time.sleep(1.2)
+            with conn() as con:  # on garde 6 mois d'actus
+                con.execute("DELETE FROM news WHERE date < ?", (int(time.time()) - 183 * 86400,))
+            time.sleep(NEWS_TTL_HOURS * 3600)
+
+
+def refresh_news_now():
+    n = 0
+    for g in news_games(25):
+        try:
+            n += fetch_news(g["steam_appid"])
+        except Exception as e:
+            print("Actus :", e)
+    return {"fetched": n}
+
+
 # ---------------------------------------------------------------- durée pour finir (HowLongToBeat)
 
 _hltb_install_tried = False
@@ -1449,6 +1570,7 @@ def hub():
                  "days": days},
         "playing": playing[:8], "played": played[:12], "backlog_short": backlog_short, "almost": almost,
         "forgotten": forgotten, "added": added, "installed_unplayed": installed_unplayed,
+        "news": news_feed(kind="official", limit=4),
         "counts": {"games": len(games), "backlog": sum(1 for g in games if g["status"] == "backlog"),
                    "installed": sum(1 for g in games if g["installed"])},
     }
@@ -1849,6 +1971,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(profile)
         if p == "/api/hub":
             return self.guard(hub)
+        if p == "/api/news":
+            return self.guard(news_feed, qs.get("game", [None])[0], qs.get("kind", ["all"])[0])
+        m = re.fullmatch(r"/api/games/(\d+)/news", p)
+        if m:
+            return self.guard(game_news, int(m.group(1)))
         if p == "/api/lists":
             return self.guard(self.lists_all)
         m = re.fullmatch(r"/api/lists/(\d+)", p)
@@ -1933,6 +2060,10 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/games/(\d+)/launch", p)
         if m:
             return self.guard(launch_game, int(m.group(1)))
+        if p == "/api/news/seen":
+            return self.guard(lambda: (set_setting("news_seen", str(int(time.time()))), {"ok": True})[1])
+        if p == "/api/news/refresh":
+            return self.guard(refresh_news_now)
         if p == "/api/dedupe":
             return self.guard(dedupe_games)
         if p == "/api/ttb/all":
@@ -2480,6 +2611,7 @@ def main():
     queue_missing_ttb()
     SteamSync().start()
     Updater().start()
+    NewsSync().start()
     ach_list_worker.start()
     queue_achievement_lists()
     if ach_auto():  # au démarrage : succès des jeux jamais synchronisés

@@ -216,6 +216,27 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .toplist.tight b{font-size:12.5px;white-space:nowrap}
 .toplist.tight .th{width:20px;flex:none}
 @media (max-width:1100px){ .dash{height:auto;grid-template-columns:1fr 1fr;grid-template-areas:"k k" "c c" "s a" "b d" "e e"} .dash-kpis{grid-template-columns:repeat(4,1fr)} .dash-chart{height:260px} }
+.newsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-bottom:26px}
+.newsl.one{grid-template-columns:1fr;max-height:520px;overflow:auto}
+.news{display:flex;gap:14px;padding:14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);transition:.15s}
+.news:hover{background:var(--surface2);border-color:var(--line2)}
+.news.press{opacity:.92}
+.news-g{width:58px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;background:#1d2230;flex:none;cursor:pointer;align-self:flex-start}
+.news-g img{width:100%;height:100%;object-fit:cover}
+.news-b{flex:1;min-width:0}
+.news-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.news-m b{color:var(--text);cursor:pointer;font-size:12.5px}
+.news-m b:hover{color:var(--a2)}
+.src{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.07)}
+.src.off{color:var(--a2);background:color-mix(in srgb,var(--a1) 15%,transparent)}
+.news h3{margin:5px 0 4px;font:700 15.5px var(--head);letter-spacing:-.2px;line-height:1.3}
+.news h3 a{text-decoration:none}
+.news h3 a:hover{color:var(--a2)}
+.news p{margin:0;color:#bfc6d2;font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-l{display:inline-block;margin-top:7px;font-size:12.5px;color:var(--blue);text-decoration:none}
+.news-l:hover{text-decoration:underline}
+.dock button.dot::before{content:"";position:absolute;top:6px;right:16px;width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger)}
+@media (max-width:980px){ .newsl{grid-template-columns:1fr} }
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
 .bye h1{font:800 34px var(--head);margin:0 0 6px}
 .online{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:5px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
@@ -586,6 +607,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
   <button data-p="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Profil</span></button>
   <button data-p="jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Jeux</span></button>
   <button data-p="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Journal</span></button>
+  <button data-p="actus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M18 9h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg><span>Actus</span></button>
   <button data-p="listes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Listes</span></button>
   <button data-p="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button>
   <i class="dock-sep"></i>
@@ -674,6 +696,7 @@ async function render(){
     else if(page === "listes") await renderLists();
     else if(page.startsWith("liste-")) await renderList(+page.slice(6));
     else if(page === "stats") await renderStats();
+    else if(page === "actus") await renderNews();
     else if(page === "reglages") await renderSettings();
   }catch(e){ fail(e); }
 }
@@ -743,12 +766,59 @@ async function renderHub(){
         <div class="achbar" style="margin:6px 0 0"><i style="width:${achPct(g)}%"></i></div></div><span>${g.ach_unlocked}/${g.ach_total}</span></li>`).join("")}</ul></section>` : ""}
   </div>
 
+  ${h.news && h.news.items.length ? `<section class="hub-sec"><h2 class="sec">Actus de tes jeux <a onclick="go('actus')">Tout voir</a></h2>
+    <div class="newsl">${h.news.items.map(n => newsCard(n)).join("")}</div></section>` : ""}
   ${h.forgotten.length ? `<section class="hub-sec"><h2 class="sec">Tu l'avais oublié ?</h2>
     <div class="hrow">${h.forgotten.map(g => hubPoster(g, `<small>pas joué depuis ${ago(lastPlayed(g)).replace("il y a ","")}</small>`)).join("")}</div></section>` : ""}
   ${h.installed_unplayed.length ? `<section class="hub-sec"><h2 class="sec">Installés, jamais lancés</h2>
     <div class="hrow">${h.installed_unplayed.map(g => hubPoster(g)).join("")}</div></section>` : ""}
   <section class="hub-sec"><h2 class="sec">Ajoutés récemment <a onclick="STATE.sort='added';go('jeux')">Tout voir</a></h2>
     <div class="hrow">${h.added.map(g => hubPoster(g, `<small>${ago(g.added_at)}</small>`)).join("")}</div></section>`;
+}
+
+/* ======================================================= ACTUS (Steam News : titre, extrait et lien vers l'original) */
+function newsCard(n, withGame=true){
+  const d = new Date(n.date*1000);
+  return `<article class="news ${n.official ? "off" : "press"}">
+    ${withGame ? `<div class="news-g" onclick="openGame(${n.game_id})">${n.cover ? `<img src="${esc(n.cover)}" alt="">` : ""}</div>` : ""}
+    <div class="news-b">
+      <div class="news-m">${withGame ? `<b onclick="openGame(${n.game_id})">${esc(n.game)}</b>` : ""}
+        <span class="src ${n.official ? "off" : ""}">${n.official ? "Officiel" : esc(n.feedlabel || "Presse")}</span>
+        <span title="${d.toLocaleString("fr-FR")}">${ago(d.toISOString())}</span></div>
+      <h3><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3>
+      ${n.excerpt ? `<p>${esc(n.excerpt)}</p>` : ""}
+      <a class="news-l" href="${esc(n.url)}" target="_blank" rel="noopener">Lire l'article ↗</a>
+    </div></article>`;
+}
+async function renderNews(){
+  STATE.newsKind = STATE.newsKind || "official";
+  const games = (GAMES.length ? GAMES : await loadGames()).filter(g => g.platform === "PC" && g.steam_appid).sort((a,b) => a.name.localeCompare(b.name,"fr"));
+  const r = await api("GET", `/api/news?kind=${STATE.newsKind}${STATE.newsGame ? `&game=${STATE.newsGame}` : ""}`);
+  const groups = {};
+  r.items.forEach(n => { const d = new Date(n.date*1000), k = (Date.now()/1000 - n.date) < 86400*7 ? "Cette semaine" : (Date.now()/1000 - n.date) < 86400*31 ? "Ce mois-ci" : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; (groups[k] = groups[k] || []).push(n); });
+  $("#app").innerHTML = `
+    <div class="pagehead"><div style="flex:1"><h1 class="page">Actus de tes jeux</h1><p>Annonces, patchs et événements de tes jeux Steam. Chaque article s'ouvre sur sa source.</p></div>
+      <button class="btn" id="nRef">⟳ Actualiser</button></div>
+    <div class="toolbar">
+      <div class="seg" id="nKind"><button data-k="official">Officielles</button><button data-k="press">Presse</button><button data-k="all">Toutes</button></div>
+      <select class="input" id="nGame"><option value="">Tous mes jeux suivis</option>${games.map(g => `<option value="${g.id}" ${String(STATE.newsGame)===String(g.id)?"selected":""}>${esc(g.name)}</option>`).join("")}</select>
+    </div>
+    ${r.items.length ? Object.entries(groups).map(([k, list]) => `<h2 class="sec" style="margin-top:8px">${k}</h2><div class="newsl">${list.map(n => newsCard(n)).join("")}</div>`).join("")
+      : `<p class="empty box">Pas encore d'actus. Elles arrivent toutes seules pour tes jeux en cours, favoris et récents (Steam), ou clique sur « Actualiser ».</p>`}`;
+  document.querySelectorAll("#nKind button").forEach(b => { b.classList.toggle("on", b.dataset.k === STATE.newsKind); b.onclick = () => { STATE.newsKind = b.dataset.k; render(); }; });
+  $("#nGame").onchange = e => { STATE.newsGame = e.target.value; render(); };
+  $("#nRef").onclick = async e => { const b = e.target; b.disabled = true; b.textContent = "Chargement…";
+    try{ if(STATE.newsGame) await api("GET", `/api/games/${STATE.newsGame}/news`); else { const x = await api("POST","/api/news/refresh"); toast(`${x.fetched} actus récupérées`); } render(); }
+    catch(err){ fail(err); b.disabled = false; b.textContent = "⟳ Actualiser"; } };
+  api("POST","/api/news/seen").then(() => setNewsDot(0)).catch(() => {});
+}
+function setNewsDot(n){ const b = document.querySelector('#nav [data-p="actus"]'); if(b) b.classList.toggle("dot", n > 0); }
+async function loadGameNews(g){
+  const pane = document.querySelector('[data-pane="news"]'); if(!pane) return;
+  pane.innerHTML = `<p class="empty">Chargement des actus…</p>`;
+  try{ const r = await api("GET", `/api/games/${g.id}/news`);
+    pane.innerHTML = r.items.length ? `<div class="newsl one">${r.items.slice(0,15).map(n => newsCard(n,false)).join("")}</div>` : `<p class="empty">Aucune actu pour ce jeu.</p>`;
+  }catch(e){ pane.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
 
 /* ======================================================= PROFIL */
@@ -1131,9 +1201,10 @@ async function openGame(id){
               ${lastPlayed(g) ? `<div><b>${ago(lastPlayed(g))}</b><span>dernière partie</span></div>` : ""}
             </div>
           </div>
-          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button><button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button><button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
+          <div class="tabs2" id="tabs2"><button data-t="ovw" class="on">Aperçu</button><button data-t="ach">Succès${g.ach_total ? ` · ${g.ach_unlocked||0}/${g.ach_total}` : ""}</button>${g.steam_appid && g.platform === "PC" ? `<button data-t="news">Actus</button>` : ""}<button data-t="rev">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
           <div data-pane="ovw"><p class="empty">Chargement…</p></div>
           <div data-pane="ach" class="hidden"><p class="empty">Chargement…</p></div>
+          <div data-pane="news" class="hidden"></div>
           <div data-pane="rev" class="hidden">
             <textarea class="input" id="rev" rows="5" style="width:100%;resize:vertical" placeholder="Qu'est-ce que tu en as pensé ?">${esc(g.review)}</textarea>
             <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="saveReview(${g.id})">Enregistrer la critique</button></div>
@@ -1182,6 +1253,8 @@ async function openGame(id){
     loadOverview(g);
     const achTab = document.querySelector('[data-t="ach"]');
     if(achTab) achTab.addEventListener("click", () => loadAchievements(g, false), {once:true});
+    const newsTab = document.querySelector('[data-t="news"]');
+    if(newsTab) newsTab.addEventListener("click", () => loadGameNews(g), {once:true});
     STATE.afterClose = () => render();
   }catch(e){ fail(e); }
 }
@@ -1726,6 +1799,8 @@ if(presenceEnabled()) startPresence();
 
 STATE.page = (location.hash.slice(1) || "accueil");
 api("GET","/api/profile").then(p => applyAccent(p.extra && p.extra.accent)).catch(() => {});
+const checkNews = () => api("GET","/api/news?kind=official&limit=40").then(r => { if(STATE.page !== "actus") setNewsDot(r.unread); }).catch(() => {});
+checkNews(); setInterval(checkNews, 15 * 60000);
 loadGames().catch(() => {});
 render(); pollLive();
 api("GET","/api/games").then(g => { if(!g.length){ toast("Premier lancement : je scanne tes jeux installés…"); scanPC(null); } });

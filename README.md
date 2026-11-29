@@ -26,7 +26,7 @@ Sans le `.exe` : `python gamelauncher.py`. Optionnel : `pip install psutil` pour
 
 | Fichier | Rôle |
 |---|---|
-| `gamelauncher.py` | Serveur local en Python (bibliothèque standard uniquement) : base SQLite, scan Steam/Epic, API Steam, téléchargement des images, chrono |
+| `gamelauncher.py` | Serveur local en Python (bibliothèque standard uniquement) : base SQLite, scan Steam et WoW Forever, API Steam (temps de jeu, succès), téléchargement des images, chrono |
 | `index.html` | Interface (HTML, CSS, JavaScript sans framework) |
 | `launcher/main.go` | Code du petit `gameLauncher.exe` qui lance `gamelauncher.py` sans console |
 | `tools/make_icon.py` | Génère l'icône (`gamelauncher.ico`, `icon.png`) et la ressource intégrée au `.exe` |

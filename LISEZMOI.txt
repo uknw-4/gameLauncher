@@ -7,7 +7,7 @@ DÉMARRER
   2. Double-clique sur gameLauncher.exe. L'appli s'ouvre dans sa propre
      fenêtre, comme un vrai logiciel.
   3. Au premier lancement, des raccourcis gameLauncher sont créés sur le
-     Bureau et dans le menu Démarrer, et tes jeux Steam et Epic installés
+     Bureau et dans le menu Démarrer, et tes jeux Steam et WoW Forever
      sont scannés.
 
   Quand tu fermes la fenêtre, gameLauncher continue de tourner discrètement

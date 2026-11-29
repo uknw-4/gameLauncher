@@ -104,6 +104,46 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .updbar{position:fixed;bottom:100px;right:18px;z-index:60;background:rgba(16,19,26,.95);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;max-width:340px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .25s}
 .updbar b{display:block;margin-bottom:4px}
 .updbar p{margin:0 0 10px;color:var(--muted);font-size:13px;white-space:pre-wrap;max-height:120px;overflow:auto}
+.hubbd{height:520px}
+.hub-head{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:30px;align-items:end;margin-top:-330px;padding-bottom:40px}
+.hub-resume .hello{font:600 15px var(--font);color:#d7dce6;margin-bottom:22px;text-shadow:0 1px 8px #000}
+.hub-resume .kicker{display:block;color:var(--a2);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-shadow:0 1px 8px #000}
+.hub-resume h1{margin:4px 0 8px;font:800 46px var(--head);letter-spacing:-1.5px;line-height:1.02;cursor:pointer;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.hub-meta{display:flex;flex-wrap:wrap;gap:6px}
+.hub-meta span{font-size:13px;padding:3px 11px;border-radius:99px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid var(--line)}
+.hubbar{max-width:420px;height:6px;margin:14px 0 0}
+.btn.big{padding:11px 26px;font-size:16px}
+.hub-week{background:rgba(17,20,27,.6);backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:18px;padding:18px}
+.wk-cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wk-cells div{background:rgba(255,255,255,.04);border-radius:var(--rs);padding:10px 12px}
+.wk-cells b{display:block;font:700 19px var(--head)}
+.wk-cells span{font-size:11.5px;color:var(--muted)}
+.hub-sec{margin-bottom:36px}
+.hub-two{display:grid;grid-template-columns:1.4fr 1fr;gap:30px}
+.hrow{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:14px;overflow-x:auto;padding:4px 2px 8px}
+.hrow.small{grid-auto-columns:120px}
+.hp{position:relative}
+.hp .t{font-size:13px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp small{color:var(--muted);font-size:12px}
+.playb{position:absolute;z-index:4;width:44px;height:44px;border-radius:50%;border:0;background:var(--grad);color:#1a0d05;font-size:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:scale(.8);transition:.2s;right:14px;bottom:14px;display:grid;place-items:center;padding-left:3px}
+.playb.sm{width:36px;height:36px;font-size:13px;right:8px;top:8px;bottom:auto}
+.hp:hover .playb,.wwrap:hover .playb{opacity:1;transform:none}
+.playb:hover{filter:brightness(1.1);transform:scale(1.08)!important}
+.wwrap{position:relative}
+.almost{list-style:none;margin:0;padding:0}
+.almost li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:var(--rs);cursor:pointer}
+.almost li:hover{background:var(--surface)}
+.almost li div{flex:1;min-width:0}
+.almost li b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.almost li>span:last-child{color:var(--muted);font-size:12.5px}
+.th{display:block;width:26px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#1d2230;flex:none}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.almost .th{width:30px}
+.hub-welcome{position:relative;z-index:2;text-align:center;margin-top:-120px;padding:40px 0}
+.hub-welcome h1{font:800 40px var(--head);margin:0 0 8px}
+.hub-welcome p{color:var(--muted);margin:0 0 22px}
+@media (max-width:980px){ .hub-head,.hub-two{grid-template-columns:1fr} .hub-resume h1{font-size:32px} }
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
 .bye h1{font:800 34px var(--head);margin:0 0 6px}
 .online{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:5px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
@@ -460,7 +500,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
 <body>
 <header id="hdr">
   <div class="bar">
-    <div class="logo" onclick="go('profil')"><i><svg viewBox="0 0 16 16"><path d="M12.5 4.6A5 5 0 1 0 13 11.2V8.4H9.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>gameLauncher</div>
+    <div class="logo" onclick="go('accueil')"><i><svg viewBox="0 0 16 16"><path d="M12.5 4.6A5 5 0 1 0 13 11.2V8.4H9.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>gameLauncher</div>
     <div class="spacer"></div>
     <div id="online" class="online hidden" title="Joueurs qui ont gameLauncher ouvert en ce moment"><i></i><span></span></div>
     <div id="live" class="live hidden"></div>
@@ -470,6 +510,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
 </header>
 <main id="app"></main>
 <nav id="nav" class="dock" aria-label="Navigation">
+  <button data-p="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Accueil</span></button>
   <button data-p="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Profil</span></button>
   <button data-p="jeux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Jeux</span></button>
   <button data-p="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Journal</span></button>
@@ -547,14 +588,15 @@ const thumb = c => `<span class="th">${c ? `<img src="${esc(c)}" alt="" onerror=
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.p));
 window.addEventListener("scroll", () => $("#hdr").classList.toggle("solid", scrollY > 40 || !STATE.banner), {passive:true});
 function go(p){ STATE.page = p; if(location.hash.slice(1) !== p) location.hash = p; render(); window.scrollTo(0,0); }
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1) || "profil"; if(h !== STATE.page){ STATE.page = h; render(); window.scrollTo(0,0); } });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1) || "accueil"; if(h !== STATE.page){ STATE.page = h; render(); window.scrollTo(0,0); } });
 async function render(){
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === STATE.page || (b.dataset.p === "listes" && STATE.page.startsWith("liste-"))));
-  STATE.banner = STATE.page === "profil";
+  STATE.banner = STATE.page === "profil" || STATE.page === "accueil";
   $("#hdr").classList.toggle("solid", scrollY > 40 || !STATE.banner);
   try{
     const page = STATE.page;
-    if(page === "profil") await renderProfile();
+    if(page === "accueil") await renderHub();
+    else if(page === "profil") await renderProfile();
     else if(page === "jeux") await renderLibrary();
     else if(page === "journal") await renderDiary();
     else if(page === "listes") await renderLists();
@@ -564,6 +606,78 @@ async function render(){
   }catch(e){ fail(e); }
 }
 async function loadGames(){ GAMES = await api("GET","/api/games"); return GAMES; }
+
+/* ======================================================= ACCUEIL (hub) */
+function greeting(){ const h = new Date().getHours(); return h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir"; }
+async function launchGame(id, ev){
+  if(ev){ ev.stopPropagation(); }
+  try{ const r = await api("POST",`/api/games/${id}/launch`); toast(`Lancement via ${r.target}… bon jeu !`); }catch(e){ fail(e); }
+}
+function playBtn(g, cls=""){ return g && g.platform === "PC" && (g.steam_appid || g.install_dir) ? `<button class="playb ${cls}" onclick="launchGame(${g.id}, event)" title="Jouer">▶</button>` : ""; }
+function hubPoster(g, extra=""){ return `<div class="hp">${poster(g,{ov:true})}${playBtn(g,"sm")}<div class="t">${esc(g.name)}</div>${extra}</div>`; }
+async function renderHub(){
+  const h = await api("GET","/api/hub");
+  const r = h.resume, w = h.week;
+  const dmax = Math.max(1, ...w.days.map(d => d.minutes));
+  const art = r ? (r.hero || r.cover) : null;
+  const first = (h.username || "").trim();
+  if(!h.counts.games){
+    $("#app").innerHTML = `<div class="backdrop none"></div>
+      <div class="hub-welcome"><h1>${greeting()}${first && first !== "Joueur" ? ", " + esc(first) : ""} 👋</h1>
+      <p>Bienvenue dans gameLauncher. Commence par remplir ta ludothèque :</p>
+      <div class="row" style="justify-content:center;gap:10px"><button class="btn primary" onclick="scanPC(this)">⟳ Scanner mon PC</button>
+      <button class="btn" onclick="go('reglages')">Connecter Steam</button><button class="btn" onclick="openAdd()">＋ Ajouter un jeu</button></div></div>`;
+    return;
+  }
+  const ttbTxt = r && r.ttb_main ? (playTime(r) >= r.ttb_main ? "Histoire normalement finie" : `≈ ${fmtHours(r.ttb_main - playTime(r))} pour finir l'histoire`) : "";
+  $("#app").innerHTML = `
+  <div class="backdrop hubbd ${art ? "" : "none"}">${art ? `<img src="${esc(art)}" alt="">` : ""}</div>
+  <div class="hub-head">
+    <div class="hub-resume">
+      <div class="hello">${greeting()}${first && first !== "Joueur" ? ", " + esc(first) : ""} 👋</div>
+      ${r ? `<small class="kicker">${r.status === "en_cours" || h.resume_last ? "Reprendre" : "À découvrir"}</small>
+        <h1 onclick="openGame(${r.id})">${esc(r.name)}</h1>
+        <div class="hub-meta">${h.resume_last ? `<span>Joué ${ago(h.resume_last)}</span>` : ""}${playTime(r) ? `<span>${fmtHours(playTime(r))} au total</span>` : ""}
+          ${achPct(r) !== null ? `<span>🏆 ${achPct(r)} %</span>` : ""}${ttbTxt ? `<span>⏳ ${ttbTxt}</span>` : ""}</div>
+        ${r.ttb_main ? `<div class="ttbbar hubbar"><i style="width:${Math.min(100, playTime(r)/r.ttb_main*100)}%"></i></div>` : ""}
+        <div class="row" style="margin-top:16px;gap:10px">
+          ${r.platform === "PC" && (r.steam_appid || r.install_dir) ? `<button class="btn primary big" onclick="launchGame(${r.id})">▶ Jouer</button>` : ""}
+          <button class="btn" onclick="openGame(${r.id})">Voir la fiche</button></div>` : ""}
+    </div>
+    <div class="hub-week">
+      <h2 class="sec">Ta semaine</h2>
+      <div class="wk-cells">
+        <div><b>${fmtMin(w.minutes)}</b><span>cette semaine</span></div>
+        <div><b>${fmtHours(w.two_weeks)}</b><span>2 dernières semaines</span></div>
+        <div><b>${w.sessions}</b><span>sessions</span></div>
+        <div><b>${w.achievements}</b><span>succès</span></div>
+      </div>
+      <div class="mbars" style="height:64px;margin-top:12px">${w.days.map(d => `<div title="${fmtDate(d.date)} : ${fmtMin(d.minutes)}"><i style="height:${d.minutes/dmax*100}%"></i></div>`).join("")}</div>
+      <div class="mbars-l">${w.days.map(d => `<span>${DAYS[new Date(d.date + "T12:00").getDay()]}</span>`).join("")}</div>
+    </div>
+  </div>
+
+  ${h.playing.length ? `<section class="hub-sec"><h2 class="sec">En cours <a onclick="STATE.status='en_cours';go('jeux')">Tout voir</a></h2>
+    <div class="rail">${h.playing.map(g => `<div class="wwrap">${wide(g)}${playBtn(g)}</div>`).join("")}</div></section>` : ""}
+
+  ${h.played.length > 1 ? `<section class="hub-sec"><h2 class="sec">Joués récemment <a onclick="STATE.sort='recent';go('jeux')">Tout voir</a></h2>
+    <div class="hrow">${h.played.slice(r ? 1 : 0).map(g => hubPoster(g, `<small>${ago(lastPlayed(g))}</small>`)).join("")}</div></section>` : ""}
+
+  <div class="hub-two">
+    ${h.backlog_short.length ? `<section class="hub-sec"><h2 class="sec">Vite fini · ton backlog <a onclick="STATE.status='backlog';STATE.sort='short';go('jeux')">Tout voir</a></h2>
+      <div class="hrow small">${h.backlog_short.map(g => hubPoster(g, `<small>⏳ ${fmtHours(g.ttb_main)}</small>`)).join("")}</div></section>` : ""}
+    ${h.almost.length ? `<section class="hub-sec"><h2 class="sec">Presque 100 % <a onclick="STATE.sort='ach';go('jeux')">Tout voir</a></h2>
+      <ul class="almost">${h.almost.map(g => `<li onclick="openGame(${g.id})">${thumb(g.cover)}<div><b>${esc(g.name)}</b>
+        <div class="achbar" style="margin:6px 0 0"><i style="width:${achPct(g)}%"></i></div></div><span>${g.ach_unlocked}/${g.ach_total}</span></li>`).join("")}</ul></section>` : ""}
+  </div>
+
+  ${h.forgotten.length ? `<section class="hub-sec"><h2 class="sec">Tu l'avais oublié ?</h2>
+    <div class="hrow">${h.forgotten.map(g => hubPoster(g, `<small>pas joué depuis ${ago(lastPlayed(g)).replace("il y a ","")}</small>`)).join("")}</div></section>` : ""}
+  ${h.installed_unplayed.length ? `<section class="hub-sec"><h2 class="sec">Installés, jamais lancés</h2>
+    <div class="hrow">${h.installed_unplayed.map(g => hubPoster(g)).join("")}</div></section>` : ""}
+  <section class="hub-sec"><h2 class="sec">Ajoutés récemment <a onclick="STATE.sort='added';go('jeux')">Tout voir</a></h2>
+    <div class="hrow">${h.added.map(g => hubPoster(g, `<small>${ago(g.added_at)}</small>`)).join("")}</div></section>`;
+}
 
 /* ======================================================= PROFIL */
 const ACCENTS = {orange:["#ff6a3d","#ffb03b"], violet:["#8b5cf6","#e879f9"], bleu:["#3b82f6","#22d3ee"], vert:["#10b981","#a3e635"],
@@ -906,7 +1020,8 @@ async function openGame(id){
           <div class="side-actions"><button class="btn small" onclick="changeArt(${g.id},'cover')">Changer la jaquette</button></div>
         </div>
         <div>
-          <h2>${esc(g.name)}</h2>
+          <div class="row" style="align-items:flex-end;justify-content:space-between;gap:14px"><h2>${esc(g.name)}</h2>
+            ${g.platform === "PC" && (g.steam_appid || g.install_dir) ? `<button class="btn primary" style="margin-bottom:8px" onclick="launchGame(${g.id})">▶ Jouer</button>` : ""}</div>
           <div class="sub"><span>${esc(g.platform)}</span>${g.release_year ? `<span>${g.release_year}</span>` : ""}
             ${g.installed ? `<span style="color:var(--good)">● Installé</span>` : ""}
             <span>Ajouté le ${fmtDate(g.added_at)}</span>${g.finished_at ? `<span>Terminé le ${fmtDate(g.finished_at)}</span>` : ""}</div>
@@ -1462,8 +1577,8 @@ async function pollLive(){
     if(r.update && r.update_state === "idle") showUpdateBar(r.update);
     if(STATE.version && r.version && STATE.version !== r.version) location.reload();
     STATE.version = r.version;
-    if(lastPending > 0 && r.covers_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil"].includes(STATE.page)) render();
-    if(STATE.achWas > 0 && r.ach_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil","stats"].includes(STATE.page)) render();
+    if(lastPending > 0 && r.covers_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil","accueil"].includes(STATE.page)) render();
+    if(STATE.achWas > 0 && r.ach_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil","stats","accueil"].includes(STATE.page)) render();
     STATE.achWas = r.ach_pending;
     lastPending = r.covers_pending;
   }catch(e){}
@@ -1514,7 +1629,7 @@ function stopPresence(){
 function presenceEnabled(){ try{ return localStorage.getItem("gl_presence") !== "0"; }catch(e){ return true; } }
 if(presenceEnabled()) startPresence();
 
-STATE.page = (location.hash.slice(1) || "profil");
+STATE.page = (location.hash.slice(1) || "accueil");
 api("GET","/api/profile").then(p => applyAccent(p.extra && p.extra.accent)).catch(() => {});
 loadGames().catch(() => {});
 render(); pollLive();

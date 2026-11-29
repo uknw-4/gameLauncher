@@ -1330,6 +1330,102 @@ class Watcher(threading.Thread):
 watcher = Watcher()
 
 
+# ---------------------------------------------------------------- accueil (hub) et lancement des jeux
+
+def find_game_exe(folder):
+    """Devine l'exécutable principal d'un dossier de jeu (le plus gros .exe, hors outils)."""
+    if not folder or not os.path.isdir(folder):
+        return None
+    skip = re.compile(r"unins|setup|crash|report|redist|vc_?redist|dxsetup|launcher_helper|ue4prereq|helper|update", re.I)
+    exes = []
+    for root, dirs, files in os.walk(folder):
+        if root[len(folder):].count(os.sep) > 2:
+            dirs[:] = []
+            continue
+        for f in files:
+            if f.lower().endswith(".exe") and not skip.search(f):
+                p = os.path.join(root, f)
+                try:
+                    exes.append((os.path.getsize(p), p))
+                except OSError:
+                    pass
+    return max(exes)[1] if exes else None
+
+
+def launch_game(gid):
+    g = get_game(gid)
+    if not g:
+        raise ValueError("Jeu introuvable")
+    if g["platform"] != "PC":
+        raise ValueError(f"Ce jeu est sur {g['platform']} : lance-le sur ta console !")
+    # jeux Steam : c'est Steam qui lance (et installe si besoin) ; sinon l'exécutable du dossier du jeu
+    if g.get("steam_appid"):
+        target = f"steam://rungameid/{g['steam_appid']}"
+    else:
+        target = find_game_exe(g.get("install_dir"))
+    if not target:
+        raise ValueError("Je ne sais pas comment lancer ce jeu : indique son dossier dans la fiche > Infos.")
+    if sys.platform == "win32":
+        if target.startswith("steam://"):
+            os.startfile(target)
+        else:
+            subprocess.Popen([target], cwd=os.path.dirname(target), creationflags=0x00000008)  # DETACHED_PROCESS
+    else:
+        subprocess.Popen(["xdg-open" if sys.platform != "darwin" else "open", target])
+    print(f"▶ Lancement : {g['name']}")
+    return {"ok": True, "target": "Steam" if target.startswith("steam://") else os.path.basename(target)}
+
+
+def hub():
+    nowdt = datetime.now()
+    monday = (nowdt - timedelta(days=nowdt.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    week_start = monday.isoformat(timespec="seconds")
+    since7 = (nowdt - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+    games = list_games()
+    by_id = {g["id"]: g for g in games}
+    with conn() as con:
+        q = lambda sql, *a: con.execute(sql, a).fetchall()
+        one = lambda sql, *a: con.execute(sql, a).fetchone()[0]
+        week_min = one("SELECT COALESCE(SUM(minutes),0) FROM sessions WHERE start >= ?", week_start)
+        week_sessions = one("SELECT COUNT(*) FROM sessions WHERE start >= ?", week_start)
+        week_ach = one("SELECT COUNT(*) FROM achievements WHERE achieved=1 AND unlock_time >= ?", int(monday.timestamp()))
+        days = []
+        for i in range(7):
+            d = since7 + timedelta(days=i)
+            m = one("SELECT COALESCE(SUM(minutes),0) FROM sessions WHERE substr(start,1,10)=?", d.strftime("%Y-%m-%d"))
+            days.append({"date": d.strftime("%Y-%m-%d"), "minutes": m})
+        recent_sessions = [dict(r) for r in q("""SELECT s.game_id, MAX(s.end) AS last FROM sessions s
+                                                 GROUP BY s.game_id ORDER BY last DESC LIMIT 12""")]
+    # dernier jeu joué (sessions ou Steam)
+    def last_of(g):
+        a = g.get("last_played") or ""
+        b = datetime.fromtimestamp(g["steam_last_played"]).isoformat(timespec="seconds") if g.get("steam_last_played") else ""
+        return max(a, b)
+    played = sorted([g for g in games if last_of(g)], key=last_of, reverse=True)
+    resume = played[0] if played else next((g for g in games if g["status"] == "en_cours"), None)
+    two_weeks = sum(max(g.get("tracked_2w") or 0, g.get("steam_2weeks") or 0) for g in games)
+    playing = [g for g in games if g["status"] == "en_cours" and (not resume or g["id"] != resume["id"])]
+    playing.sort(key=last_of, reverse=True)
+    backlog_short = sorted([g for g in games if g["status"] == "backlog" and g.get("ttb_main")],
+                           key=lambda g: g["ttb_main"])[:6]
+    almost = sorted([g for g in games if g.get("ach_total") and 0 < (g.get("ach_unlocked") or 0) < g["ach_total"]],
+                    key=lambda g: (g["ach_unlocked"] or 0) / g["ach_total"], reverse=True)[:5]
+    forgotten = sorted([g for g in games if g["status"] in ("en_cours", "pause") and last_of(g)
+                        and last_of(g) < (nowdt - timedelta(days=30)).isoformat()], key=last_of)[:4]
+    added = sorted(games, key=lambda g: g["added_at"], reverse=True)[:8]
+    installed_unplayed = [g for g in games if g["installed"] and not last_of(g) and not (g.get("steam_minutes") or 0)][:6]
+    return {
+        "username": get_setting("username", "Joueur"), "avatar": avatar_url(),
+        "resume": resume, "resume_last": last_of(resume) if resume else None,
+        "week": {"minutes": week_min, "sessions": week_sessions, "achievements": week_ach, "two_weeks": two_weeks,
+                 "days": days},
+        "playing": playing[:8], "played": played[:12], "backlog_short": backlog_short, "almost": almost,
+        "forgotten": forgotten, "added": added, "installed_unplayed": installed_unplayed,
+        "counts": {"games": len(games), "backlog": sum(1 for g in games if g["status"] == "backlog"),
+                   "installed": sum(1 for g in games if g["installed"])},
+    }
+
+
 # ---------------------------------------------------------------- statistiques
 
 def game_stats(gid):
@@ -1691,6 +1787,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(list_games)
         if p == "/api/profile":
             return self.guard(profile)
+        if p == "/api/hub":
+            return self.guard(hub)
         if p == "/api/lists":
             return self.guard(self.lists_all)
         m = re.fullmatch(r"/api/lists/(\d+)", p)
@@ -1772,6 +1870,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/games/(\d+)/ttb/fetch", p)
         if m:
             return self.guard(lambda: (self.reset_ttb(int(m.group(1))), fetch_time_to_beat(int(m.group(1))))[1])
+        m = re.fullmatch(r"/api/games/(\d+)/launch", p)
+        if m:
+            return self.guard(launch_game, int(m.group(1)))
         if p == "/api/dedupe":
             return self.guard(dedupe_games)
         if p == "/api/ttb/all":

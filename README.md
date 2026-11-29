@@ -13,6 +13,7 @@ Ta ludothèque perso, inspirée de Backloggd, avec un profil façon Letterboxd. 
 - **Temps pour finir** (HowLongToBeat) : histoire, extras, 100 %, et le temps qu'il te reste.
 - **Profil complet** : statut, pronoms, liens, genres, plateformes, couleur de l'appli, bannière perso, badges, bilan de l'année, sections à afficher.
 - **Actus de tes jeux** : annonces et patchs via l'API publique Steam News (titre, date, source, court extrait et lien vers l'article d'origine).
+- **Cartes à collectionner** : chaque jeu est un set de 4 cartes (jusqu'à la légendaire holographique). Boosters gagnés en jouant, comme sur Steam, et classeur de complétion.
 - **Joueurs en ligne** : compteur anonyme des personnes qui ont l'appli ouverte.
 - **Mises à jour automatiques** depuis les Releases GitHub, sans réinstaller.
 - **Journal**, **listes** (classées ou non) et **stats**.

@@ -62,17 +62,29 @@ ACTUS
   « Lire l'article » ouvre l'article complet sur son site d'origine.
 
 CARTES (mini-jeu)
-  Chacun de tes jeux devient un set de 4 cartes à collectionner : commune,
-  rare, épique et légendaire (holographique).
+  Chaque jeu a son propre set de cartes : personnages, boss, armes, lieux,
+  ennemis et objets, tirés du wiki communautaire du jeu (Fandom ou wiki.gg),
+  plus une carte « Collector » holographique. Sans wiki, le set est fait
+  avec les captures d'écran Steam, les succès et la jaquette du jeu.
+  Raretés : commune, rare, épique, légendaire (holographique).
   - Boosters de jeu (comme sur Steam) : plus tu joues à un jeu, plus il te
     donne de boosters (après 1 h, 2 h, puis toutes les 4 h de jeu).
     Chaque booster contient 3 cartes de ce jeu.
   - Boosters mixtes (5 cartes de tous tes jeux) : toutes les 2 h de jeu,
     par jeu terminé, tous les 10 succès, par badge, par set complété, et un
     bonus chaque jour.
-  - Le classeur : une pochette par jeu, à feuilleter page par page.
-    Complète les sets ! Les doublons se recyclent en poussière, qui sert à
-    fabriquer les cartes manquantes.
+  - Le classeur : une pochette par jeu, à feuilleter page par page. Clique
+    sur une pochette pour voir tout le set, cartes manquantes comprises.
+    Les doublons se recyclent en poussière, qui sert à fabriquer les cartes
+    manquantes. Si le mauvais wiki a été trouvé, indique la bonne adresse
+    et clique « Refaire le set ».
+  Les images restent sur ton PC, pour ton usage perso ; chaque carte garde
+  le lien vers sa page d'origine.
+
+BADGES
+  85 badges en bronze, argent, or et platine, dont des badges secrets
+  (leur nom reste caché tant que tu ne les as pas débloqués). Une
+  notification apparaît dès que tu en gagnes un.
 
 JOUEURS EN LIGNE
   En haut de l'appli : le nombre de personnes qui ont gameLauncher ouvert.

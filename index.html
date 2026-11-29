@@ -402,6 +402,53 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .pk-ribbon{position:absolute;z-index:5;top:16px;right:-6px;font-size:9px;font-weight:800;letter-spacing:.8px;padding:3px 8px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#ffd86b,#e0a422);color:#3a2600;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .bcount{text-align:center;color:var(--dim);font-size:12.5px;margin-top:22px}
 @media (max-width:980px){ .spread{grid-template-columns:1fr} .rings{display:none} .bpage+ .rings + .bpage{margin-top:12px} }
+/* cartes : nouveautés v1.7 */
+.gc-bot{padding-top:34px}
+.gc-kind{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--rc);margin-bottom:2px}
+.gc-bot small{display:block;font-size:10.5px;color:#aeb6c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.gcard.k-jaquette .gc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,transparent 30%,rgba(255,255,255,.25) 45%,transparent 60%);background-size:300% 100%;animation:shine 3s infinite}
+.gcard.ghost .gc-in{display:block;padding:0;background:#11141b}
+.gh-img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:cover;border-radius:9px;filter:grayscale(1) brightness(.28) blur(1.5px)}
+.gh-txt{position:absolute;inset:auto 10px 12px;text-align:left}
+.gh-txt span{font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--rc);opacity:.8}
+.gh-txt b{display:block;font:700 13px var(--head);color:#cfd5df;line-height:1.2;margin-top:2px}
+.gh-txt small{color:var(--dim);font-size:11px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;max-height:58vh;overflow:auto;padding:6px 4px 10px}
+.var-src{font-size:11px;color:var(--dim);text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.var-src:hover{color:var(--blue)}
+.setfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.box:has(.setgrid){max-width:1100px}
+.earnbox{margin-bottom:26px}
+.earnbox summary{cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:12px}
+.building{color:var(--a2)}
+.pk-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 4px 5px}
+.pk-bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.pocket.full .pk-bar i{background:linear-gradient(90deg,#ffd86b,#e0a422)}
+.pk-n{font-weight:700;color:#cfd5df!important;font-size:11px!important}
+.pk-next{font-size:10px!important}
+.spread.inR{animation:pgin .35s cubic-bezier(.2,.8,.2,1)}
+.spread.inL{animation:pgin2 .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgin{from{transform:perspective(1400px) rotateY(8deg) translateX(14px);opacity:.3}}
+@keyframes pgin2{from{transform:perspective(1400px) rotateY(-8deg) translateX(-14px);opacity:.3}}
+.gcard.k-doree .gc-in{background:linear-gradient(160deg,#fff1b8,#d9a520 30%,#8a5a06 60%,#f5d36b)}
+.gcard.k-doree .gc-art img{filter:sepia(.55) saturate(1.6) brightness(1.05) contrast(1.05)}
+.gcard.k-affiche .gc-art img{object-position:center 30%}
+/* badges secrets + notification de badge */
+.badge-c.secret{border-style:dashed}
+.medal.secretm{--c1:#3a4152;--c2:#262b37;--c3:#171a22;--hi:#5a6377;filter:none;opacity:1}
+.btoast{position:fixed;z-index:120;top:84px;right:22px;display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;border-radius:18px;max-width:380px;cursor:pointer;
+  background:rgba(16,19,26,.9);backdrop-filter:blur(16px);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.55);animation:btin .6s cubic-bezier(.2,1.3,.3,1) both}
+.btoast.or{border-color:rgba(255,201,60,.5);box-shadow:0 0 30px rgba(255,201,60,.25),0 20px 50px rgba(0,0,0,.55)}
+.btoast.platine{border-color:rgba(160,200,255,.6);box-shadow:0 0 34px rgba(150,200,255,.3),0 20px 50px rgba(0,0,0,.55)}
+.btoast small{display:block;color:var(--a2);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.btoast b{display:block;font:800 17px var(--head)}
+.btoast span{color:var(--muted);font-size:12.5px}
+.btoast .medal{width:56px;height:56px}
+.btoast .bt-med{animation:btmed 1s .2s cubic-bezier(.2,1.4,.3,1) both}
+.btoast.out{animation:btout .6s ease-in forwards}
+@keyframes btin{from{opacity:0;transform:translateX(60px) scale(.9)}}
+@keyframes btout{to{opacity:0;transform:translateX(60px)}}
+@keyframes btmed{from{transform:scale(.2) rotate(-160deg)}}
 /* ouverture d'un booster */
 .box.transparent{background:transparent;border:0;box-shadow:none;max-width:1100px}
 .box.transparent .close{top:0;right:0}
@@ -433,6 +480,46 @@ body.modal-open .dock{opacity:0;pointer-events:none;transform:translate(-50%,20p
 .newb{position:absolute;z-index:6;left:50%;bottom:-11px;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:99px;background:var(--good);color:#06150e;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .op-actions{justify-content:center;margin-top:8px}
 @media (max-width:980px){ .cardhero{flex-direction:column;text-align:center} .variants{grid-template-columns:1fr 1fr} .flip{width:140px} }
+/* ---------- animations : ouverture de l'appli */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);
+  transition:opacity .7s cubic-bezier(.2,.8,.2,1),filter .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.sp-glow{position:absolute;width:520px;height:520px;border-radius:50%;background:conic-gradient(from 0deg,var(--a1),#b06bff,var(--a2),var(--a1));filter:blur(90px);opacity:.35;animation:spglow 3s linear infinite}
+@keyframes spglow{to{transform:rotate(360deg)}}
+.sp-logo{position:relative;width:92px;height:92px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a1),#b06bff);
+  box-shadow:0 20px 60px rgba(255,106,61,.35),inset 0 1px 0 rgba(255,255,255,.3);animation:splogo .9s cubic-bezier(.2,1.4,.3,1) both}
+.sp-logo svg{width:46px;height:46px}
+.sp-logo svg path{stroke-dasharray:40;stroke-dashoffset:40;animation:spdraw .8s .25s ease-out forwards}
+@keyframes splogo{from{transform:scale(.4) rotate(-20deg);opacity:0}}
+@keyframes spdraw{to{stroke-dashoffset:0}}
+.sp-name{position:relative;font:700 26px var(--head);letter-spacing:-.5px;animation:spname .7s .35s cubic-bezier(.2,.8,.2,1) both}
+.sp-name b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes spname{from{opacity:0;transform:translateY(12px);filter:blur(6px)}}
+.sp-bar{position:relative;width:140px;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;animation:spname .5s .5s both}
+.sp-bar i{position:absolute;inset:0;width:40%;border-radius:99px;background:var(--grad);animation:spbar 1s .5s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes spbar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+body.booted #splash{opacity:0;filter:blur(10px);transform:scale(1.06);pointer-events:none}
+body.booting header,body.booting .dock,body.booting main{opacity:0}
+body.booted header{animation:hdrin .8s .1s cubic-bezier(.2,.8,.2,1) both}
+body.booted .dock{animation:dockin .9s .25s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes hdrin{from{opacity:0;transform:translateY(-16px)}}
+@keyframes dockin{from{opacity:0;transform:translate(-50%,40px) scale(.92)}}
+/* ---------- animations : changement de page */
+::view-transition-old(root){animation:vtout .28s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtout{to{opacity:0;transform:translateY(-10px) scale(.985);filter:blur(4px)}}
+@keyframes vtin{from{opacity:0;transform:translateY(16px) scale(.99);filter:blur(6px)}}
+header{view-transition-name:hdr}
+.dock{view-transition-name:dock}
+::view-transition-group(hdr),::view-transition-group(dock){animation:none}
+::view-transition-old(hdr),::view-transition-old(dock){display:none}
+::view-transition-new(hdr),::view-transition-new(dock){animation:none}
+#app > .enter{animation:fadeup .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k) * 45ms)}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}}
+.dock button.on::after{animation:tabdot .35s cubic-bezier(.2,1.4,.3,1)}
+@keyframes tabdot{from{width:0;opacity:0}}
+.dock button.on svg{animation:tabicon .4s cubic-bezier(.2,1.4,.3,1)}
+@keyframes tabicon{40%{transform:translateY(-4px) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){ #splash{display:none} body.booting header,body.booting .dock,body.booting main{opacity:1} *{animation-duration:.01ms!important;transition-duration:.01ms!important} }
 .bye{min-height:70vh;display:grid;place-items:center;text-align:center}
 .bye h1{font:800 34px var(--head);margin:0 0 6px}
 .online{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:5px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
@@ -786,7 +873,10 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-siz
 }
 </style>
 </head>
-<body>
+<body class="booting">
+<div id="splash"><div class="sp-glow"></div>
+  <div class="sp-logo"><svg viewBox="0 0 16 16"><path d="M12.5 4.6A5 5 0 1 0 13 11.2V8.4H9.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="sp-name">game<b>Launcher</b></div><div class="sp-bar"><i></i></div></div>
 <header id="hdr">
   <div class="bar">
     <div class="logo" onclick="go('accueil')"><i><svg viewBox="0 0 16 16"><path d="M12.5 4.6A5 5 0 1 0 13 11.2V8.4H9.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>gameLauncher</div>
@@ -878,8 +968,21 @@ const thumb = c => `<span class="th">${c ? `<img src="${esc(c)}" alt="" onerror=
 /* ======================================================= navigation */
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.p));
 window.addEventListener("scroll", () => $("#hdr").classList.toggle("solid", scrollY > 40 || !STATE.banner), {passive:true});
-function go(p){ STATE.page = p; if(location.hash.slice(1) !== p) location.hash = p; render(); window.scrollTo(0,0); }
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1) || "accueil"; if(h !== STATE.page){ STATE.page = h; render(); window.scrollTo(0,0); } });
+function go(p){ if(p === STATE.page && !STATE.forceGo) return render(); STATE.page = p; if(location.hash.slice(1) !== p) location.hash = p; navTo(); }
+// transition fluide entre les pages (View Transitions de Chromium/Edge, sinon simple fondu)
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function navTo(){
+  const run = async () => { await render(); window.scrollTo(0,0); };
+  if(document.startViewTransition && !REDUCED && !document.body.classList.contains("booting")){
+    document.startViewTransition(run);
+  } else run();
+}
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1) || "accueil"; if(h !== STATE.page){ STATE.page = h; navTo(); } });
+function animateIn(){
+  if(REDUCED) return;
+  const kids = [...document.querySelectorAll("#app > *")].slice(0, 14);
+  kids.forEach((el,i) => { el.classList.remove("enter"); void el.offsetWidth; el.style.setProperty("--k", i); el.classList.add("enter"); });
+}
 async function render(){
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === STATE.page || (b.dataset.p === "listes" && STATE.page.startsWith("liste-"))));
   STATE.banner = STATE.page === "profil" || STATE.page === "accueil";
@@ -896,6 +999,7 @@ async function render(){
     else if(page === "actus") await renderNews();
     else if(page === "cartes") await renderCards();
     else if(page === "reglages") await renderSettings();
+    animateIn();
   }catch(e){ fail(e); }
 }
 async function loadGames(){ GAMES = await api("GET","/api/games"); return GAMES; }
@@ -1023,18 +1127,26 @@ async function loadGameNews(g){
 /* ======================================================= CARTES (mini-jeu de collection) */
 const RAR = {commune:{l:"Commune",c:"#aeb6c4"}, rare:{l:"Rare",c:"#4ea8ff"}, epique:{l:"Épique",c:"#b46bff"}, legendaire:{l:"Légendaire",c:"#ffc53d"}};
 const RAR_ORDER = ["commune","rare","epique","legendaire"];
-function cardHTML(c, rarity, opts={}){
-  const r = RAR[rarity];
-  return `<div class="gcard ${rarity} ${opts.small ? "small" : ""}" data-tilt style="--rc:${r.c}" ${opts.click ? `onclick="${opts.click}"` : ""}>
+const KIND_ICON = {perso:"🎭", boss:"🐉", arme:"⚔️", lieu:"🗺️", ennemi:"👾", objet:"💎", succes:"🏆", scene:"🌄", jaquette:"💿", couverture:"📀", affiche:"🖼️", doree:"🥇"};
+function cardHTML(c, opts={}){
+  const r = RAR[c.rarity] || RAR.commune, img = c.image || c.cover;
+  return `<div class="gcard ${c.rarity} k-${c.kind} ${opts.small ? "small" : ""}" data-tilt style="--rc:${r.c}" ${opts.click ? `onclick="${opts.click}"` : ""}>
     <div class="gc-in">
-      <div class="gc-art">${c.cover ? `<img src="${esc(c.cover)}" alt="" draggable="false">` : `<div class="gc-ph">${esc(c.name)}</div>`}</div>
-      <div class="gc-top"><span class="gc-rar">${r.l}</span>${opts.count > 1 ? `<span class="gc-n">×${opts.count}</span>` : ""}</div>
+      <div class="gc-art">${img ? `<img src="${esc(img)}" alt="" draggable="false" loading="lazy" onerror="this.src='${esc(c.cover || "")}';this.onerror=null">` : `<div class="gc-ph">${esc(c.name)}</div>`}</div>
+      <div class="gc-top"><span class="gc-rar">${r.l}</span>${c.count > 1 ? `<span class="gc-n">×${c.count}</span>` : ""}</div>
       <div class="gc-bot">
-        <b>${esc(c.name)}</b>
-        <div class="gc-stats"><span>⏱ ${c.hours} h</span>${c.rating ? `<span>★ ${String(c.rating).replace(".",",")}</span>` : ""}${c.ach !== null && c.ach !== undefined ? `<span>🏆 ${c.ach} %</span>` : ""}<span class="gc-pf">${esc(c.platform)}</span></div>
+        <span class="gc-kind">${KIND_ICON[c.kind] || ""} ${esc(c.kind_label || "")}</span>
+        <b title="${esc(c.name)}">${esc(c.name)}</b>
+        <small>${esc(c.game)}</small>
       </div>
-      ${rarity === "legendaire" || rarity === "epique" ? `<div class="gc-foil"></div>` : ""}<div class="gc-glare"></div>
+      ${c.rarity === "legendaire" || c.rarity === "epique" ? `<div class="gc-foil"></div>` : ""}<div class="gc-glare"></div>
     </div></div>`;
+}
+function ghostCard(c){
+  const r = RAR[c.rarity];
+  return `<div class="gcard ghost" style="--rc:${r.c}"><div class="gc-in">
+    ${c.image || c.cover ? `<img class="gh-img" src="${esc(c.image || c.cover)}" alt="" loading="lazy">` : ""}
+    <div class="gh-txt"><span>${KIND_ICON[c.kind] || ""} ${esc(c.kind_label)}</span><b>${esc(c.name)}</b><small>${r.l} · manquante</small></div></div></div>`;
 }
 function bindTilt(root){
   (root || document).querySelectorAll("[data-tilt]").forEach(el => {
@@ -1045,127 +1157,145 @@ function bindTilt(root){
     el.addEventListener("mouseleave", () => { el.style.setProperty("--rx","0deg"); el.style.setProperty("--ry","0deg"); el.classList.remove("hov"); });
   });
 }
-function packHTML(n, card){
-  if(card) return `<div class="pack game ${n ? "" : "empty"}" data-tilt><div class="pack-in">${card.cover ? `<img class="pack-art" src="${esc(card.cover)}" alt="">` : ""}<div class="pack-top"></div>
-    <div class="pack-logo"><i>G</i><b>BOOSTER</b><small>${esc(card.name)} · 3 cartes</small></div><div class="gc-glare"></div></div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
-  return `<div class="pack ${n ? "" : "empty"}" data-tilt><div class="pack-in"><div class="pack-top"></div><div class="pack-logo"><i>G</i><b>BOOSTER</b><small>gameLauncher · 5 cartes</small></div><div class="gc-glare"></div></div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`; }
+function packHTML(n, game){
+  if(game) return `<div class="pack game ${n ? "" : "empty"}" data-tilt><div class="pack-in">${game.cover ? `<img class="pack-art" src="${esc(game.cover)}" alt="">` : ""}<div class="pack-top"></div>
+    <div class="pack-logo"><i>G</i><b>BOOSTER</b><small>${esc(game.game || game.name || "")} · 3 cartes</small></div><div class="gc-glare"></div></div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
+  return `<div class="pack ${n ? "" : "empty"}" data-tilt><div class="pack-in"><div class="pack-top"></div><div class="pack-logo"><i>G</i><b>BOOSTER</b><small>gameLauncher · 5 cartes</small></div><div class="gc-glare"></div></div>${n > 1 ? `<span class="pack-n">×${n}</span>` : ""}</div>`;
+}
 
 async function renderCards(){
   const st = await api("GET","/api/cards");
-  STATE.cardF = STATE.cardF || "all";
-  const byGame = {};
-  st.collection.forEach(x => { (byGame[x.game_id] = byGame[x.game_id] || {card:x.card, have:{}}).have[x.rarity] = x.n; });
-  const uniq = st.collection.length, pct = st.total_possible ? Math.round(100*uniq/st.total_possible) : 0;
-  const dups = st.collection.reduce((a,x) => a + (x.n - 1), 0);
-  const cnt = r => st.collection.filter(x => x.rarity === r).length;
-  let entries = Object.values(byGame).map(e => ({...e, best: [...RAR_ORDER].reverse().find(r => e.have[r])}));
-  if(STATE.cardF !== "all") entries = entries.filter(e => e.have[STATE.cardF]);
-  entries.sort((a,b) => RAR_ORDER.indexOf(b.best) - RAR_ORDER.indexOf(a.best) || a.card.name.localeCompare(b.card.name,"fr"));
+  STATE.cards = st;
+  const pct = st.total_possible ? Math.round(100*st.unique/st.total_possible) : 0;
+  const dups = st.binder.reduce((a,b) => a + b.cards.reduce((x,c) => x + Math.max(0, c.count - 1), 0), 0);
+  STATE.binF = STATE.binF || "all"; STATE.binPage = STATE.binPage || 0;
   $("#app").innerHTML = `
   <div class="cardhero">
     <div class="ch-pack">${packHTML(st.available)}</div>
     <div class="ch-txt">
       <h1 class="page">Cartes</h1>
-      <p>Collectionne tes jeux en cartes. Gagne des boosters en jouant, ouvre-les et vise les <b style="color:${RAR.legendaire.c}">légendaires</b> holographiques.</p>
+      <p>Chaque jeu a son set de cartes : <b>personnages</b>, <b>boss</b>, <b>armes</b>, <b>lieux</b>… tirés du wiki du jeu. Ouvre des boosters et complète ton classeur. Vise les <b style="color:${RAR.legendaire.c}">légendaires</b> holographiques.</p>
       <div class="row" style="gap:10px;margin-top:14px">
-        <button class="btn primary big" id="openB" ${st.available ? "" : "disabled"}>🎁 Ouvrir un booster${st.available ? ` (${st.available})` : ""}</button>
+        <button class="btn primary big" id="openB" ${st.available ? "" : "disabled"}>🎁 Booster mixte${st.available ? ` (${st.available})` : ""}</button>
         <button class="btn" id="dailyB" ${st.daily_available ? "" : "disabled"}>${st.daily_available ? "📅 Bonus du jour" : "✓ Bonus du jour récupéré"}</button>
       </div>
       <div class="ch-stats">
-        <span>📖 <b>${uniq}</b> / ${st.total_possible} cartes · ${pct} %</span>
+        <span>📒 <b>${st.unique}</b> / ${st.total_possible} cartes · ${pct} %</span>
+        <span>🏁 <b>${st.sets_done}</b> sets complets</span>
         <span>✨ <b>${st.dust.toLocaleString("fr-FR")}</b> poussières</span>
-        <span>🎁 <b>${st.opened}</b> boosters ouverts</span>
         ${dups ? `<button class="btn small ghost" id="recB">♻ Recycler ${dups} doublon${dups>1?"s":""}</button>` : ""}
+        ${st.building ? `<span class="building">⏳ Préparation de ${st.building} set${st.building>1?"s":""}…</span>` : ""}
       </div>
     </div>
   </div>
   <div class="shelf-head"><h2 class="sec" style="flex:1;margin:0">🎁 Boosters de tes jeux ${st.game_packs_total ? `<a>${st.game_packs_total} à ouvrir</a>` : ""}</h2></div>
   <p class="shelf-txt">Comme sur Steam : plus tu joues à un jeu, plus il te donne de boosters (après 1 h, 2 h, puis toutes les 4 h de jeu). Chaque booster contient 3 cartes de ce jeu.</p>
-  ${st.game_packs.length ? `<div class="shelf">${st.game_packs.map(x => `<div class="shelf-i" onclick="openBoosterFlow(${x.card.game_id})">${packHTML(x.count, x.card)}<b>${esc(x.card.name)}</b></div>`).join("")}</div>`
+  ${st.game_packs.length ? `<div class="shelf">${st.game_packs.map(x => `<div class="shelf-i" onclick="openBoosterFlow(${x.game_id})">${packHTML(x.count, x)}<b>${esc(x.game)}</b></div>`).join("")}</div>`
     : `<p class="empty box" style="margin-bottom:26px">Aucun booster de jeu pour l'instant : lance un jeu, et au bout d'une heure son premier booster tombe ici.</p>`}
+  <details class="earnbox"><summary>Comment gagner des boosters mixtes</summary>
   <div class="earn">${st.sources.map(s => `<div class="earn-i"><i>${s.icon}</i><div style="flex:1"><b>${s.count}</b><span>${esc(s.label)}</span>${s.hint ? `<small>${esc(s.hint)}</small>` : ""}
-    ${s.progress !== undefined ? `<div class="bprog" style="width:100%;margin-top:5px"><i style="width:${s.progress}%"></i></div>` : ""}</div></div>`).join("")}</div>
+    ${s.progress !== undefined ? `<div class="bprog" style="width:100%;margin-top:5px"><i style="width:${s.progress}%"></i></div>` : ""}</div></div>`).join("")}</div></details>
   <div class="binder-head">
     <div><h2 class="page" style="font-size:24px;margin:0">📒 Mon classeur</h2>
-      <p style="color:var(--muted);margin:4px 0 0;font-size:13.5px">Chaque jeu a un set de 4 cartes. Joue pour les faire tomber, complète les sets : chaque set complet rapporte un booster.</p></div>
-    <div class="bh-stats"><b>${st.sets_done}</b><span>sets complets / ${st.binder.length}</span><div class="achbar" style="width:200px;margin:6px 0 0"><i style="width:${pct}%"></i></div><small>${uniq} / ${st.total_possible} cartes · ${pct} %</small></div>
+      <p style="color:var(--muted);margin:4px 0 0;font-size:13.5px">Une pochette par jeu. Complète les sets : chaque set complet rapporte un booster.</p></div>
+    <div class="bh-stats"><b>${st.sets_done}</b><span>sets complets / ${st.binder.length}</span><div class="achbar" style="width:200px;margin:6px 0 0"><i style="width:${pct}%"></i></div><small>${st.unique} / ${st.total_possible} cartes · ${pct} %</small></div>
   </div>
-  <div class="chips" style="margin:14px 0 10px">
-    ${[["all","Tous","#eef0f5"],["full","Sets complets","#ffc53d"],["started","Commencés","#4ea8ff"],["empty","Vides","#7c8597"]].map(([k,l,c]) => `<button class="chip scol ${STATE.binF===k?"on":""}" data-bf="${k}" style="--c:${c}"><i></i>${l}</button>`).join("")}
+  <div class="row" style="margin:14px 0 10px;justify-content:space-between">
+    <div class="chips" style="margin:0">${[["all","Tous","#eef0f5"],["full","Complets","#ffc53d"],["started","Commencés","#4ea8ff"],["empty","Vides","#7c8597"]].map(([k,l,c]) => `<button class="chip scol ${STATE.binF===k?"on":""}" data-bf="${k}" style="--c:${c}"><i></i>${l}</button>`).join("")}</div>
+    <div class="search" style="max-width:260px;flex:none;width:260px"><input class="input" id="binQ" placeholder="Chercher un jeu…" value="${esc(STATE.binQ || "")}"></div>
   </div>
   <div id="binder"></div>`;
-  STATE.binF = STATE.binF || "all"; STATE.binPage = STATE.binPage || 0;
-  window._binder = st.binder;
   drawBinder();
-  if(st.new_packs) api("POST","/api/cards/drops-seen").catch(() => {});
-  document.querySelectorAll("[data-bf]").forEach(c => c.onclick = () => { STATE.binF = c.dataset.bf; STATE.binPage = 0; renderCards(); });
   bindTilt($("#app"));
+  document.querySelectorAll("[data-bf]").forEach(c => c.onclick = () => { STATE.binF = c.dataset.bf; STATE.binPage = 0; renderCards(); });
+  $("#binQ").oninput = e => { STATE.binQ = e.target.value; STATE.binPage = 0; drawBinder(); };
   $("#openB").onclick = () => openBoosterFlow();
   $("#dailyB").onclick = async () => { try{ await api("POST","/api/cards/daily"); toast("🎁 +1 booster ! Reviens demain pour le suivant."); renderCards(); }catch(e){ fail(e); } };
   if($("#recB")) $("#recB").onclick = async () => { if(!confirm("Garder un exemplaire de chaque carte et recycler les doublons en poussière ?")) return;
     try{ const r = await api("POST","/api/cards/recycle",{}); toast(`✨ +${r.dust_gained} poussières`); renderCards(); }catch(e){ fail(e); } };
+  if(st.new_packs) api("POST","/api/cards/drops-seen").catch(() => {});
   setCardsDot(st.available + st.game_packs_total);
+  if(st.building && !STATE._cardPoll){ STATE._cardPoll = setTimeout(() => { STATE._cardPoll = null; if(STATE.page === "cartes" && $("#modal").classList.contains("hidden")) renderCards(); }, 8000); }
 }
 const BINDER_PER_PAGE = 9;
 function drawBinder(){
-  const all = window._binder || [];
-  const list = all.filter(b => { const n = Object.keys(b.have).length;
-    return STATE.binF === "full" ? n === 4 : STATE.binF === "started" ? n > 0 && n < 4 : STATE.binF === "empty" ? n === 0 : true; });
+  const st = STATE.cards, q = (STATE.binQ || "").toLowerCase();
+  const list = st.binder.filter(b => (!q || b.game.toLowerCase().includes(q)) &&
+    (STATE.binF === "full" ? b.complete : STATE.binF === "started" ? b.have > 0 && !b.complete : STATE.binF === "empty" ? b.have === 0 : true));
   const pages = Math.max(1, Math.ceil(list.length / BINDER_PER_PAGE));
   STATE.binPage = Math.min(STATE.binPage, pages - 1);
-  const spread = [STATE.binPage - (STATE.binPage % 2), STATE.binPage - (STATE.binPage % 2) + 1];
+  const first = STATE.binPage - (STATE.binPage % 2), spread = [first, first + 1];
   const pageHTML = pi => { const items = list.slice(pi * BINDER_PER_PAGE, (pi+1) * BINDER_PER_PAGE);
     if(pi >= pages) return `<div class="bpage blank"></div>`;
     return `<div class="bpage">${items.map(pocket).join("")}${Array(BINDER_PER_PAGE - items.length).fill(`<div class="pocket none"></div>`).join("")}<span class="pnum">${pi+1}</span></div>`; };
   $("#binder").innerHTML = list.length ? `
-    <div class="binder"><button class="bnav" id="bPrev" ${spread[0] <= 0 ? "disabled" : ""}>‹</button>
+    <div class="binder"><button class="bnav" id="bPrev" ${first <= 0 ? "disabled" : ""}>‹</button>
       <div class="spread" id="spread">${pageHTML(spread[0])}<div class="rings">${Array(6).fill("<i></i>").join("")}</div>${pageHTML(spread[1])}</div>
       <button class="bnav" id="bNext" ${spread[1] >= pages - 1 ? "disabled" : ""}>›</button></div>
     <p class="bcount">Pages ${spread[0]+1}–${Math.min(spread[1]+1, pages)} sur ${pages}</p>`
     : `<p class="empty box">Rien ici pour l'instant.</p>`;
   bindTilt($("#binder"));
-  const turn = d => { const sp = $("#spread"); sp.classList.add(d > 0 ? "turnR" : "turnL"); setTimeout(() => { STATE.binPage = spread[0] + d*2; drawBinder(); }, 220); };
+  const turn = d => { const sp = $("#spread"); sp.classList.add(d > 0 ? "turnR" : "turnL"); setTimeout(() => { STATE.binPage = first + d*2; drawBinder(); $("#binder .spread").classList.add(d > 0 ? "inR" : "inL"); }, 230); };
   if($("#bPrev")) $("#bPrev").onclick = () => turn(-1);
   if($("#bNext")) $("#bNext").onclick = () => turn(1);
 }
 function pocket(b){
-  const n = Object.keys(b.have).length, best = [...RAR_ORDER].reverse().find(r => b.have[r]);
-  const nextTxt = `prochain booster dans ${fmtMin(b.next_drop)} de jeu`;
-  return `<div class="pocket ${n === 4 ? "full" : n ? "" : "empty"}" onclick="cardDetail(${b.card.game_id})" title="${esc(b.card.name)}">
-    ${best ? cardHTML(b.card, best, {count: b.have[best]}) : `<div class="pk-empty">${b.card.cover ? `<img src="${esc(b.card.cover)}" alt="" onerror="this.remove()">` : ""}<b>${esc(b.card.name)}</b></div>`}
-    <div class="pk-info"><div class="alb-dots">${RAR_ORDER.map(r => `<i style="--c:${RAR[r].c}" class="${b.have[r] ? "on" : ""}"></i>`).join("")}</div>
-      ${b.packs ? `<span class="pk-pack" onclick="event.stopPropagation();openBoosterFlow(${b.card.game_id})">🎁 ${b.packs} booster${b.packs>1?"s":""} à ouvrir</span>` : ""}
-      <span>${n === 4 ? "✓ Set complet" : `${n}/4 · ${nextTxt}`}</span></div>
-    ${n === 4 ? `<span class="pk-ribbon">SET COMPLET</span>` : ""}</div>`;
+  const pct = b.total ? Math.round(100 * b.have / b.total) : 0;
+  return `<div class="pocket ${b.complete ? "full" : b.have ? "" : "empty"}" onclick="cardDetail(${b.game_id})" title="${esc(b.game)}">
+    ${b.best ? cardHTML(b.best) : `<div class="pk-empty">${b.cover ? `<img src="${esc(b.cover)}" alt="" onerror="this.remove()">` : ""}<b>${esc(b.game)}</b></div>`}
+    <div class="pk-info">
+      <div class="pk-bar"><i style="width:${pct}%"></i></div>
+      <span class="pk-n">${b.built ? `${b.have}/${b.total} cartes` : "set en préparation…"}</span>
+      ${b.packs ? `<span class="pk-pack" onclick="event.stopPropagation();openBoosterFlow(${b.game_id})">🎁 ${b.packs} booster${b.packs>1?"s":""}</span>` : `<span class="pk-next">prochain booster : ${fmtMin(b.next_drop)} de jeu</span>`}
+    </div>
+    ${b.complete ? `<span class="pk-ribbon">SET COMPLET</span>` : ""}</div>`;
 }
-function setCardsDot(n){ const b = document.querySelector('#nav [data-p="cartes"]'); if(b) b.classList.toggle("notif", n > 0); }
-
 async function cardDetail(gid){
-  const st = await api("GET","/api/cards");
-  const b = st.binder.find(x => x.card.game_id === gid);
-  if(!b) return;
-  const card = b.card, have = b.have;
-  modal(`<div class="box-in"><h2 style="margin-top:0">${esc(card.name)}</h2>
-    <p style="color:var(--muted);margin:0 0 18px">Set ${Object.keys(have).length}/4 · ${b.drops} booster${b.drops>1?"s":""} gagné${b.drops>1?"s":""} en jouant · prochain dans <b style="color:var(--text)">${fmtMin(b.next_drop)}</b> de jeu · ✨ ${st.dust.toLocaleString("fr-FR")} poussières</p>
-    ${b.packs ? `<div class="row" style="margin:-6px 0 16px"><button class="btn primary" onclick="openBoosterFlow(${gid})">🎁 Ouvrir un booster de ce jeu (${b.packs})</button></div>` : ""}
-    <div class="variants">${RAR_ORDER.map(r => `<div class="var">
-      ${have[r] ? cardHTML(card, r, {count: have[r]}) : `<div class="gcard ghost" style="--rc:${RAR[r].c}"><div class="gc-in"><span>${RAR[r].l}</span><small>manquante</small></div></div>`}
-      ${have[r] ? (have[r] > 1 ? `<button class="btn small ghost" onclick="recycleOne(${gid},'${r}')">♻ Recycler ${have[r]-1} (+${(have[r]-1)*st.dust_value[r]} ✨)</button>` : `<small class="var-ok">✓ obtenue</small>`)
-        : `<button class="btn small ${st.dust >= st.craft_cost[r] ? "primary" : ""}" ${st.dust >= st.craft_cost[r] ? "" : "disabled"} onclick="craftOne(${gid},'${r}')">Fabriquer · ${st.craft_cost[r]} ✨</button>`}
-    </div>`).join("")}</div>
-    <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="closeModal();openGame(${gid})">Voir la fiche du jeu</button></div></div>`);
-  bindTilt($("#box"));
+  const st = await api("GET","/api/cards"); STATE.cards = st;
+  const b = st.binder.find(x => x.game_id === gid); if(!b) return;
+  STATE.cdKind = "all";
+  const kinds = [...new Set(b.cards.map(c => c.kind))];
+  const draw = () => {
+    const list = b.cards.filter(c => STATE.cdKind === "all" || c.kind === STATE.cdKind).sort((x,y) => RAR_ORDER.indexOf(y.rarity) - RAR_ORDER.indexOf(x.rarity));
+    $("#setGrid").innerHTML = list.map(c => `<div class="var">
+      ${c.count ? cardHTML(c) : ghostCard(c)}
+      ${c.count ? (c.count > 1 ? `<button class="btn small ghost" onclick="recycleOne(${c.def_id},${gid})">♻ ${c.count-1} doublon${c.count>2?"s":""} · +${(c.count-1)*st.dust_value[c.rarity]} ✨</button>` : `<small class="var-ok">✓ obtenue</small>`)
+        : `<button class="btn small ${st.dust >= st.craft_cost[c.rarity] ? "primary" : ""}" ${st.dust >= st.craft_cost[c.rarity] ? "" : "disabled"} onclick="craftOne(${c.def_id},${gid})">🔨 ${st.craft_cost[c.rarity]} ✨</button>`}
+      ${c.source_url ? `<a class="var-src" href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source)} ↗</a>` : ""}</div>`).join("");
+    bindTilt($("#setGrid"));
+    document.querySelectorAll("#cdK button").forEach(x => x.classList.toggle("on", x.dataset.k === STATE.cdKind));
+  };
+  modal(`<div class="box-in">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;padding-right:48px">
+      <div><h2 style="margin:0">${esc(b.game)}</h2>
+        <p style="color:var(--muted);margin:6px 0 0">Set ${b.have}/${b.total} · ${b.drops} booster${b.drops>1?"s":""} gagné${b.drops>1?"s":""} en jouant · prochain dans <b style="color:var(--text)">${fmtMin(b.next_drop)}</b> de jeu · ✨ ${st.dust.toLocaleString("fr-FR")}</p></div>
+      ${b.packs ? `<button class="btn primary" onclick="openBoosterFlow(${gid})">🎁 Ouvrir (${b.packs})</button>` : ""}
+    </div>
+    <div class="achbar" style="margin:14px 0 16px"><i style="width:${b.total ? 100*b.have/b.total : 0}%"></i></div>
+    <div class="seg" id="cdK" style="display:inline-flex;margin-bottom:16px"><button data-k="all">Toutes</button>${kinds.map(k => `<button data-k="${k}">${KIND_ICON[k] || ""} ${esc(st.kinds[k] || k)}</button>`).join("")}</div>
+    <div class="setgrid" id="setGrid"></div>
+    <div class="setfoot">
+      <span>${b.wiki ? `Cartes tirées du wiki communautaire <b>${esc(b.wiki)}</b> (images © leurs auteurs, usage perso).` : "Pas de wiki trouvé : cartes faites avec les captures d'écran et les succès du jeu."}</span>
+      <span class="row" style="gap:6px"><input class="input" id="wikiU" placeholder="Adresse du wiki (ex. https://hades.fandom.com)" style="width:290px;padding:6px 10px">
+      <button class="btn small" id="wikiB">↻ Refaire le set</button></span>
+    </div></div>`);
+  draw();
+  document.querySelectorAll("#cdK button").forEach(x => x.onclick = () => { STATE.cdKind = x.dataset.k; draw(); });
+  $("#wikiB").onclick = async () => { const u = $("#wikiU").value.trim();
+    try{ if(u) await api("PATCH",`/api/games/${gid}`,{wiki_url:u}); $("#wikiB").disabled = true; $("#wikiB").textContent = "Préparation…";
+      await api("POST",`/api/cards/rebuild/${gid}`); toast("Set refait"); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); $("#wikiB").disabled = false; } };
   STATE.afterClose = () => { if(STATE.page === "cartes") renderCards(); };
 }
-async function recycleOne(gid, r){ try{ const x = await api("POST","/api/cards/recycle",{game_id:gid, rarity:r}); toast(`✨ +${x.dust_gained} poussières`); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); } }
-async function craftOne(gid, r){ try{ await api("POST","/api/cards/craft",{game_id:gid, rarity:r}); toast(`🃏 Carte ${RAR[r].l.toLowerCase()} fabriquée !`); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); } }
+async function recycleOne(did, gid){ try{ const x = await api("POST","/api/cards/recycle",{def_id:did}); toast(`✨ +${x.dust_gained} poussières`); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); } }
+async function craftOne(did, gid){ try{ await api("POST","/api/cards/craft",{def_id:did}); toast("🔨 Carte fabriquée !"); STATE.afterClose = null; cardDetail(gid); }catch(e){ fail(e); } }
+function setCardsDot(n){ const b = document.querySelector('#nav [data-p="cartes"]'); if(b) b.classList.toggle("notif", n > 0); }
 
 async function openBoosterFlow(gid){
   const st = await api("GET","/api/cards");
-  const gp = gid ? st.game_packs.find(x => x.card.game_id === gid) : null;
+  const gp = gid ? st.game_packs.find(x => x.game_id === gid) : null;
   const left = gid ? (gp ? gp.count : 0) : st.available;
   if(!left) return toast("Plus de booster pour l'instant.", true);
-  modal(`<div class="opening"><div class="op-stage" id="opStage">${packHTML(left, gp ? gp.card : null)}<p class="op-hint">Clique sur le booster pour l'ouvrir</p></div></div>`);
+  modal(`<div class="opening"><div class="op-stage" id="opStage">${packHTML(left, gp)}<p class="op-hint">Clique sur le booster pour l'ouvrir</p></div></div>`);
   $("#box").classList.add("transparent");
   bindTilt($("#box"));
   const pack = $("#opStage .pack");
@@ -1173,16 +1303,17 @@ async function openBoosterFlow(gid){
   pack.onclick = async () => {
     if(busy) return; busy = true;
     pack.classList.add("shake");
+    $("#opStage .op-hint").textContent = gid ? "Préparation des cartes du jeu…" : "…";
     let r; try{ r = await api("POST","/api/cards/open", gid ? {game_id: gid} : {}); }catch(e){ closeModal(); return fail(e); }
-    await new Promise(ok => setTimeout(ok, 750));
+    await new Promise(ok => setTimeout(ok, 650));
     pack.classList.add("burst");
     await new Promise(ok => setTimeout(ok, 380));
     const best = r.cards[r.cards.length - 1].rarity;
     $("#opStage").innerHTML = `<div class="op-cards">${r.cards.map((c,i) => `<div class="flip" style="--i:${i}" data-r="${c.rarity}">
-        <div class="flip-in"><div class="flip-back" style="--rc:${RAR[c.rarity].c}"><i>G</i></div><div class="flip-front">${cardHTML(c.card, c.rarity)}${c.new ? `<span class="newb">NOUVEAU</span>` : ""}</div></div></div>`).join("")}</div>
+        <div class="flip-in"><div class="flip-back" style="--rc:${RAR[c.rarity].c}"><i>G</i></div><div class="flip-front">${cardHTML(c)}${c.new ? `<span class="newb">NOUVEAU</span>` : ""}</div></div></div>`).join("")}</div>
       <p class="op-hint" id="opHint">Retourne tes cartes ${best === "legendaire" ? "… quelque chose brille 👀" : best === "epique" ? "… ça sent l'épique" : ""}</p>
       <div class="row op-actions"><button class="btn" id="revAll">Tout révéler</button>
-        ${r.available ? `<button class="btn primary hidden" id="again">🎁 Ouvrir un autre (${r.available})</button>` : ""}<button class="btn ghost hidden" id="done">Ranger dans l'album</button></div>`;
+        ${r.available ? `<button class="btn primary hidden" id="again">🎁 Ouvrir un autre (${r.available})</button>` : ""}<button class="btn ghost hidden" id="done">Ranger dans le classeur</button></div>`;
     bindTilt($("#opStage"));
     const flips = [...document.querySelectorAll(".flip")];
     const check = () => { if(flips.every(f => f.classList.contains("on"))){ $("#revAll").classList.add("hidden"); $("#done").classList.remove("hidden"); $("#again")?.classList.remove("hidden"); } };
@@ -1192,9 +1323,29 @@ async function openBoosterFlow(gid){
     $("#done").onclick = () => closeModal();
     if($("#again")) $("#again").onclick = () => { STATE.afterClose = null; openBoosterFlow(gid); };
   };
-  STATE.afterClose = () => { $("#box").classList.remove("transparent"); if(STATE.page === "cartes") renderCards(); else checkCards(); };
+  STATE.afterClose = () => { $("#box").classList.remove("transparent"); if(STATE.page === "cartes") renderCards(); else checkCards(); checkBadges(); };
 }
-const checkCards = () => api("GET","/api/cards").then(st => { if(STATE.page !== "cartes") setCardsDot(st.available + st.game_packs_total); }).catch(() => {});
+const checkCards = () => api("GET","/api/cards/summary").then(st => { if(STATE.page !== "cartes") setCardsDot(st.available + st.game_packs_total); }).catch(() => {});
+
+/* ======================================================= notification « nouveau badge » */
+async function checkBadges(){
+  try{
+    const p = await api("GET","/api/profile");
+    const got = p.badges.filter(b => b.got).map(b => b.id);
+    let seen = null; try{ seen = JSON.parse(localStorage.getItem("gl_badges") || "null"); }catch(e){}
+    localStorage.setItem("gl_badges", JSON.stringify(got));
+    if(!seen) return;  // premier lancement : pas de pluie de notifications
+    const fresh = p.badges.filter(b => b.got && !seen.includes(b.id));
+    fresh.slice(0, 3).forEach((b,i) => setTimeout(() => badgeToast(b), i * 2600));
+  }catch(e){}
+}
+function badgeToast(b){
+  const d = document.createElement("div"); d.className = `btoast ${b.tier}`;
+  d.innerHTML = `<div class="bt-med">${medal(b)}</div><div><small>${b.secret ? "Badge secret débloqué !" : "Nouveau badge !"}</small><b>${esc(b.title)}</b><span>${esc(b.desc)}</span></div>`;
+  d.onclick = () => { d.remove(); go("profil"); };
+  d.style.top = `${84 + document.querySelectorAll(".btoast").length * 98}px`;
+  document.body.appendChild(d); setTimeout(() => d.classList.add("out"), 5200); setTimeout(() => d.remove(), 5900);
+}
 
 /* ======================================================= PROFIL */
 const ACCENTS = {orange:["#ff6a3d","#ffb03b"], violet:["#8b5cf6","#e879f9"], bleu:["#3b82f6","#22d3ee"], vert:["#10b981","#a3e635"],
@@ -1365,6 +1516,7 @@ function sortBadges(list){
 }
 function medal(b, size=""){ return `<div class="mwrap"><div class="medal ${b.tier} ${b.got ? "got" : ""} ${size}"><i>${b.icon}</i></div>${b.got ? "" : `<em class="mlock">🔒</em>`}</div>`; }
 function badgeCard(b){
+  if(b.secret && !b.got) return `<div class="badge-c secret" title="Badge secret"><div class="mwrap"><div class="medal secretm"><i>❔</i></div></div><b>Badge secret</b><small>Continue de jouer pour le découvrir…</small></div>`;
   const pct = Math.round(100 * b.current / b.target);
   return `<div class="badge-c ${b.got ? "got" : ""} ${b.tier}" title="${esc(b.desc)}">${medal(b)}
     <b>${esc(b.title)}</b><small>${esc(b.desc)}</small>
@@ -2198,13 +2350,21 @@ function stopPresence(){
 function presenceEnabled(){ try{ return localStorage.getItem("gl_presence") !== "0"; }catch(e){ return true; } }
 if(presenceEnabled()) startPresence();
 
+const BOOT_T0 = performance.now();
+async function endBoot(){
+  const wait = Math.max(0, 1150 - (performance.now() - BOOT_T0));
+  await new Promise(r => setTimeout(r, REDUCED ? 0 : wait));
+  document.body.classList.remove("booting"); document.body.classList.add("booted");
+  setTimeout(() => $("#splash")?.remove(), 900);
+}
 STATE.page = (location.hash.slice(1) || "accueil");
 api("GET","/api/profile").then(p => applyAccent(p.extra && p.extra.accent)).catch(() => {});
 const checkNews = () => api("GET","/api/news?kind=official&limit=40").then(r => { if(STATE.page !== "actus") setNewsDot(r.unread); }).catch(() => {});
 checkNews(); setInterval(checkNews, 15 * 60000);
 checkCards(); setInterval(checkCards, 10 * 60000);
+setTimeout(checkBadges, 4000); setInterval(checkBadges, 2 * 60000);
 loadGames().catch(() => {});
-render(); pollLive();
+render().finally(endBoot); setTimeout(() => document.body.classList.contains("booting") && endBoot(), 6000); pollLive();
 api("GET","/api/games").then(g => { if(!g.length){ toast("Premier lancement : je scanne tes jeux installés…"); scanPC(null); } });
 </script>
 </body>

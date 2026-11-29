@@ -1,0 +1,1200 @@
+#!/usr/bin/env python3
+"""
+gameLauncher — ta ludothèque perso façon Backloggd, 100 % en local.
+
+- Base de données SQLite (gamelauncher.db) : jeux, notes, statuts, sessions
+- Jaquettes téléchargées et rangées dans le dossier covers/
+- Scan des jeux installés (Steam, Epic) + import de ta bibliothèque Steam
+- Chrono automatique : une session démarre quand un jeu installé tourne
+- Recherche dans un catalogue de jeux (Steam sans clé, RAWG avec clé gratuite pour les consoles)
+
+Lancer :  python gamelauncher.py   (ou double-clic sur gameLauncher.exe)
+Uniquement la bibliothèque standard de Python ; psutil est utilisé s'il est installé.
+"""
+import glob
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+import webbrowser
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+try:
+    import psutil  # optionnel, plus rapide pour lister les programmes lancés
+except ImportError:
+    psutil = None
+
+BASE = Path(__file__).resolve().parent
+DB_PATH = BASE / "gamelauncher.db"
+COVERS = BASE / "covers"
+INDEX_HTML = BASE / "index.html"
+PORT = int(os.environ.get("GAMELAUNCHER_PORT", "8765"))
+POLL_SECONDS = 15          # fréquence de vérification des jeux lancés
+MIN_SESSION_MIN = 2        # une session plus courte est ignorée
+
+STATUSES = ["backlog", "en_cours", "joue", "termine", "complete", "pause", "abandonne", "wishlist"]
+PLATFORMS = ["PC", "PS5", "PS4", "Switch", "Xbox", "Mobile", "Rétro", "Autre"]
+
+# Outils Steam qui ne sont pas des jeux
+IGNORED_APPIDS = {228980, 1070560, 1391110, 1628350, 1493710, 961940, 1161040, 1580130,
+                  2180100, 250820, 1826330, 1887720, 2348590}
+IGNORED_NAME_RE = re.compile(r"(Redistributable|Proton|Steam Linux Runtime|Steamworks|SteamVR|"
+                             r"Dedicated Server|\bSDK\b|Soundtrack)", re.I)
+
+# ---------------------------------------------------------------- base de données
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS games(
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  platform      TEXT NOT NULL DEFAULT 'PC',
+  source        TEXT NOT NULL DEFAULT 'manuel',   -- steam, epic, manuel
+  steam_appid   INTEGER,
+  epic_id       TEXT,
+  rawg_id       INTEGER,
+  install_dir   TEXT,
+  installed     INTEGER NOT NULL DEFAULT 0,
+  status        TEXT NOT NULL DEFAULT 'backlog',
+  rating        REAL,                              -- 0.5 à 5
+  review        TEXT NOT NULL DEFAULT '',
+  favorite      INTEGER NOT NULL DEFAULT 0,
+  cover_url     TEXT,                              -- adresse d'origine
+  cover_file    TEXT,                              -- fichier local dans covers/
+  release_year  INTEGER,
+  steam_minutes INTEGER NOT NULL DEFAULT 0,
+  added_at      TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions(
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  game_id  INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  start    TEXT NOT NULL,
+  end      TEXT NOT NULL,
+  minutes  INTEGER NOT NULL DEFAULT 0,
+  source   TEXT NOT NULL DEFAULT 'manuel',          -- auto ou manuel
+  note     TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_game ON sessions(game_id);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS lists(
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  ranked      INTEGER NOT NULL DEFAULT 0,          -- liste classée (1, 2, 3…)
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS list_items(
+  list_id  INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
+  game_id  INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(list_id, game_id)
+);
+"""
+
+# colonnes ajoutées après coup (les anciennes bases sont mises à jour toutes seules)
+MIGRATIONS = {"games": {"finished_at": "TEXT", "reviewed_at": "TEXT", "hero_file": "TEXT", "hero_url": "TEXT"}}
+
+
+@contextmanager
+def conn():
+    con = sqlite3.connect(DB_PATH, timeout=15)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys=ON")
+    try:
+        yield con
+        con.commit()
+    finally:
+        con.close()
+
+
+def now():
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def init_db():
+    COVERS.mkdir(exist_ok=True)
+    old = BASE / "ludolog.db"  # ancienne version de l'appli : on garde tes données
+    if old.exists() and not DB_PATH.exists():
+        old.rename(DB_PATH)
+    with conn() as con:
+        con.executescript(SCHEMA)
+        for table, cols in MIGRATIONS.items():
+            have = {r["name"] for r in con.execute(f"PRAGMA table_info({table})")}
+            for col, typ in cols.items():
+                if col not in have:
+                    con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+
+
+def get_setting(key, default=""):
+    with conn() as con:
+        r = con.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return r["value"] if r and r["value"] is not None else default
+
+
+def set_setting(key, value):
+    with conn() as con:
+        con.execute("INSERT INTO settings(key,value) VALUES(?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
+
+
+def game_row(r):
+    g = dict(r)
+    g["cover"] = f"/covers/{g['cover_file']}" if g.get("cover_file") else None
+    g["hero"] = f"/covers/{g['hero_file']}" if g.get("hero_file") else None
+    return g
+
+
+def list_games():
+    with conn() as con:
+        rows = con.execute("""
+            SELECT g.*, COALESCE(SUM(s.minutes),0) AS tracked_minutes,
+                   COUNT(s.id) AS session_count, MAX(s.start) AS last_played
+            FROM games g LEFT JOIN sessions s ON s.game_id = g.id
+            GROUP BY g.id ORDER BY g.name COLLATE NOCASE""").fetchall()
+    return [game_row(r) for r in rows]
+
+
+def get_game(gid):
+    with conn() as con:
+        r = con.execute("""
+            SELECT g.*, COALESCE(SUM(s.minutes),0) AS tracked_minutes,
+                   COUNT(s.id) AS session_count, MAX(s.start) AS last_played
+            FROM games g LEFT JOIN sessions s ON s.game_id = g.id
+            WHERE g.id=? GROUP BY g.id""", (gid,)).fetchone()
+    return game_row(r) if r else None
+
+
+# ---------------------------------------------------------------- réseau & jaquettes
+
+def http_get(url, timeout=15):
+    req = urllib.request.Request(url, headers={"User-Agent": "gameLauncher/1.0 (+local)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def http_json(url, timeout=15):
+    return json.loads(http_get(url, timeout).decode("utf-8"))
+
+
+def steam_cover_candidates(appid):
+    return [
+        f"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{appid}/library_600x900_2x.jpg",
+        f"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{appid}/library_600x900.jpg",
+        f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/library_600x900.jpg",
+        f"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
+        f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg",
+    ]
+
+
+def steam_hero_candidates(appid):
+    return [
+        f"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{appid}/library_hero.jpg",
+        f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/library_hero.jpg",
+        f"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{appid}/page_bg_generated_v6b.jpg",
+        f"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/{appid}/capsule_616x353.jpg",
+        f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg",
+    ]
+
+
+def download_image(urls):
+    for url in urls:
+        if not url:
+            continue
+        try:
+            data = http_get(url, timeout=20)
+        except Exception:
+            continue
+        if len(data) < 2000:
+            continue
+        ext = ".png" if data[:8] == b"\x89PNG\r\n\x1a\n" else ".webp" if data[8:12] == b"WEBP" else ".jpg"
+        return url, data, ext
+    return None
+
+
+def download_hero(gid, urls):
+    """Grande affiche (bannière large) du jeu, enregistrée dans covers/<id>_hero.jpg."""
+    got = download_image(urls)
+    if not got:
+        with conn() as con:
+            con.execute("UPDATE games SET hero_url='none' WHERE id=? AND hero_file IS NULL", (gid,))
+        return None
+    url, data, ext = got
+    for old in COVERS.glob(f"{gid}_hero.*"):
+        old.unlink(missing_ok=True)
+    name = f"{gid}_hero{ext}"
+    (COVERS / name).write_bytes(data)
+    with conn() as con:
+        con.execute("UPDATE games SET hero_file=?, hero_url=?, updated_at=? WHERE id=?", (name, url, now(), gid))
+    return name
+
+
+def fetch_hero_for(gid):
+    g = get_game(gid)
+    if not g:
+        return None
+    urls = []
+    if g.get("steam_appid"):
+        urls += steam_hero_candidates(g["steam_appid"])
+    if g.get("hero_url") and g["hero_url"] != "none":
+        urls.insert(0, g["hero_url"])
+    if not urls and get_setting("rawg_key"):
+        try:
+            res = [r for r in catalog_search(g["name"], g["platform"]) if r.get("heroes")]
+            if res:
+                urls += res[0]["heroes"]
+        except Exception:
+            pass
+    if not urls and g.get("cover_url", "") and "steam" not in (g.get("cover_url") or "") and g["cover_url"] != "none":
+        urls.append(g["cover_url"])  # image paysage RAWG
+    return download_hero(gid, urls)
+
+
+def download_cover(gid, urls):
+    """Télécharge la première jaquette qui répond et l'enregistre dans covers/."""
+    for url in urls:
+        if not url:
+            continue
+        try:
+            data = http_get(url, timeout=20)
+        except Exception:
+            continue
+        if len(data) < 2000:  # image vide / erreur
+            continue
+        ext = ".png" if data[:8] == b"\x89PNG\r\n\x1a\n" else ".webp" if data[8:12] == b"WEBP" else ".jpg"
+        name = f"{gid}{ext}"
+        for old in COVERS.glob(f"{gid}.*"):
+            old.unlink(missing_ok=True)
+        (COVERS / name).write_bytes(data)  # jaquette verticale
+        with conn() as con:
+            con.execute("UPDATE games SET cover_file=?, cover_url=?, updated_at=? WHERE id=?",
+                        (name, url, now(), gid))
+        return name
+    return None
+
+
+def fetch_cover_for(gid):
+    g = get_game(gid)
+    if not g:
+        return None
+    urls = []
+    if g.get("cover_url") and not g.get("cover_file"):
+        urls.append(g["cover_url"])
+    if g.get("steam_appid"):
+        urls += steam_cover_candidates(g["steam_appid"])
+    if not urls:  # on cherche dans le catalogue par le nom
+        try:
+            res = catalog_search(g["name"], g["platform"])
+            if res:
+                best = res[0]
+                if best.get("steam_appid") and g["platform"] == "PC":
+                    with conn() as con:
+                        con.execute("UPDATE games SET steam_appid=COALESCE(steam_appid,?) WHERE id=?",
+                                    (best["steam_appid"], gid))
+                urls += best.get("covers", [])
+        except Exception:
+            pass
+    return download_cover(gid, urls)
+
+
+class CoverQueue(threading.Thread):
+    """Télécharge les jaquettes manquantes en arrière-plan."""
+    daemon = True
+
+    def __init__(self):
+        super().__init__()
+        self.event = threading.Event()
+        self.pending = 0
+
+    def run(self):
+        while True:
+            self.event.wait(60)
+            self.event.clear()
+            with conn() as con:
+                ids = [r["id"] for r in con.execute(
+                    "SELECT id FROM games WHERE cover_file IS NULL AND COALESCE(cover_url,'') != 'none' "
+                    "ORDER BY id").fetchall()]
+            self.pending = len(ids)
+            for gid in ids:
+                if not fetch_cover_for(gid):
+                    with conn() as con:  # on ne réessaie pas en boucle
+                        con.execute("UPDATE games SET cover_url='none' WHERE id=? AND cover_file IS NULL", (gid,))
+                self.pending -= 1
+            with conn() as con:
+                ids = [r["id"] for r in con.execute(
+                    "SELECT id FROM games WHERE hero_file IS NULL AND COALESCE(hero_url,'') != 'none' "
+                    "ORDER BY id").fetchall()]
+            self.pending += len(ids)
+            for gid in ids:
+                fetch_hero_for(gid)
+                self.pending -= 1
+            self.pending = 0
+
+
+covers_worker = CoverQueue()
+
+
+# ---------------------------------------------------------------- catalogue de jeux
+
+def catalog_search(q, platform="PC"):
+    """Cherche un jeu : RAWG si une clé est réglée (toutes plateformes), sinon le magasin Steam."""
+    results = []
+    key = get_setting("rawg_key")
+    if key:
+        try:
+            url = "https://api.rawg.io/api/games?" + urllib.parse.urlencode(
+                {"key": key, "search": q, "page_size": 12, "search_precise": "true"})
+            for it in http_json(url).get("results", []):
+                plats = [p["platform"]["name"] for p in (it.get("platforms") or [])]
+                results.append({
+                    "name": it["name"],
+                    "rawg_id": it["id"],
+                    "steam_appid": None,
+                    "year": int(it["released"][:4]) if it.get("released") else None,
+                    "platforms": plats,
+                    "thumb": it.get("background_image"),
+                    "covers": [it.get("background_image")] if it.get("background_image") else [],
+                    "heroes": [it.get("background_image")] if it.get("background_image") else [],
+                    "source": "RAWG",
+                })
+        except Exception as e:
+            print("RAWG indisponible :", e)
+    try:
+        url = "https://store.steampowered.com/api/storesearch/?" + urllib.parse.urlencode(
+            {"term": q, "l": "french", "cc": "FR"})
+        for it in http_json(url).get("items", [])[:10]:
+            results.append({
+                "name": it["name"],
+                "rawg_id": None,
+                "steam_appid": it["id"],
+                "year": None,
+                "platforms": ["PC (Steam)"],
+                "thumb": steam_cover_candidates(it["id"])[1],
+                "thumb_fallback": it.get("tiny_image"),
+                "covers": steam_cover_candidates(it["id"]),
+                "heroes": steam_hero_candidates(it["id"]),
+                "source": "Steam",
+            })
+    except Exception as e:
+        print("Recherche Steam indisponible :", e)
+    # Sur PC on préfère Steam (jaquettes verticales), sur console RAWG
+    if platform == "PC":
+        results.sort(key=lambda r: 0 if r["source"] == "Steam" else 1)
+    return results
+
+
+# ---------------------------------------------------------------- scan du PC
+
+def parse_vdf(text):
+    """Lit le format texte de Steam (libraryfolders.vdf, appmanifest_*.acf)."""
+    tokens = re.findall(r'"((?:\\.|[^"\\])*)"|([{}])', text)
+    stack, key = [{}], None
+    for s, brace in tokens:
+        if brace == "{":
+            d = {}
+            stack[-1][key] = d
+            stack.append(d)
+            key = None
+        elif brace == "}":
+            if len(stack) > 1:
+                stack.pop()
+            key = None
+        else:
+            s = s.replace("\\\\", "\\").replace('\\"', '"')
+            if key is None:
+                key = s.lower()
+            else:
+                stack[-1][key] = s
+                key = None
+    return stack[0]
+
+
+def steam_root():
+    cands = []
+    custom = get_setting("steam_path")
+    if custom:
+        cands.append(custom)
+    if sys.platform == "win32":
+        try:
+            import winreg
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam")
+            cands.append(winreg.QueryValueEx(k, "SteamPath")[0])
+        except OSError:
+            pass
+        cands += [r"C:\Program Files (x86)\Steam", r"C:\Program Files\Steam"]
+    elif sys.platform == "darwin":
+        cands.append(os.path.expanduser("~/Library/Application Support/Steam"))
+    else:
+        cands += [os.path.expanduser("~/.steam/steam"), os.path.expanduser("~/.local/share/Steam")]
+    for c in cands:
+        if c and os.path.isdir(os.path.join(c, "steamapps")):
+            return os.path.normpath(c)
+    return None
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        return f.read()
+
+
+def scan_steam():
+    root = steam_root()
+    if not root:
+        return [], "Steam introuvable (règle son dossier dans Réglages si besoin)"
+    libs = {root}
+    lf = os.path.join(root, "steamapps", "libraryfolders.vdf")
+    if os.path.isfile(lf):
+        data = parse_vdf(read_text(lf))
+        for v in data.get("libraryfolders", {}).values():
+            if isinstance(v, dict) and v.get("path"):
+                libs.add(os.path.normpath(v["path"]))
+            elif isinstance(v, str) and os.path.isdir(v):
+                libs.add(os.path.normpath(v))
+    found = []
+    for lib in libs:
+        for acf in glob.glob(os.path.join(lib, "steamapps", "appmanifest_*.acf")):
+            try:
+                st = parse_vdf(read_text(acf)).get("appstate", {})
+                appid = int(st.get("appid", 0) or 0)
+            except Exception:
+                continue
+            name = st.get("name", "").strip()
+            if not appid or not name or appid in IGNORED_APPIDS or IGNORED_NAME_RE.search(name):
+                continue
+            found.append({"name": name, "steam_appid": appid, "epic_id": None, "source": "steam",
+                          "install_dir": os.path.join(lib, "steamapps", "common", st.get("installdir", ""))})
+    return found, f"Steam : {len(found)} jeu(x) dans {len(libs)} bibliothèque(s)"
+
+
+def scan_epic():
+    folder = os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"),
+                          "Epic", "EpicGamesLauncher", "Data", "Manifests")
+    if not os.path.isdir(folder):
+        return [], "Epic : non installé"
+    found = []
+    for f in glob.glob(os.path.join(folder, "*.item")):
+        try:
+            j = json.loads(read_text(f))
+        except Exception:
+            continue
+        cats = j.get("AppCategories") or []
+        if cats and "games" not in cats:
+            continue
+        if j.get("DisplayName") and j.get("InstallLocation"):
+            found.append({"name": j["DisplayName"], "steam_appid": None, "epic_id": j.get("AppName"),
+                          "source": "epic", "install_dir": j["InstallLocation"]})
+    return found, f"Epic : {len(found)} jeu(x)"
+
+
+def save_scanned(items):
+    added = updated = 0
+    t = now()
+    with conn() as con:
+        for it in items:
+            row = None
+            if it["steam_appid"]:
+                row = con.execute("SELECT id FROM games WHERE platform='PC' AND steam_appid=?",
+                                  (it["steam_appid"],)).fetchone()
+            if not row and it["epic_id"]:
+                row = con.execute("SELECT id FROM games WHERE platform='PC' AND epic_id=?",
+                                  (it["epic_id"],)).fetchone()
+            if not row:
+                row = con.execute("SELECT id FROM games WHERE platform='PC' AND lower(name)=lower(?)",
+                                  (it["name"],)).fetchone()
+            if row:
+                con.execute("""UPDATE games SET install_dir=?, installed=1,
+                               steam_appid=COALESCE(steam_appid,?), epic_id=COALESCE(epic_id,?),
+                               updated_at=? WHERE id=?""",
+                            (it["install_dir"], it["steam_appid"], it["epic_id"], t, row["id"]))
+                updated += 1
+            else:
+                con.execute("""INSERT INTO games(name,platform,source,steam_appid,epic_id,install_dir,
+                               installed,status,added_at,updated_at) VALUES(?,?,?,?,?,?,1,'backlog',?,?)""",
+                            (it["name"], "PC", it["source"], it["steam_appid"], it["epic_id"],
+                             it["install_dir"], t, t))
+                added += 1
+        # les jeux désinstallés ne sont plus marqués « installé »
+        for r in con.execute("SELECT id, install_dir FROM games WHERE install_dir IS NOT NULL").fetchall():
+            con.execute("UPDATE games SET installed=? WHERE id=?",
+                        (1 if r["install_dir"] and os.path.isdir(r["install_dir"]) else 0, r["id"]))
+    covers_worker.event.set()
+    return added, updated
+
+
+def scan_pc():
+    s_items, s_msg = scan_steam()
+    e_items, e_msg = scan_epic()
+    added, updated = save_scanned(s_items + e_items)
+    return {"added": added, "updated": updated, "details": [s_msg, e_msg]}
+
+
+# ---------------------------------------------------------------- compte Steam
+
+def resolve_steamid(key, sid):
+    sid = sid.strip().rstrip("/")
+    m = re.search(r"/profiles/(\d{17})", sid)
+    if m:
+        return m.group(1)
+    if re.fullmatch(r"\d{17}", sid):
+        return sid
+    m = re.search(r"/id/([^/]+)", sid)
+    vanity = m.group(1) if m else sid
+    data = http_json("https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?" +
+                     urllib.parse.urlencode({"key": key, "vanityurl": vanity}))
+    r = data.get("response", {})
+    if r.get("success") != 1:
+        raise ValueError("Profil Steam introuvable. Colle l'adresse de ton profil Steam.")
+    return r["steamid"]
+
+
+def steam_import():
+    key, sid = get_setting("steam_api_key").strip(), get_setting("steam_id").strip()
+    if not key or not sid:
+        raise ValueError("Renseigne ta clé API Steam et ton profil Steam dans Réglages.")
+    sid = resolve_steamid(key, sid)
+    set_setting("steam_id", sid)
+    data = http_json("https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?" +
+                     urllib.parse.urlencode({"key": key, "steamid": sid, "include_appinfo": 1,
+                                             "include_played_free_games": 1, "format": "json"}), 30)
+    games = data.get("response", {}).get("games", [])
+    if not games:
+        raise ValueError("Aucun jeu reçu : mets « Détails du jeu » en Public dans la confidentialité "
+                         "de ton profil Steam, puis réessaie.")
+    added = updated = 0
+    t = now()
+    with conn() as con:
+        for g in games:
+            appid, name, mins = g["appid"], g.get("name", f"App {g['appid']}"), g.get("playtime_forever", 0)
+            if appid in IGNORED_APPIDS or IGNORED_NAME_RE.search(name):
+                continue
+            row = con.execute("SELECT id, status FROM games WHERE platform='PC' AND steam_appid=?",
+                              (appid,)).fetchone()
+            if row:
+                con.execute("UPDATE games SET steam_minutes=?, updated_at=? WHERE id=?", (mins, t, row["id"]))
+                if mins > 0 and row["status"] == "backlog":
+                    con.execute("UPDATE games SET status='joue' WHERE id=?", (row["id"],))
+                updated += 1
+            else:
+                con.execute("""INSERT INTO games(name,platform,source,steam_appid,status,steam_minutes,
+                               added_at,updated_at) VALUES(?,?,?,?,?,?,?,?)""",
+                            (name, "PC", "steam", appid, "joue" if mins > 0 else "backlog", mins, t, t))
+                added += 1
+    covers_worker.event.set()
+    return {"added": added, "updated": updated, "total": len(games)}
+
+
+# ---------------------------------------------------------------- chrono automatique
+
+def running_exe_paths():
+    paths = set()
+    if psutil:
+        for p in psutil.process_iter(["exe"]):
+            try:
+                e = p.info.get("exe")
+            except Exception:
+                continue
+            if e:
+                paths.add(os.path.normcase(os.path.normpath(e)))
+    elif sys.platform == "win32":
+        try:
+            out = subprocess.run(
+                ["powershell", "-NoProfile", "-Command",
+                 "Get-Process | Where-Object {$_.Path} | Select-Object -ExpandProperty Path"],
+                capture_output=True, text=True, timeout=20, creationflags=0x08000000).stdout
+            paths = {os.path.normcase(os.path.normpath(l.strip())) for l in out.splitlines() if l.strip()}
+        except Exception:
+            pass
+    else:
+        for exe in glob.glob("/proc/[0-9]*/exe"):
+            try:
+                paths.add(os.path.normcase(os.readlink(exe)))
+            except OSError:
+                pass
+    return paths
+
+
+class Watcher(threading.Thread):
+    daemon = True
+
+    def __init__(self):
+        super().__init__()
+        self.active = {}   # game_id -> {"sid":…, "start": datetime, "name":…}
+        self.lock = threading.Lock()
+
+    def run(self):
+        with conn() as con:  # nettoyage des sessions trop courtes laissées par un arrêt brutal
+            con.execute("DELETE FROM sessions WHERE source='auto' AND minutes < ?", (MIN_SESSION_MIN,))
+        while True:
+            try:
+                self.tick()
+            except Exception as e:
+                print("Chrono : erreur", e)
+            time.sleep(POLL_SECONDS)
+
+    def tick(self):
+        with conn() as con:
+            games = con.execute("""SELECT id, name, install_dir, status FROM games
+                                   WHERE platform='PC' AND installed=1
+                                   AND COALESCE(install_dir,'') != ''""").fetchall()
+        exes = running_exe_paths() if games else set()
+        running = {}
+        for g in games:
+            d = os.path.normcase(os.path.normpath(g["install_dir"])) + os.sep
+            if any(p.startswith(d) for p in exes):
+                running[g["id"]] = g
+        t = datetime.now()
+        ts = t.isoformat(timespec="seconds")
+        with self.lock, conn() as con:
+            for gid, g in running.items():
+                if gid not in self.active:
+                    cur = con.execute("INSERT INTO sessions(game_id,start,end,minutes,source) "
+                                      "VALUES(?,?,?,0,'auto')", (gid, ts, ts))
+                    self.active[gid] = {"sid": cur.lastrowid, "start": t, "name": g["name"]}
+                    if g["status"] in ("backlog", "wishlist"):
+                        con.execute("UPDATE games SET status='en_cours' WHERE id=?", (gid,))
+                    print(f"▶ Session démarrée : {g['name']}")
+            for gid in list(self.active):
+                a = self.active[gid]
+                mins = int((t - a["start"]).total_seconds() // 60)
+                con.execute("UPDATE sessions SET end=?, minutes=? WHERE id=?", (ts, mins, a["sid"]))
+                if gid not in running:
+                    if mins < MIN_SESSION_MIN:
+                        con.execute("DELETE FROM sessions WHERE id=?", (a["sid"],))
+                    print(f"■ Session terminée : {a['name']} ({mins} min)")
+                    del self.active[gid]
+
+    def live(self):
+        with self.lock:
+            t = datetime.now()
+            return [{"game_id": gid, "name": a["name"], "start": a["start"].isoformat(timespec="seconds"),
+                     "minutes": int((t - a["start"]).total_seconds() // 60)} for gid, a in self.active.items()]
+
+
+watcher = Watcher()
+
+
+# ---------------------------------------------------------------- statistiques
+
+def stats():
+    with conn() as con:
+        q = lambda sql, *a: con.execute(sql, a).fetchall()
+        total = q("SELECT COALESCE(SUM(minutes),0) m, COUNT(*) n FROM sessions")[0]
+        by_status = {r["status"]: r["n"] for r in q("SELECT status, COUNT(*) n FROM games GROUP BY status")}
+        by_platform = {r["platform"]: r["n"] for r in q("SELECT platform, COUNT(*) n FROM games GROUP BY platform")}
+        ratings = {str(r["rating"]): r["n"] for r in q(
+            "SELECT rating, COUNT(*) n FROM games WHERE rating IS NOT NULL GROUP BY rating")}
+        avg = q("SELECT AVG(rating) a, COUNT(rating) n FROM games")[0]
+        since = (datetime.now().replace(day=1) - timedelta(days=330)).strftime("%Y-%m")
+        months = {r["m"]: r["mins"] for r in q(
+            "SELECT substr(start,1,7) m, SUM(minutes) mins FROM sessions WHERE substr(start,1,7) >= ? "
+            "GROUP BY m", since)}
+        top = [dict(r) for r in q("""SELECT g.id, g.name, SUM(s.minutes) mins FROM sessions s
+                                     JOIN games g ON g.id=s.game_id GROUP BY g.id ORDER BY mins DESC LIMIT 10""")]
+        top_steam = [dict(r) for r in q("SELECT id, name, steam_minutes mins FROM games WHERE steam_minutes>0 "
+                                        "ORDER BY steam_minutes DESC LIMIT 10")]
+        steam_total = q("SELECT COALESCE(SUM(steam_minutes),0) m FROM games")[0]["m"]
+        games_count = q("SELECT COUNT(*) n FROM games")[0]["n"]
+    # 12 derniers mois, même vides
+    labels, d = [], datetime.now().replace(day=1)
+    for _ in range(12):
+        labels.append(d.strftime("%Y-%m"))
+        d = (d - timedelta(days=1)).replace(day=1)
+    labels.reverse()
+    return {"tracked_minutes": total["m"], "sessions": total["n"], "games": games_count,
+            "by_status": by_status, "by_platform": by_platform, "ratings": ratings,
+            "avg_rating": round(avg["a"], 2) if avg["a"] else None, "rated": avg["n"],
+            "months": [{"month": m, "minutes": months.get(m, 0)} for m in labels],
+            "top": top, "top_steam": top_steam, "steam_minutes": steam_total}
+
+
+# ---------------------------------------------------------------- profil (façon Letterboxd)
+
+def avatar_url():
+    f = next(iter(sorted(BASE.glob("avatar.*"))), None)
+    return f"/avatar?v={int(f.stat().st_mtime)}" if f else None
+
+
+def profile():
+    year = str(datetime.now().year)
+    try:
+        fav_ids = json.loads(get_setting("favorites", "[]"))
+    except ValueError:
+        fav_ids = []
+    fav_ids = (fav_ids + [None] * 4)[:4]
+    favorites = [get_game(i) if i else None for i in fav_ids]
+    with conn() as con:
+        q = lambda sql, *a: con.execute(sql, a).fetchall()
+        one = lambda sql, *a: con.execute(sql, a).fetchone()[0]
+        counts = {
+            "games": one("SELECT COUNT(*) FROM games WHERE status != 'wishlist'"),
+            "this_year": one("""SELECT COUNT(DISTINCT id) FROM (
+                                  SELECT game_id id FROM sessions WHERE substr(start,1,4)=?
+                                  UNION SELECT id FROM games WHERE substr(COALESCE(finished_at,''),1,4)=?)""",
+                             year, year),
+            "finished": one("SELECT COUNT(*) FROM games WHERE status IN ('termine','complete')"),
+            "finished_year": one("SELECT COUNT(*) FROM games WHERE substr(COALESCE(finished_at,''),1,4)=?", year),
+            "hours": round((one("SELECT COALESCE(SUM(minutes),0) FROM sessions")
+                            + one("SELECT COALESCE(SUM(steam_minutes),0) FROM games")) / 60),
+            "reviews": one("SELECT COUNT(*) FROM games WHERE TRIM(review) != ''"),
+            "lists": one("SELECT COUNT(*) FROM lists"),
+            "backlog": one("SELECT COUNT(*) FROM games WHERE status='backlog'"),
+            "wishlist": one("SELECT COUNT(*) FROM games WHERE status='wishlist'"),
+        }
+        ratings = {str(r["rating"]): r["n"] for r in q(
+            "SELECT rating, COUNT(*) n FROM games WHERE rating IS NOT NULL GROUP BY rating")}
+        # activité récente : jeux joués récemment (une vignette par jeu, la plus récente)
+        recent = [game_row(r) for r in q("""
+            SELECT g.*, MAX(s.start) AS last_played, SUM(s.minutes) AS tracked_minutes
+            FROM sessions s JOIN games g ON g.id=s.game_id
+            GROUP BY g.id ORDER BY last_played DESC LIMIT 6""")]
+        reviews = [game_row(r) for r in q("""
+            SELECT * FROM games WHERE TRIM(review) != ''
+            ORDER BY COALESCE(reviewed_at, updated_at) DESC LIMIT 4""")]
+        diary = [dict(r) for r in q("""
+            SELECT s.id, s.start, s.minutes, s.source, s.note, g.id AS game_id, g.name, g.rating,
+                   g.cover_file, g.platform FROM sessions s JOIN games g ON g.id=s.game_id
+            ORDER BY s.start DESC LIMIT 8""")]
+        lists = list_summaries(con, limit=3)
+        playing = [game_row(r) for r in q("""
+            SELECT g.*, MAX(s.start) AS last_played, COALESCE(SUM(s.minutes),0) AS tracked_minutes
+            FROM games g LEFT JOIN sessions s ON s.game_id=g.id WHERE g.status='en_cours'
+            GROUP BY g.id ORDER BY last_played DESC LIMIT 8""")]
+    backdrop = None
+    bid = get_setting("backdrop_game")
+    if bid and bid.isdigit():
+        backdrop = get_game(int(bid))
+    if not backdrop or not backdrop.get("hero"):
+        for g in favorites + playing + recent:
+            if g and g.get("hero"):
+                backdrop = g
+                break
+    return {"playing": playing, "backdrop": backdrop if backdrop and backdrop.get("hero") else None,"username": get_setting("username", "Joueur"), "bio": get_setting("bio", ""),
+            "location": get_setting("location", ""), "avatar": avatar_url(),
+            "favorites": favorites, "counts": counts, "ratings": ratings,
+            "recent": recent, "reviews": reviews, "diary": diary, "lists": lists, "year": year}
+
+
+def list_summaries(con, limit=None):
+    rows = con.execute("""SELECT l.*, COUNT(li.game_id) AS count FROM lists l
+                          LEFT JOIN list_items li ON li.list_id=l.id
+                          GROUP BY l.id ORDER BY l.updated_at DESC""" + (f" LIMIT {int(limit)}" if limit else "")).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["covers"] = [f"/covers/{c['cover_file']}" if c["cover_file"] else None for c in con.execute(
+            """SELECT g.cover_file FROM list_items li JOIN games g ON g.id=li.game_id
+               WHERE li.list_id=? ORDER BY li.position LIMIT 5""", (r["id"],)).fetchall()]
+        d["names"] = [c["name"] for c in con.execute(
+            """SELECT g.name FROM list_items li JOIN games g ON g.id=li.game_id
+               WHERE li.list_id=? ORDER BY li.position LIMIT 5""", (r["id"],)).fetchall()]
+        out.append(d)
+    return out
+
+
+def get_list(lid):
+    with conn() as con:
+        l = con.execute("SELECT * FROM lists WHERE id=?", (lid,)).fetchone()
+        if not l:
+            raise ValueError("Liste introuvable")
+        items = [game_row(r) for r in con.execute(
+            """SELECT g.*, li.position FROM list_items li JOIN games g ON g.id=li.game_id
+               WHERE li.list_id=? ORDER BY li.position""", (lid,)).fetchall()]
+    return {**dict(l), "items": items}
+
+
+# ---------------------------------------------------------------- serveur web local
+
+EDITABLE = {"name", "platform", "status", "rating", "review", "favorite", "steam_appid",
+            "install_dir", "release_year"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "gameLauncher/1.0"
+
+    def log_message(self, *args):
+        pass  # console silencieuse
+
+    # -- réponses
+    def send_json(self, obj, code=200):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_file(self, path, ctype):
+        data = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache" if ctype.startswith("text/html") else "max-age=86400")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+
+    def guard(self, fn, *a):
+        try:
+            res = fn(*a)
+            if res is not None:
+                self.send_json(res)
+        except ValueError as e:
+            self.send_json({"error": str(e)}, 400)
+        except Exception as e:
+            print("Erreur :", repr(e))
+            self.send_json({"error": f"Erreur : {e}"}, 500)
+
+    # -- routes
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        p, qs = u.path, urllib.parse.parse_qs(u.query)
+        if p in ("/", "/index.html"):
+            return self.send_file(INDEX_HTML, "text/html; charset=utf-8")
+        if p.startswith("/covers/"):
+            f = COVERS / os.path.basename(p)
+            if f.is_file():
+                ext = f.suffix.lower()
+                return self.send_file(f, {"png": "image/png", "webp": "image/webp"}.get(ext[1:], "image/jpeg"))
+            self.send_response(404)
+            return self.end_headers()
+        if p == "/avatar":
+            f = next(iter(sorted(BASE.glob("avatar.*"))), None)
+            if f:
+                return self.send_file(f, {".png": "image/png", ".webp": "image/webp",
+                                          ".gif": "image/gif"}.get(f.suffix.lower(), "image/jpeg"))
+            self.send_response(404)
+            return self.end_headers()
+        if p == "/api/games":
+            return self.guard(list_games)
+        if p == "/api/profile":
+            return self.guard(profile)
+        if p == "/api/lists":
+            return self.guard(self.lists_all)
+        m = re.fullmatch(r"/api/lists/(\d+)", p)
+        if m:
+            return self.guard(get_list, int(m.group(1)))
+        m = re.fullmatch(r"/api/games/(\d+)", p)
+        if m:
+            return self.guard(lambda: get_game(int(m.group(1))) or {"error": "introuvable"})
+        m = re.fullmatch(r"/api/games/(\d+)/sessions", p)
+        if m:
+            return self.guard(self.game_sessions, int(m.group(1)))
+        if p == "/api/sessions":
+            return self.guard(self.all_sessions)
+        if p == "/api/search":
+            return self.guard(catalog_search, qs.get("q", [""])[0], qs.get("platform", ["PC"])[0])
+        if p == "/api/live":
+            return self.guard(lambda: {"live": watcher.live(), "covers_pending": covers_worker.pending})
+        if p == "/api/stats":
+            return self.guard(stats)
+        if p == "/api/settings":
+            return self.guard(lambda: {
+                "steam_api_key": get_setting("steam_api_key"), "steam_id": get_setting("steam_id"),
+                "steam_path": get_setting("steam_path"), "rawg_key": get_setting("rawg_key"),
+                "steam_detected": steam_root(), "psutil": bool(psutil), "db": str(DB_PATH),
+                "statuses": STATUSES, "platforms": PLATFORMS})
+        self.send_json({"error": "route inconnue"}, 404)
+
+    def do_POST(self):
+        p = urllib.parse.urlparse(self.path).path
+        if p == "/api/games":
+            return self.guard(self.add_game, self.body())
+        if p == "/api/scan":
+            return self.guard(scan_pc)
+        if p == "/api/steam/import":
+            return self.guard(steam_import)
+        if p == "/api/sessions":
+            return self.guard(self.add_session, self.body())
+        if p == "/api/settings":
+            return self.guard(self.save_settings, self.body())
+        if p == "/api/profile":
+            return self.guard(self.save_profile, self.body())
+        if p == "/api/profile/avatar":
+            return self.guard(self.save_avatar, self.body())
+        if p == "/api/lists":
+            return self.guard(self.create_list, self.body())
+        m = re.fullmatch(r"/api/lists/(\d+)/items", p)
+        if m:
+            return self.guard(self.list_add, int(m.group(1)), self.body())
+        m = re.fullmatch(r"/api/lists/(\d+)/order", p)
+        if m:
+            return self.guard(self.list_order, int(m.group(1)), self.body())
+        if p == "/api/covers/refresh":
+            return self.guard(self.refresh_missing_covers)
+        m = re.fullmatch(r"/api/games/(\d+)/cover", p)
+        if m:
+            return self.guard(self.set_cover, int(m.group(1)), self.body())
+        self.send_json({"error": "route inconnue"}, 404)
+
+    def do_PATCH(self):
+        p = urllib.parse.urlparse(self.path).path
+        m = re.fullmatch(r"/api/games/(\d+)", p)
+        if m:
+            return self.guard(self.update_game, int(m.group(1)), self.body())
+        m = re.fullmatch(r"/api/lists/(\d+)", p)
+        if m:
+            return self.guard(self.update_list, int(m.group(1)), self.body())
+        self.send_json({"error": "route inconnue"}, 404)
+
+    def do_DELETE(self):
+        p = urllib.parse.urlparse(self.path).path
+        m = re.fullmatch(r"/api/games/(\d+)", p)
+        if m:
+            return self.guard(self.delete_game, int(m.group(1)))
+        m = re.fullmatch(r"/api/sessions/(\d+)", p)
+        if m:
+            return self.guard(self.delete_session, int(m.group(1)))
+        m = re.fullmatch(r"/api/lists/(\d+)", p)
+        if m:
+            return self.guard(self.delete_list, int(m.group(1)))
+        m = re.fullmatch(r"/api/lists/(\d+)/items/(\d+)", p)
+        if m:
+            return self.guard(self.list_remove, int(m.group(1)), int(m.group(2)))
+        self.send_json({"error": "route inconnue"}, 404)
+
+    # -- actions
+    def game_sessions(self, gid):
+        with conn() as con:
+            return [dict(r) for r in con.execute(
+                "SELECT * FROM sessions WHERE game_id=? ORDER BY start DESC", (gid,)).fetchall()]
+
+    def all_sessions(self):
+        with conn() as con:
+            return [dict(r) for r in con.execute(
+                """SELECT s.*, g.name, g.cover_file, g.platform FROM sessions s
+                   JOIN games g ON g.id=s.game_id ORDER BY s.start DESC LIMIT 500""").fetchall()]
+
+    def add_game(self, b):
+        name = (b.get("name") or "").strip()
+        if not name:
+            raise ValueError("Donne un nom au jeu.")
+        platform = b.get("platform") if b.get("platform") in PLATFORMS else "PC"
+        status = b.get("status") if b.get("status") in STATUSES else "backlog"
+        t = now()
+        with conn() as con:
+            if b.get("steam_appid") and platform == "PC":
+                dup = con.execute("SELECT id FROM games WHERE platform='PC' AND steam_appid=?",
+                                  (b["steam_appid"],)).fetchone()
+                if dup:
+                    raise ValueError("Ce jeu est déjà dans ta ludothèque.")
+            cur = con.execute("""INSERT INTO games(name,platform,source,steam_appid,rawg_id,status,
+                                 release_year,added_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)""",
+                              (name, platform, "manuel", b.get("steam_appid"), b.get("rawg_id"), status,
+                               b.get("year"), t, t))
+            gid = cur.lastrowid
+        covers = [c for c in (b.get("covers") or []) if isinstance(c, str) and c.startswith("http")]
+        if covers:
+            download_cover(gid, covers)
+        else:
+            fetch_cover_for(gid)
+        heroes = [h for h in (b.get("heroes") or []) if isinstance(h, str) and h.startswith("http")]
+        if heroes:
+            download_hero(gid, heroes)
+        else:
+            covers_worker.event.set()
+        return get_game(gid)
+
+    def update_game(self, gid, b):
+        fields = {k: v for k, v in b.items() if k in EDITABLE}
+        if "status" in fields and fields["status"] not in STATUSES:
+            raise ValueError("Statut inconnu")
+        if "rating" in fields and fields["rating"] is not None:
+            r = float(fields["rating"])
+            if not 0.5 <= r <= 5:
+                raise ValueError("La note va de 0,5 à 5")
+            fields["rating"] = round(r * 2) / 2
+        if "install_dir" in fields:
+            d = (fields["install_dir"] or "").strip().strip('"')
+            fields["install_dir"] = d or None
+            fields["installed"] = 1 if d and os.path.isdir(d) else 0
+        if fields.get("status") in ("termine", "complete"):
+            old = get_game(gid)
+            if old and old["status"] not in ("termine", "complete"):
+                fields["finished_at"] = now()
+        if "review" in fields:
+            fields["reviewed_at"] = now() if (fields["review"] or "").strip() else None
+        if "finished_at" in b:
+            fields["finished_at"] = b["finished_at"] or None
+        if fields:
+            fields["updated_at"] = now()
+            cols = ", ".join(f"{k}=?" for k in fields)
+            with conn() as con:
+                con.execute(f"UPDATE games SET {cols} WHERE id=?", (*fields.values(), gid))
+        return get_game(gid)
+
+    def delete_game(self, gid):
+        with conn() as con:
+            con.execute("DELETE FROM games WHERE id=?", (gid,))
+        for f in list(COVERS.glob(f"{gid}.*")) + list(COVERS.glob(f"{gid}_hero.*")):
+            f.unlink(missing_ok=True)
+        return {"ok": True}
+
+    def set_cover(self, gid, b):
+        """Nouvelle jaquette : adresse d'image, appid Steam, ou recherche auto."""
+        if b.get("kind") == "hero":
+            urls = ([b["url"].strip()] if b.get("url") else []) + (b.get("heroes") or [])
+            if not urls or not download_hero(gid, urls):
+                raise ValueError("Impossible de récupérer cette image.")
+            return get_game(gid)
+        urls = []
+        if b.get("url"):
+            urls.append(b["url"].strip())
+        if b.get("covers"):
+            urls += b["covers"]
+        if b.get("steam_appid"):
+            urls += steam_cover_candidates(int(b["steam_appid"]))
+        name = download_cover(gid, urls) if urls else fetch_cover_for(gid)
+        if not name:
+            raise ValueError("Impossible de récupérer cette image.")
+        return get_game(gid)
+
+    def refresh_missing_covers(self):
+        with conn() as con:
+            con.execute("UPDATE games SET cover_url=NULL WHERE cover_url='none' AND cover_file IS NULL")
+            con.execute("UPDATE games SET hero_url=NULL WHERE hero_url='none' AND hero_file IS NULL")
+        covers_worker.event.set()
+        return {"ok": True}
+
+    def add_session(self, b):
+        gid = int(b.get("game_id") or 0)
+        minutes = int(b.get("minutes") or 0)
+        if not gid or minutes <= 0:
+            raise ValueError("Choisis un jeu et une durée.")
+        date = b.get("date") or datetime.now().strftime("%Y-%m-%d")
+        start = datetime.fromisoformat(f"{date}T{b.get('time') or '20:00'}")
+        end = start + timedelta(minutes=minutes)
+        with conn() as con:
+            con.execute("INSERT INTO sessions(game_id,start,end,minutes,source,note) VALUES(?,?,?,?,'manuel',?)",
+                        (gid, start.isoformat(timespec="seconds"), end.isoformat(timespec="seconds"),
+                         minutes, (b.get("note") or "").strip()))
+            con.execute("UPDATE games SET status='en_cours' WHERE id=? AND status IN ('backlog','wishlist')", (gid,))
+        return {"ok": True}
+
+    def delete_session(self, sid):
+        with conn() as con:
+            con.execute("DELETE FROM sessions WHERE id=?", (sid,))
+        return {"ok": True}
+
+    # -- profil
+    def save_profile(self, b):
+        for k in ("username", "bio", "location", "backdrop_game"):
+            if k in b:
+                set_setting(k, (b[k] or "").strip()[:2000])
+        if "favorites" in b:
+            ids = [int(i) if i else None for i in (b["favorites"] or [])][:4]
+            set_setting("favorites", json.dumps(ids))
+        return profile()
+
+    def save_avatar(self, b):
+        import base64
+        m = re.match(r"data:image/(png|jpe?g|webp|gif);base64,(.+)", b.get("data") or "", re.S)
+        if not m:
+            raise ValueError("Image non reconnue (PNG, JPG, WEBP ou GIF).")
+        data = base64.b64decode(m.group(2))
+        if len(data) > 8_000_000:
+            raise ValueError("Image trop lourde (8 Mo max).")
+        for old in BASE.glob("avatar.*"):
+            old.unlink(missing_ok=True)
+        ext = {"jpeg": "jpg"}.get(m.group(1), m.group(1))
+        (BASE / f"avatar.{ext}").write_bytes(data)
+        return {"avatar": avatar_url()}
+
+    # -- listes
+    def lists_all(self):
+        with conn() as con:
+            return list_summaries(con)
+
+    def create_list(self, b):
+        name = (b.get("name") or "").strip()
+        if not name:
+            raise ValueError("Donne un nom à ta liste.")
+        t = now()
+        with conn() as con:
+            cur = con.execute("INSERT INTO lists(name,description,ranked,created_at,updated_at) VALUES(?,?,?,?,?)",
+                              (name, (b.get("description") or "").strip(), 1 if b.get("ranked") else 0, t, t))
+            lid = cur.lastrowid
+            for i, gid in enumerate(b.get("game_ids") or []):
+                con.execute("INSERT OR IGNORE INTO list_items(list_id,game_id,position) VALUES(?,?,?)", (lid, gid, i))
+        return get_list(lid)
+
+    def update_list(self, lid, b):
+        fields = {k: b[k] for k in ("name", "description", "ranked") if k in b}
+        if "ranked" in fields:
+            fields["ranked"] = 1 if fields["ranked"] else 0
+        fields["updated_at"] = now()
+        with conn() as con:
+            con.execute(f"UPDATE lists SET {', '.join(f'{k}=?' for k in fields)} WHERE id=?", (*fields.values(), lid))
+        return get_list(lid)
+
+    def delete_list(self, lid):
+        with conn() as con:
+            con.execute("DELETE FROM lists WHERE id=?", (lid,))
+        return {"ok": True}
+
+    def list_add(self, lid, b):
+        gid = int(b.get("game_id") or 0)
+        with conn() as con:
+            pos = con.execute("SELECT COALESCE(MAX(position),-1)+1 FROM list_items WHERE list_id=?", (lid,)).fetchone()[0]
+            con.execute("INSERT OR IGNORE INTO list_items(list_id,game_id,position) VALUES(?,?,?)", (lid, gid, pos))
+            con.execute("UPDATE lists SET updated_at=? WHERE id=?", (now(), lid))
+        return get_list(lid)
+
+    def list_remove(self, lid, gid):
+        with conn() as con:
+            con.execute("DELETE FROM list_items WHERE list_id=? AND game_id=?", (lid, gid))
+        return get_list(lid)
+
+    def list_order(self, lid, b):
+        with conn() as con:
+            for i, gid in enumerate(b.get("game_ids") or []):
+                con.execute("UPDATE list_items SET position=? WHERE list_id=? AND game_id=?", (i, lid, gid))
+            con.execute("UPDATE lists SET updated_at=? WHERE id=?", (now(), lid))
+        return get_list(lid)
+
+    def save_settings(self, b):
+        for k in ("steam_api_key", "steam_id", "steam_path", "rawg_key"):
+            if k in b:
+                set_setting(k, (b[k] or "").strip())
+        return {"ok": True}
+
+
+def main():
+    init_db()
+    watcher.start()
+    covers_worker.start()
+    covers_worker.event.set()
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:
+        print(f"gameLauncher tourne déjà : http://127.0.0.1:{PORT}")
+        webbrowser.open(f"http://127.0.0.1:{PORT}")
+        return
+    url = f"http://127.0.0.1:{PORT}"
+    print("=" * 52)
+    print("  GAMELAUNCHER est lancé  →  " + url)
+    print("  Laisse cette fenêtre ouverte pour chronométrer")
+    print("  tes sessions. Ferme-la pour quitter.")
+    print("=" * 52)
+    if "--no-browser" not in sys.argv:
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nÀ plus !")
+
+
+if __name__ == "__main__":
+    main()

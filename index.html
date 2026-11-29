@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gameLauncher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff6a3d'/><stop offset='1' stop-color='%23b06bff'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M22 11.5a7 7 0 1 0 0 9V16h-5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c11; --bg2:#11141b; --surface:rgba(255,255,255,.035); --surface2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --text:#eef0f5; --muted:#9aa3b5; --dim:#626b7d;
+  --a1:#ff6a3d; --a2:#ffb03b; --v:#b06bff; --grad:linear-gradient(135deg,#ff6a3d 0%,#ff8f3d 45%,#ffb03b 100%);
+  --good:#3ee2a0; --blue:#64b3ff; --star:#ffc24b; --danger:#ff5f73;
+  --r:14px; --rs:10px;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --head:"Sora","Inter","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(176,107,255,.10),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(255,106,61,.08),transparent 60%)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+::selection{background:rgba(255,106,61,.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#252a35;border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- barre du haut */
+header{position:sticky;top:0;z-index:30;transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
+header.solid{background:rgba(10,12,17,.78);backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+.bar{max-width:1240px;margin:auto;display:flex;align-items:center;gap:20px;padding:12px 24px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px var(--head);letter-spacing:-.3px;cursor:pointer}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--a1),var(--v));display:grid;place-items:center;box-shadow:0 6px 20px rgba(255,106,61,.3)}
+.logo i svg{width:16px;height:16px}
+nav{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px;border-radius:99px;backdrop-filter:blur(10px)}
+nav button{background:none;border:0;padding:6px 14px;border-radius:99px;color:var(--muted);font-weight:600;font-size:13.5px;transition:.15s}
+nav button:hover{color:var(--text)}
+nav button.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.spacer{flex:1}
+.live{display:flex;align-items:center;gap:9px;background:rgba(62,226,160,.1);color:var(--good);border:1px solid rgba(62,226,160,.3);padding:6px 14px 6px 10px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
+.live img{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+.btn{border:1px solid var(--line2);background:rgba(255,255,255,.05);padding:8px 15px;border-radius:99px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:.15s;backdrop-filter:blur(8px)}
+.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#1d0d05;box-shadow:0 6px 22px rgba(255,106,61,.28)}
+.btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:wait;transform:none}
+
+main{max-width:1240px;margin:auto;padding:28px 24px 90px}
+h1.page{font:700 30px var(--head);letter-spacing:-.6px;margin:0}
+h2.sec{font:600 12px var(--font);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--line);order:1}
+h2.sec a{order:2;font-size:11px;color:var(--dim);text-decoration:none;cursor:pointer;letter-spacing:1px}
+h2.sec a:hover{color:var(--a2)}
+.empty{color:var(--dim);font-size:14px;padding:16px 0}
+.empty.box{border:1px dashed var(--line2);border-radius:var(--r);padding:28px;text-align:center}
+
+/* ---------- jaquettes */
+.poster{position:relative;aspect-ratio:2/3;border-radius:var(--rs);overflow:hidden;background:#171b24;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 6px 18px rgba(0,0,0,.35);isolation:isolate}
+.poster::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;pointer-events:none;z-index:3}
+.poster:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 0 0 2px var(--a1),0 18px 40px rgba(0,0,0,.55)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+.poster .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font:600 13px var(--head);color:var(--muted);background:linear-gradient(160deg,#252b3a,#141822)}
+.poster .badge{position:absolute;top:7px;left:7px;z-index:2;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.4px}
+.poster .fav{position:absolute;top:6px;right:8px;z-index:2;color:#ff4f7e;font-size:15px;filter:drop-shadow(0 1px 3px #000)}
+.poster .ov{position:absolute;inset:auto 0 0 0;z-index:2;padding:30px 9px 8px;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:0;transform:translateY(6px);transition:.2s;font-size:12px}
+.poster:hover .ov{opacity:1;transform:none}
+.poster .ov b{display:block;font-size:12.5px;line-height:1.25;margin-bottom:2px}
+.poster.slot{display:grid;place-items:center;border:1.5px dashed var(--line2);background:rgba(255,255,255,.02);box-shadow:none;color:var(--dim);font-size:30px}
+.poster.slot::after{display:none}
+.poster.slot:hover{border-color:var(--a1);color:var(--a1);box-shadow:none}
+.nohover .poster:hover,.poster.static:hover{transform:none;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 6px 18px rgba(0,0,0,.35)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.card .meta{margin-top:9px}
+.card .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:20px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good)}
+
+.stars{color:var(--star);letter-spacing:1px;font-size:13px;white-space:nowrap}
+.stars.big{font-size:16px}
+
+/* ---------- grande affiche (bannière) */
+.backdrop{position:relative;margin:-90px calc(50% - 50vw) 0;height:460px;overflow:hidden;background:#0d1016}
+.backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block;animation:fadein .8s ease}
+.backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,17,.55) 0%,rgba(10,12,17,.1) 30%,rgba(10,12,17,.55) 70%,var(--bg) 100%),linear-gradient(90deg,rgba(10,12,17,.75),transparent 55%)}
+.backdrop.none{height:250px;background:radial-gradient(600px 300px at 20% 30%,rgba(255,106,61,.18),transparent 70%),radial-gradient(600px 300px at 80% 20%,rgba(176,107,255,.18),transparent 70%)}
+.backdrop .pick{position:absolute;right:max(24px,calc(50vw - 596px));top:96px;z-index:2;opacity:.75}
+.backdrop .pick:hover{opacity:1}
+.backdrop .credit{position:absolute;right:max(24px,calc(50vw - 596px));top:136px;text-shadow:0 1px 6px #000;z-index:2;color:var(--dim);font-size:11px;letter-spacing:.5px}
+@keyframes fadein{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+
+/* ---------- profil */
+.prof-head{position:relative;z-index:2;display:flex;gap:24px;align-items:flex-end;margin-top:-150px;padding-bottom:34px;flex-wrap:wrap}
+.avatar{width:124px;height:124px;border-radius:50%;background:#1b2030 center/cover;flex:none;display:grid;place-items:center;font:800 46px var(--head);color:var(--muted);box-shadow:0 0 0 4px var(--bg),0 0 0 6px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5)}
+.prof-id h1{margin:0;font:800 38px var(--head);letter-spacing:-1px;line-height:1.05;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.prof-id .bio{color:#c9cfdb;margin:8px 0 0;max-width:540px;white-space:pre-wrap;font-size:14.5px}
+.prof-id .loc{color:var(--muted);font-size:13px;margin-top:6px}
+.prof-id .row{margin-top:14px}
+.counters{display:flex;margin-left:auto;background:rgba(17,20,27,.6);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:var(--r);padding:12px 6px}
+.counters div{padding:0 20px;text-align:center;border-left:1px solid var(--line);cursor:pointer}
+.counters div:first-child{border-left:0}
+.counters b{display:block;font:700 26px var(--head);line-height:1.15;letter-spacing:-.5px}
+.counters span{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.counters div:hover b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.prof-cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:44px}
+.prof-cols section{margin-bottom:40px}
+.fav4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.fav4 .poster{border-radius:12px}
+.recent6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.recent6 .stars{font-size:11px;margin-top:5px;display:block;text-align:center}
+
+/* cartes larges « en cours » */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,1fr);gap:16px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.wide{position:relative;aspect-ratio:16/8;border-radius:var(--r);overflow:hidden;cursor:pointer;background:#161a23;scroll-snap-align:start;box-shadow:0 0 0 1px var(--line) inset,0 10px 30px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.wide img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.wide:hover img{transform:scale(1.06)}
+.wide:hover{transform:translateY(-3px)}
+.wide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.85))}
+.wide .info{position:absolute;left:16px;right:16px;bottom:13px;z-index:2;display:flex;align-items:flex-end;gap:12px}
+.wide .info b{font:700 17px var(--head);letter-spacing:-.2px;display:block;line-height:1.2;text-shadow:0 2px 10px #000}
+.wide .info small{color:#c9cfdb;font-size:12.5px}
+.wide .mini{width:42px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.wide .mini img{width:100%;height:100%;object-fit:cover}
+.wide .ph{position:absolute;inset:0;background:linear-gradient(135deg,#2a2140,#14202b)}
+.chipl{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,0,0,.6);color:var(--good);border:1px solid rgba(62,226,160,.35);backdrop-filter:blur(8px);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+
+.review{display:flex;gap:18px;padding:18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);margin-bottom:12px}
+.review .poster{width:78px;flex:none}
+.review h3{margin:0 0 3px;font:700 17px var(--head);letter-spacing:-.2px}
+.review h3 small{color:var(--dim);font:400 14px var(--font)}
+.review p{margin:8px 0 0;color:#cdd3de;font-size:14.5px;white-space:pre-wrap}
+.card-s{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:76px;padding-top:6px}
+.hist div{flex:1;background:linear-gradient(#3a4458,#2b3343);border-radius:3px 3px 0 0;min-height:3px;position:relative;transition:.15s}
+.hist div:hover{background:var(--grad)}
+.hist div:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;padding:2px 7px;border-radius:5px;font-size:11px;white-space:nowrap;margin-bottom:5px}
+.hist-l{display:flex;justify-content:space-between;color:var(--star);font-size:12px;margin-top:5px}
+.hist-avg{font-size:13px;color:var(--muted);margin-top:8px}
+.hist-avg b{font:700 20px var(--head);color:var(--text)}
+.diary-mini{list-style:none;margin:0;padding:0}
+.diary-mini li{display:flex;gap:11px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.diary-mini li:last-child{border:0}
+.diary-mini li:hover .n{color:var(--a2)}
+.diary-mini .th{width:26px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#1d2230;flex:none}
+.diary-mini .th img{width:100%;height:100%;object-fit:cover}
+.diary-mini .d{color:var(--dim);width:46px;flex:none;font-size:12px}
+.diary-mini .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.diary-mini .m{color:var(--muted);font-size:12px}
+
+/* listes */
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.listcard{cursor:pointer;padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);transition:.2s}
+.listcard:hover{background:var(--surface2);border-color:var(--line2);transform:translateY(-2px)}
+.stack{display:flex;height:134px;margin-bottom:12px}
+.stack .poster{width:89px;flex:none;margin-right:-40px;box-shadow:4px 0 14px rgba(0,0,0,.6)}
+.stack .poster:hover{transform:none}
+.listcard h3{margin:0;font:700 16px var(--head);letter-spacing:-.2px}
+.listcard p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.side-list{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.side-list:last-child{border:0}
+.side-list .stack{height:58px;margin:0}
+.side-list .stack .poster{width:38px;margin-right:-22px;border-radius:5px}
+.side-list .ph{font-size:0}
+.side-list b{font-size:13.5px;display:block;margin-left:24px}
+.side-list span{font-size:12px;color:var(--muted);margin-left:24px}
+.side-list:hover b{color:var(--a2)}
+.list-items{list-style:none;padding:0;margin:0}
+.list-items li{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:var(--rs);transition:.15s}
+.list-items li:hover{background:var(--surface)}
+.list-items .rank{width:34px;text-align:right;font:800 24px var(--head);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.list-items .poster{width:50px;flex:none}
+.list-items .nm{flex:1;font-weight:600}
+.list-items .nm small{display:block;font-weight:400;color:var(--muted)}
+
+/* bibliothèque */
+.pagehead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.pagehead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.input,select.input,textarea.input{background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:var(--rs);padding:9px 13px;outline:none;transition:.15s}
+.input:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(255,106,61,.15)}
+.search{position:relative;flex:1;min-width:220px}
+.search .input{width:100%;padding-left:36px}
+.search::before{content:"";position:absolute;left:13px;top:50%;width:13px;height:13px;transform:translateY(-60%);border:2px solid var(--dim);border-radius:50%}
+.search::after{content:"";position:absolute;left:24px;top:58%;width:6px;height:2px;background:var(--dim);transform:rotate(45deg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.chip{border:1px solid var(--line2);background:none;border-radius:99px;padding:5px 13px;font-size:13px;color:var(--muted);transition:.15s}
+.chip:hover{color:var(--text);border-color:rgba(255,255,255,.25)}
+.chip b{color:var(--dim);font-weight:600;margin-left:4px}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip.on b{color:#646c7c}
+.check{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--a1)}
+.seg{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:99px;padding:3px}
+.seg button{background:none;border:0;padding:4px 10px;border-radius:99px;color:var(--muted);font-size:13px}
+.seg button.on{background:rgba(255,255,255,.12);color:var(--text)}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+/* statuts */
+.st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);line-height:1.6}
+.st-backlog{color:#a3afc4}.st-en_cours{color:var(--good)}.st-joue{color:var(--blue)}.st-termine{color:var(--a2)}
+.st-complete{color:#d18bff}.st-pause{color:#d8c25c}.st-abandonne{color:var(--danger)}.st-wishlist{color:#ff8fc7}
+
+/* journal */
+.month{margin-bottom:30px}
+.month h3{font:700 13px var(--font);letter-spacing:1.5px;text-transform:uppercase;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+.month h3 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.month h3 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.5px}
+.drow{position:relative;display:grid;grid-template-columns:54px 44px minmax(0,1fr) 110px 90px 30px;gap:16px;align-items:center;padding:10px 14px;border-radius:var(--rs);overflow:hidden;transition:background .15s}
+.drow:hover{background:var(--surface)}
+.drow .bgart{position:absolute;inset:0;z-index:-1;opacity:0;transition:.3s;background:center/cover}
+.drow:hover .bgart{opacity:.12}
+.drow .day{font:300 26px var(--head);color:var(--muted);text-align:center;line-height:1}
+.drow .day small{display:block;font:600 10px var(--font);letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.drow .poster{width:44px;border-radius:6px}
+.drow .nm{font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .nm:hover{color:var(--a2)}
+.drow .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .dur{font:600 15px var(--head);text-align:right}
+.tag{font-size:10px;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.tag.auto{color:var(--good);background:rgba(62,226,160,.1)}
+.x{background:none;border:0;color:var(--dim);font-size:19px;padding:0 4px;border-radius:6px}
+.x:hover{color:var(--danger);background:rgba(255,95,115,.1)}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:20px 0 34px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(rgba(255,106,61,.18),transparent 70%)}
+.kpi b{display:block;font:700 30px var(--head);line-height:1.15;letter-spacing:-.8px}
+.kpi span{color:var(--muted);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:200px;padding:10px 0 0}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bars i{width:100%;max-width:46px;background:var(--grad);border-radius:7px 7px 2px 2px;min-height:3px;opacity:.9;transition:.15s}
+.bars div:hover i{opacity:1;box-shadow:0 0 20px rgba(255,106,61,.4)}
+.bars em{font-style:normal;font-size:11px;color:var(--muted);margin-bottom:5px}
+.bars-l{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.bars-l span{flex:1;text-align:center;font-size:11px;color:var(--dim);text-transform:capitalize}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:34px}
+.toplist{list-style:none;padding:0;margin:0;counter-reset:t}
+.toplist li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer}
+.toplist li:hover{background:var(--surface)}
+.toplist li::before{counter-increment:t;content:counter(t);color:var(--dim);width:20px;text-align:right;font:600 13px var(--head)}
+.toplist li span{flex:1}
+.toplist li b{color:var(--muted);font-weight:600}
+.toplist .th{width:24px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#1d2230}
+.toplist .th img{width:100%;height:100%;object-fit:cover}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;width:90px}
+.meter i{display:block;height:100%;background:var(--grad);border-radius:99px}
+
+/* réglages */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.panel h3{margin:0 0 4px;font:700 17px var(--head)}
+.panel p{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.field label{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ok{color:var(--good)}.ko{color:var(--danger)}
+.steps{color:var(--muted);font-size:14px;margin:0 0 14px;padding-left:20px}
+.steps a,.lnk{color:var(--blue)}
+code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:13px}
+
+/* fenêtres */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(4,5,8,.72);backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.box{background:#10131a;border:1px solid var(--line2);border-radius:20px;width:100%;max-width:1020px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.7);overflow:hidden;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.box.sm{max-width:580px}
+.box .close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid var(--line2);color:var(--text);font-size:20px;line-height:1;z-index:5;display:grid;place-items:center}
+.box .close:hover{background:rgba(0,0,0,.7)}
+.box-in{padding:28px}
+.box-in h2{font:700 22px var(--head);letter-spacing:-.4px}
+.hero{position:relative;height:360px;background:#141822;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 25%;animation:fadein .7s ease}
+.hero img.blur{filter:blur(22px) brightness(.55);transform:scale(1.3);animation:none}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,19,26,.15) 0%,rgba(16,19,26,.25) 45%,#10131a 100%)}
+.hero .art{position:absolute;right:66px;top:16px;z-index:3;opacity:0;transition:.2s}
+.hero:hover .art{opacity:1}
+.gd{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;padding:0 32px 32px;margin-top:-170px;position:relative;z-index:2}
+.gd .poster{box-shadow:0 0 0 1px rgba(255,255,255,.1) inset,0 24px 50px rgba(0,0,0,.7);cursor:default;border-radius:12px}
+.gd .poster:hover{transform:none}
+.gd h2{margin:96px 0 6px;font:800 34px var(--head);letter-spacing:-1px;line-height:1.08;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.gd .sub{color:#c3c9d5;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gd .sub span+span::before{content:"·";margin-right:8px;color:var(--dim)}
+.side-actions{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.side-actions .btn{justify-content:center}
+.statusbar{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}
+.statusbar button{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--muted);transition:.15s}
+.statusbar button:hover{color:var(--text)}
+.statusbar button.on{color:#111;border-color:transparent;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ratebox{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.rate{display:inline-flex;font-size:32px;color:#2c3342;cursor:pointer;user-select:none;line-height:1}
+.rate span{position:relative;display:inline-block;width:1.05em;transition:transform .1s}
+.rate span:hover{transform:scale(1.12)}
+.rate span i{position:absolute;left:0;top:0;overflow:hidden;color:var(--star);font-style:normal;width:0;text-shadow:0 0 14px rgba(255,194,75,.35)}
+.ratebox small{color:var(--muted);min-width:90px}
+.favbtn{background:none;border:0;font-size:28px;color:#2c3342;padding:0;transition:.15s}
+.favbtn:hover{transform:scale(1.12)}
+.favbtn.on{color:#ff4f7e;text-shadow:0 0 16px rgba(255,79,126,.45)}
+.times{display:flex;gap:30px;margin-left:auto;flex-wrap:wrap}
+.times b{display:block;font:700 19px var(--head);letter-spacing:-.3px}
+.times span{font-size:12px;color:var(--muted)}
+.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:22px 0 14px}
+.tabs2 button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 14px;color:var(--muted);font-weight:600;font-size:14px;margin-bottom:-1px}
+.tabs2 button:hover{color:var(--text)}
+.tabs2 button.on{color:var(--text);border-color:var(--a1)}
+.sess{list-style:none;padding:0;margin:0;max-height:280px;overflow:auto}
+.sess li{display:flex;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.sess li .d{color:var(--muted);width:160px}
+.sess li .n{flex:1;color:var(--muted);font-size:13px}
+.addsess{display:grid;grid-template-columns:1.1fr 62px 62px 1.2fr auto;gap:8px;margin-top:14px}
+.addsess .input{min-width:0;width:100%}
+.results{display:grid;gap:4px;max-height:380px;overflow:auto;margin-top:14px}
+.res{display:flex;gap:13px;align-items:center;padding:7px;border-radius:var(--rs);cursor:pointer;border:1px solid transparent;transition:.12s}
+.res:hover,.res.on{background:var(--surface2);border-color:var(--line2)}
+.res.on{border-color:var(--a1)}
+.res img,.res .noimg{width:42px;height:58px;object-fit:cover;border-radius:6px;background:#1d2230;flex:none}
+.res b{display:block;font-size:14px}
+.res small{color:var(--muted);font-size:12px}
+.res .src{margin-left:auto;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;max-height:56vh;overflow:auto;margin-top:14px;padding:4px}
+.picker .t{font-size:11.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.artgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;max-height:56vh;overflow:auto}
+.artgrid div{aspect-ratio:16/8;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:#1d2230;position:relative}
+.artgrid div:hover{outline:2px solid var(--a1)}
+.artgrid img{width:100%;height:100%;object-fit:cover}
+.artgrid span{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:600;text-shadow:0 1px 6px #000}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(16,19,26,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);padding:11px 20px;border-radius:99px;z-index:99;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14px;max-width:90vw;animation:pop .25s}
+.toast.err{border-color:var(--danger);color:#ffb7c0}
+
+@media (max-width:980px){
+  .prof-cols,.two{grid-template-columns:1fr}
+  .counters{margin-left:0;flex-wrap:wrap}
+  .recent6{grid-template-columns:repeat(3,1fr)}
+  .gd{grid-template-columns:130px 1fr;padding:0 18px 22px;gap:18px;margin-top:-110px}
+  .gd h2{margin-top:60px;font-size:24px}
+  .hero{height:260px}
+  .drow{grid-template-columns:40px 38px minmax(0,1fr) 70px 24px;gap:10px}
+  .drow .stars{display:none}
+  .addsess{grid-template-columns:1fr 1fr}
+  nav button{padding:6px 9px}
+  .times{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="bar">
+    <div class="logo" onclick="go('profil')"><i><svg viewBox="0 0 16 16"><path d="M12.5 4.6A5 5 0 1 0 13 11.2V8.4H9.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>gameLauncher</div>
+    <nav id="nav">
+      <button data-p="profil">Profil</button>
+      <button data-p="jeux">Jeux</button>
+      <button data-p="journal">Journal</button>
+      <button data-p="listes">Listes</button>
+      <button data-p="stats">Stats</button>
+      <button data-p="reglages">Réglages</button>
+    </nav>
+    <div class="spacer"></div>
+    <div id="live" class="live hidden"></div>
+    <button class="btn primary" onclick="openAdd()">＋ Ajouter</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="box" id="box"></div></div>
+
+<script>
+/* ======================================================= outils */
+const $ = s => document.querySelector(s);
+const STATUS = {backlog:"À jouer", en_cours:"En cours", joue:"Joué", termine:"Terminé", complete:"100 %", pause:"En pause", abandonne:"Abandonné", wishlist:"Envie"};
+const STATUS_COLOR = {backlog:"#a3afc4", en_cours:"#3ee2a0", joue:"#64b3ff", termine:"#ffb03b", complete:"#d18bff", pause:"#d8c25c", abandonne:"#ff5f73", wishlist:"#ff8fc7"};
+const PLATFORMS = ["PC","PS5","PS4","Switch","Xbox","Mobile","Rétro","Autre"];
+let GAMES = [], STATE = {page:"profil", q:"", status:"", platform:"", installed:false, sort:"name", size:"normal"};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(method, url, body){
+  const r = await fetch(url, {method, headers: body ? {"Content-Type":"application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok || (j && j.error)) throw new Error(j.error || "Erreur " + r.status);
+  return j;
+}
+function toast(msg, err){
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), err ? 5000 : 2600);
+}
+const fail = e => toast(e.message || e, true);
+function fmtMin(m){ m = Math.round(m||0); if(m < 60) return m + " min"; const h = Math.floor(m/60), r = m%60; return r ? `${h} h ${String(r).padStart(2,"0")}` : `${h} h`; }
+function fmtHours(m){ return Math.round((m||0)/60).toLocaleString("fr-FR") + " h"; }
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const DAYS = ["dim","lun","mar","mer","jeu","ven","sam"];
+function fmtDate(iso, withTime){ if(!iso) return ""; const d = new Date(iso); let s = d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}); if(withTime) s += " · " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); return s; }
+function ago(iso){ if(!iso) return ""; const d = (Date.now() - new Date(iso))/86400000; if(d < 1) return "aujourd'hui"; if(d < 2) return "hier"; if(d < 30) return `il y a ${Math.floor(d)} j`; return fmtDate(iso); }
+function starsTxt(r){ if(!r) return ""; const f = Math.floor(r); return "★".repeat(f) + (r - f ? "½" : ""); }
+function stars(r, cls=""){ return r ? `<span class="stars ${cls}">${starsTxt(r)}</span>` : ""; }
+function stBadge(s){ return `<span class="st st-${s}">${STATUS[s]||s}</span>`; }
+function today(){ return new Date().toISOString().slice(0,10); }
+const playTime = g => (g.tracked_minutes||0) + (g.steam_minutes||0);
+
+function poster(g, opts={}){
+  if(!g) return `<div class="poster slot">＋</div>`;
+  const img = g.cover ? `<img src="${esc(g.cover)}" loading="lazy" alt="" onerror="this.remove()">` : "";
+  const ov = opts.ov ? `<div class="ov"><b>${esc(g.name)}</b>${g.rating ? stars(g.rating) : stBadge(g.status)}${playTime(g) ? ` · ${fmtHours(playTime(g))}` : ""}</div>` : "";
+  return `<div class="poster ${opts.static ? "static" : ""}" ${opts.click!==false ? `onclick="openGame(${g.id})"` : ""} title="${esc(g.name)}">
+    <div class="ph">${esc(g.name)}</div>${img}
+    ${opts.badge && g.platform !== "PC" ? `<span class="badge">${esc(g.platform)}</span>` : ""}
+    ${opts.fav && g.favorite ? `<span class="fav">♥</span>` : ""}${ov}
+  </div>`;
+}
+function wide(g, label){
+  const art = g.hero || g.cover;
+  return `<div class="wide" onclick="openGame(${g.id})">
+    ${art ? `<img src="${esc(art)}" loading="lazy" alt="" onerror="this.remove()">` : `<div class="ph"></div>`}
+    ${label ? `<span class="chipl">${label}</span>` : ""}
+    <div class="info">${g.cover ? `<div class="mini"><img src="${esc(g.cover)}" alt=""></div>` : ""}
+      <div><b>${esc(g.name)}</b><small>${[g.last_played ? ago(g.last_played) : "", playTime(g) ? fmtHours(playTime(g)) : ""].filter(Boolean).join(" · ") || esc(g.platform)}</small></div></div>
+  </div>`;
+}
+function stack(covers, names){
+  const c = (covers||[]).slice(0,5); while(c.length < 5) c.push(undefined);
+  return `<div class="stack">${c.map((u,i) => `<div class="poster static" style="z-index:${5-i}">${u===undefined ? "" : `<div class="ph">${esc((names||[])[i]||"")}</div>`}${u ? `<img src="${esc(u)}" alt="" onerror="this.remove()">` : ""}</div>`).join("")}</div>`;
+}
+const thumb = c => `<span class="th">${c ? `<img src="${esc(c)}" alt="" onerror="this.remove()">` : ""}</span>`;
+
+/* ======================================================= navigation */
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.p));
+window.addEventListener("scroll", () => $("#hdr").classList.toggle("solid", scrollY > 40 || !STATE.banner), {passive:true});
+function go(p){ STATE.page = p; location.hash = p; render(); window.scrollTo(0,0); }
+async function render(){
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === STATE.page || (b.dataset.p === "listes" && STATE.page.startsWith("liste-"))));
+  STATE.banner = STATE.page === "profil";
+  $("#hdr").classList.toggle("solid", scrollY > 40 || !STATE.banner);
+  try{
+    const page = STATE.page;
+    if(page === "profil") await renderProfile();
+    else if(page === "jeux") await renderLibrary();
+    else if(page === "journal") await renderDiary();
+    else if(page === "listes") await renderLists();
+    else if(page.startsWith("liste-")) await renderList(+page.slice(6));
+    else if(page === "stats") await renderStats();
+    else if(page === "reglages") await renderSettings();
+  }catch(e){ fail(e); }
+}
+async function loadGames(){ GAMES = await api("GET","/api/games"); return GAMES; }
+
+/* ======================================================= PROFIL */
+async function renderProfile(){
+  const p = await api("GET","/api/profile");
+  const c = p.counts, bd = p.backdrop;
+  const initial = (p.username||"?").trim()[0]?.toUpperCase() || "?";
+  const hist = []; let max = 1;
+  for(let v = 0.5; v <= 5; v += 0.5){ const n = p.ratings[v.toFixed(1)] || 0; hist.push([v,n]); max = Math.max(max,n); }
+  const rated = hist.reduce((a,[,n]) => a+n, 0);
+  const avg = rated ? (hist.reduce((a,[v,n]) => a+v*n, 0)/rated).toFixed(1).replace(".",",") : null;
+  $("#app").innerHTML = `
+  <div class="backdrop ${bd ? "" : "none"}">
+    ${bd ? `<img src="${esc(bd.hero)}" alt="">` : ""}
+    <button class="btn small pick" onclick="pickBackdrop()">🖼 Changer la bannière</button>
+    ${bd ? `<span class="credit">${esc(bd.name)}</span>` : ""}
+  </div>
+  <div class="prof-head">
+    <div class="avatar" style="${p.avatar ? `background-image:url('${p.avatar}')` : ""}">${p.avatar ? "" : esc(initial)}</div>
+    <div class="prof-id">
+      <h1>${esc(p.username)}</h1>
+      ${p.location ? `<div class="loc">📍 ${esc(p.location)}</div>` : ""}
+      ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
+      <div class="row"><button class="btn small" onclick="editProfile()">Modifier le profil</button></div>
+    </div>
+    <div class="counters">
+      <div onclick="go('jeux')"><b>${c.games}</b><span>Jeux</span></div>
+      <div onclick="go('journal')"><b>${c.this_year}</b><span>En ${p.year}</span></div>
+      <div onclick="STATE.status='termine';go('jeux')"><b>${c.finished}</b><span>Terminés</span></div>
+      <div onclick="go('stats')"><b>${c.hours.toLocaleString("fr-FR")}</b><span>Heures</span></div>
+      <div onclick="go('listes')"><b>${c.lists}</b><span>Listes</span></div>
+    </div>
+  </div>
+  ${p.playing.length ? `<section style="margin-bottom:40px">
+    <h2 class="sec">En ce moment <a onclick="STATE.status='en_cours';go('jeux')">Tout voir</a></h2>
+    <div class="rail">${p.playing.map(g => wide(g, "En cours")).join("")}</div></section>` : ""}
+  <div class="prof-cols">
+    <div>
+      <section>
+        <h2 class="sec">Jeux favoris <a onclick="pickFavorite(0)">Modifier</a></h2>
+        <div class="fav4">${p.favorites.map((g,i) => g ? `<div>${poster(g,{ov:true})}</div>` : `<div onclick="pickFavorite(${i})">${poster(null)}</div>`).join("")}</div>
+        ${p.favorites.every(g => !g) ? `<p class="empty">Choisis les 4 jeux qui te représentent le mieux.</p>` : ""}
+      </section>
+      <section>
+        <h2 class="sec">Activité récente <a onclick="go('journal')">Tout voir</a></h2>
+        ${p.recent.length ? `<div class="recent6">${p.recent.map(g => `<div>${poster(g,{ov:true})}${stars(g.rating)}</div>`).join("")}</div>`
+          : `<p class="empty box">Lance un jeu en laissant gameLauncher ouvert, ou ajoute une session à la main dans le Journal.</p>`}
+      </section>
+      <section>
+        <h2 class="sec">Critiques récentes <a onclick="STATE.sort='review';go('jeux')">Toutes</a></h2>
+        ${p.reviews.length ? p.reviews.map(g => `
+          <div class="review">${poster(g)}
+            <div><h3>${esc(g.name)} <small>${g.release_year || ""}</small></h3>
+              <div class="row" style="gap:8px">${stars(g.rating,"big")} ${stBadge(g.status)}</div>
+              <p>${esc(g.review)}</p></div>
+          </div>`).join("") : `<p class="empty box">Ouvre un jeu et écris ce que tu en as pensé.</p>`}
+      </section>
+    </div>
+    <aside>
+      <section class="card-s">
+        <h2 class="sec">Notes <a>${rated} noté${rated>1?"s":""}</a></h2>
+        <div class="hist">${hist.map(([v,n]) => `<div style="height:${n/max*100}%" data-tip="${n} × ${starsTxt(v)}"></div>`).join("")}</div>
+        <div class="hist-l"><span>★</span><span>★★★★★</span></div>
+        ${avg ? `<div class="hist-avg"><b>${avg}</b> / 5 de moyenne</div>` : ""}
+      </section>
+      <section class="card-s">
+        <h2 class="sec">Journal <a onclick="go('journal')">Tout</a></h2>
+        ${p.diary.length ? `<ul class="diary-mini">${p.diary.map(s => `
+          <li onclick="openGame(${s.game_id})"><span class="d">${new Date(s.start).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</span>
+          ${thumb(s.cover_file ? "/covers/" + s.cover_file : null)}<span class="n">${esc(s.name)}</span><span class="m">${fmtMin(s.minutes)}</span></li>`).join("")}</ul>`
+          : `<p class="empty">Aucune session pour l'instant.</p>`}
+      </section>
+      <section class="card-s">
+        <h2 class="sec">Listes <a onclick="go('listes')">Toutes</a></h2>
+        ${p.lists.length ? p.lists.map(l => `
+          <div class="side-list" onclick="go('liste-${l.id}')">${stack(l.covers, l.names)}
+          <div><b>${esc(l.name)}</b><span>${l.count} jeu${l.count>1?"x":""}</span></div></div>`).join("")
+          : `<p class="empty">Crée ta première liste : « Mes meilleurs RPG », « À finir en 2027 »…</p>`}
+      </section>
+      <section class="card-s">
+        <h2 class="sec">À jouer</h2>
+        <div class="row"><button class="btn small" onclick="STATE.status='backlog';go('jeux')">Backlog · ${c.backlog}</button>
+        <button class="btn small" onclick="STATE.status='wishlist';go('jeux')">Envies · ${c.wishlist}</button></div>
+      </section>
+    </aside>
+  </div>`;
+}
+
+async function pickBackdrop(){
+  const all = (await loadGames()).filter(g => g.hero);
+  modal(`<div class="box-in"><h2 style="margin-top:0">Bannière du profil</h2>
+    <p style="color:var(--muted);margin:0">Choisis l'affiche d'un de tes jeux pour le haut de ton profil.</p>
+    <input class="input" id="bdQ" placeholder="Filtrer…" style="width:100%;margin-top:14px" oninput="window._drawBd()">
+    <div class="artgrid" id="bdG"></div></div>`);
+  window._drawBd = () => {
+    const q = ($("#bdQ").value||"").toLowerCase();
+    $("#bdG").innerHTML = all.filter(g => g.name.toLowerCase().includes(q)).slice(0,60).map(g => `<div onclick="window._setBd(${g.id})"><img src="${esc(g.hero)}" loading="lazy" alt=""><span>${esc(g.name)}</span></div>`).join("")
+      || `<p class="empty">Aucune affiche pour l'instant — elles se téléchargent après le scan ou l'import Steam.</p>`;
+  };
+  window._setBd = async id => { await api("POST","/api/profile",{backdrop_game:String(id)}); closeModal(); render(); };
+  window._drawBd();
+}
+function editProfile(){
+  api("GET","/api/profile").then(p => {
+    modal(`<div class="box-in"><h2 style="margin-top:0">Modifier le profil</h2>
+      <div class="row" style="gap:18px;margin-bottom:18px">
+        <div class="avatar" id="avPrev" style="width:84px;height:84px;font-size:30px;${p.avatar ? `background-image:url('${p.avatar}')` : ""}">${p.avatar ? "" : esc((p.username||"?")[0])}</div>
+        <label class="btn">Changer la photo<input type="file" accept="image/*" class="hidden" onchange="uploadAvatar(this)"></label>
+      </div>
+      <div class="field"><label>Pseudo</label><input class="input" id="pfName" value="${esc(p.username)}"></div>
+      <div class="field"><label>Lieu</label><input class="input" id="pfLoc" value="${esc(p.location)}" placeholder="Optionnel"></div>
+      <div class="field"><label>Bio</label><textarea class="input" id="pfBio" rows="4" placeholder="Quelques mots sur toi et tes jeux">${esc(p.bio)}</textarea></div>
+      <div class="row"><button class="btn primary" onclick="saveProfile()">Enregistrer</button><button class="btn ghost" onclick="closeModal()">Annuler</button></div>
+    </div>`, "sm");
+  }).catch(fail);
+}
+async function saveProfile(){
+  try{ await api("POST","/api/profile",{username:$("#pfName").value, location:$("#pfLoc").value, bio:$("#pfBio").value}); closeModal(); render(); toast("Profil enregistré"); }catch(e){ fail(e); }
+}
+function uploadAvatar(input){
+  const f = input.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try{ const r = await api("POST","/api/profile/avatar",{data: rd.result});
+      const a = $("#avPrev"); a.style.backgroundImage = `url('${r.avatar}')`; a.textContent = ""; toast("Photo mise à jour");
+      STATE.afterClose = () => render();
+    }catch(e){ fail(e); }
+  };
+  rd.readAsDataURL(f);
+}
+async function pickFavorite(slot){
+  const p = await api("GET","/api/profile");
+  const ids = p.favorites.map(g => g ? g.id : null);
+  const firstEmpty = ids.indexOf(null);
+  modal(`<div class="box-in"><h2 style="margin-top:0">Jeux favoris</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Clique une case puis choisis un jeu. Reclique une jaquette placée pour la retirer.</p>
+    <div class="fav4 nohover" id="favSlots" style="max-width:440px"></div>
+    <div class="search" style="margin-top:18px"><input class="input" id="pkQ" placeholder="Filtrer tes jeux…" oninput="drawPicker()"></div>
+    <div class="picker" id="pk"></div></div>`);
+  let cur = slot != null && ids[slot] == null ? slot : (firstEmpty >= 0 ? firstEmpty : slot);
+  const all = await loadGames();
+  const drawSlots = () => {
+    $("#favSlots").innerHTML = ids.map((id,i) => {
+      const g = all.find(x => x.id === id);
+      return `<div style="outline:${i===cur?"2px solid var(--a1)":"none"};border-radius:12px;outline-offset:4px;cursor:pointer" onclick="window._favClick(${i})">${g ? poster(g,{click:false,static:true}) : poster(null)}</div>`;
+    }).join("");
+  };
+  window._favClick = async i => { if(i === cur && ids[i]){ ids[i] = null; await api("POST","/api/profile",{favorites:ids}); } cur = i; drawSlots(); };
+  window._pick = async id => {
+    const was = ids.indexOf(id); if(was >= 0) ids[was] = null;
+    ids[cur] = id; await api("POST","/api/profile",{favorites:ids});
+    const nx = ids.indexOf(null); if(nx >= 0) cur = nx;
+    drawSlots(); toast("Favori ajouté");
+  };
+  window.drawPicker = () => {
+    const q = ($("#pkQ").value||"").toLowerCase();
+    $("#pk").innerHTML = all.filter(g => g.name.toLowerCase().includes(q)).slice(0,120)
+      .map(g => `<div onclick="window._pick(${g.id})">${poster(g,{click:false})}<div class="t">${esc(g.name)}</div></div>`).join("") || `<p class="empty">Aucun jeu.</p>`;
+  };
+  drawSlots(); drawPicker();
+  STATE.afterClose = () => { if(STATE.page === "profil") render(); };
+}
+
+/* ======================================================= BIBLIOTHÈQUE */
+async function renderLibrary(){
+  await loadGames();
+  const counts = {}; GAMES.forEach(g => counts[g.status] = (counts[g.status]||0) + 1);
+  const plats = [...new Set(GAMES.map(g => g.platform))];
+  const total = GAMES.reduce((a,g) => a + playTime(g), 0);
+  $("#app").innerHTML = `
+  <div class="pagehead"><div style="flex:1"><h1 class="page">Ma ludothèque</h1><p>${GAMES.length} jeux · ${fmtHours(total)} de jeu</p></div>
+    <button class="btn" id="scanBtn" onclick="scanPC(this)">⟳ Scanner mon PC</button></div>
+  <div class="toolbar">
+    <div class="search"><input class="input" id="q" placeholder="Rechercher dans ta ludothèque…" value="${esc(STATE.q)}"></div>
+    <select class="input" id="plat"><option value="">Toutes plateformes</option>${plats.map(p => `<option ${STATE.platform===p?"selected":""}>${esc(p)}</option>`).join("")}</select>
+    <select class="input" id="sort">
+      ${[["name","Nom"],["rating","Note"],["time","Temps de jeu"],["recent","Joué récemment"],["added","Ajout récent"],["review","Avec critique"]].map(([v,l]) => `<option value="${v}" ${STATE.sort===v?"selected":""}>Tri : ${l}</option>`).join("")}
+    </select>
+    <label class="check"><input type="checkbox" id="inst" ${STATE.installed?"checked":""}> Installés</label>
+    <div class="seg" id="seg"><button data-z="normal" class="${STATE.size==="normal"?"on":""}">▦</button><button data-z="big" class="${STATE.size==="big"?"on":""}">▢</button></div>
+  </div>
+  <div class="chips">
+    <button class="chip ${!STATE.status?"on":""}" data-s="">Tous <b>${GAMES.length}</b></button>
+    ${Object.keys(STATUS).map(s => `<button class="chip ${STATE.status===s?"on":""}" data-s="${s}">${STATUS[s]} <b>${counts[s]||0}</b></button>`).join("")}
+  </div>
+  <div class="grid ${STATE.size==="big"?"big":""}" id="grid"></div>`;
+  $("#q").oninput = e => { STATE.q = e.target.value; drawGrid(); };
+  $("#plat").onchange = e => { STATE.platform = e.target.value; drawGrid(); };
+  $("#sort").onchange = e => { STATE.sort = e.target.value; drawGrid(); };
+  $("#inst").onchange = e => { STATE.installed = e.target.checked; drawGrid(); };
+  document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { STATE.size = b.dataset.z; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x===b)); $("#grid").classList.toggle("big", STATE.size==="big"); });
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { STATE.status = c.dataset.s; document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x===c)); drawGrid(); });
+  drawGrid();
+}
+function drawGrid(){
+  const q = STATE.q.toLowerCase();
+  let list = GAMES.filter(g => (!q || g.name.toLowerCase().includes(q)) && (!STATE.status || g.status === STATE.status)
+    && (!STATE.platform || g.platform === STATE.platform) && (!STATE.installed || g.installed));
+  const sorters = {
+    name: (a,b) => a.name.localeCompare(b.name, "fr"),
+    rating: (a,b) => (b.rating||0) - (a.rating||0) || a.name.localeCompare(b.name,"fr"),
+    time: (a,b) => playTime(b) - playTime(a),
+    recent: (a,b) => (b.last_played||"").localeCompare(a.last_played||""),
+    added: (a,b) => b.added_at.localeCompare(a.added_at),
+    review: (a,b) => (b.reviewed_at||"").localeCompare(a.reviewed_at||""),
+  };
+  if(STATE.sort === "review") list = list.filter(g => g.review && g.review.trim());
+  list.sort(sorters[STATE.sort] || sorters.name);
+  $("#grid").innerHTML = list.length ? list.map(g => `
+    <div class="card">${poster(g,{badge:true,fav:true,ov:true})}
+      <div class="meta"><div class="t" title="${esc(g.name)}">${esc(g.name)}</div>
+      <div class="s">${g.rating ? stars(g.rating) : stBadge(g.status)}${playTime(g) ? `<span>${fmtHours(playTime(g))}</span>` : ""}${g.installed ? `<span class="dot" title="Installé"></span>` : ""}</div></div>
+    </div>`).join("")
+    : `<div class="empty box" style="grid-column:1/-1">${GAMES.length ? "Aucun jeu ne correspond." : "Ta ludothèque est vide. Clique « Scanner mon PC », importe ta bibliothèque Steam dans Réglages, ou ajoute un jeu."}</div>`;
+}
+async function scanPC(btn){
+  if(btn){ btn.disabled = true; btn.textContent = "Scan en cours…"; }
+  try{ const r = await api("POST","/api/scan"); toast(`${r.added} nouveau(x) jeu(x), ${r.updated} mis à jour — ${r.details.join(" · ")}`); render(); }
+  catch(e){ fail(e); } finally{ if(btn){ btn.disabled = false; btn.textContent = "⟳ Scanner mon PC"; } }
+}
+
+/* ======================================================= FICHE JEU */
+async function openGame(id){
+  try{
+    const [g, sessions, lists] = await Promise.all([api("GET",`/api/games/${id}`), api("GET",`/api/games/${id}/sessions`), api("GET","/api/lists")]);
+    const heroImg = g.hero ? `<img src="${esc(g.hero)}" alt="">` : g.cover ? `<img class="blur" src="${esc(g.cover)}" alt="">` : "";
+    modal(`
+      <div class="hero">${heroImg}<button class="btn small art" onclick="changeArt(${g.id},'hero')">🖼 Changer l'affiche</button></div>
+      <div class="gd">
+        <div>${poster(g,{click:false,static:true})}
+          <div class="side-actions"><button class="btn small" onclick="changeArt(${g.id},'cover')">Changer la jaquette</button></div>
+        </div>
+        <div>
+          <h2>${esc(g.name)}</h2>
+          <div class="sub"><span>${esc(g.platform)}</span>${g.release_year ? `<span>${g.release_year}</span>` : ""}
+            ${g.installed ? `<span style="color:var(--good)">● Installé</span>` : ""}
+            <span>Ajouté le ${fmtDate(g.added_at)}</span>${g.finished_at ? `<span>Terminé le ${fmtDate(g.finished_at)}</span>` : ""}</div>
+          <div class="statusbar" id="sb">${Object.keys(STATUS).map(s => `<button data-s="${s}" class="${g.status===s?"on":""}" style="${g.status===s?`background:${STATUS_COLOR[s]}`:""}">${STATUS[s]}</button>`).join("")}</div>
+          <div class="ratebox">
+            <div class="rate" id="rate" title="Clique pour noter (demi-étoiles possibles), reclique pour effacer">${[1,2,3,4,5].map(() => `<span>★<i>★</i></span>`).join("")}</div>
+            <small id="rateTxt"></small>
+            <button class="favbtn ${g.favorite?"on":""}" id="favb" title="Coup de cœur">♥</button>
+            <div class="times">
+              <div><b>${fmtMin(g.tracked_minutes)}</b><span>suivi · ${g.session_count} session${g.session_count>1?"s":""}</span></div>
+              ${g.steam_minutes ? `<div><b>${fmtMin(g.steam_minutes)}</b><span>temps Steam</span></div>` : ""}
+              ${g.last_played ? `<div><b>${ago(g.last_played)}</b><span>dernière session</span></div>` : ""}
+            </div>
+          </div>
+          <div class="tabs2" id="tabs2"><button data-t="rev" class="on">Critique</button><button data-t="ses">Sessions</button><button data-t="lst">Listes</button><button data-t="opt">Infos</button></div>
+          <div data-pane="rev">
+            <textarea class="input" id="rev" rows="5" style="width:100%;resize:vertical" placeholder="Qu'est-ce que tu en as pensé ?">${esc(g.review)}</textarea>
+            <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="saveReview(${g.id})">Enregistrer la critique</button></div>
+          </div>
+          <div data-pane="ses" class="hidden">
+            <ul class="sess">${sessions.map(s => `<li><span class="d">${fmtDate(s.start,true)}</span><b>${fmtMin(s.minutes)}</b>
+              <span class="tag ${s.source}">${s.source}</span><span class="n">${esc(s.note)}</span>
+              <button class="x" onclick="delSession(${s.id},${g.id})" title="Supprimer">×</button></li>`).join("") || `<li class="empty">Aucune session.</li>`}</ul>
+            <div class="addsess">
+              <input class="input" type="date" id="sDate" value="${today()}">
+              <input class="input" type="number" id="sH" min="0" placeholder="h">
+              <input class="input" type="number" id="sM" min="0" max="59" placeholder="min">
+              <input class="input" id="sNote" placeholder="Note (optionnel)">
+              <button class="btn small" onclick="addSession(${g.id})">＋ Session</button>
+            </div>
+          </div>
+          <div data-pane="lst" class="hidden">
+            ${lists.length ? lists.map(l => `<label class="check" style="padding:6px 0"><input type="checkbox" data-l="${l.id}"> ${esc(l.name)}</label>`).join("") : `<p class="empty">Aucune liste.</p>`}
+            <div class="row" style="margin-top:10px"><input class="input" id="newList" placeholder="Nouvelle liste…"><button class="btn small" onclick="quickList(${g.id})">Créer et ajouter</button></div>
+          </div>
+          <div data-pane="opt" class="hidden">
+            <div class="field"><label>Nom</label><input class="input" id="oName" value="${esc(g.name)}"></div>
+            <div class="row">
+              <div class="field" style="flex:1"><label>Plateforme</label><select class="input" id="oPlat">${PLATFORMS.map(p => `<option ${g.platform===p?"selected":""}>${p}</option>`).join("")}</select></div>
+              <div class="field" style="flex:1"><label>Année de sortie</label><input class="input" id="oYear" type="number" value="${g.release_year||""}"></div>
+            </div>
+            <div class="field"><label>Dossier du jeu (pour le chrono automatique)</label><input class="input" id="oDir" value="${esc(g.install_dir||"")}" placeholder="ex. D:\\Jeux\\MonJeu"></div>
+            <div class="row"><button class="btn small" onclick="saveInfo(${g.id})">Enregistrer</button><div class="spacer"></div><button class="btn small danger" onclick="delGame(${g.id})">Supprimer ce jeu</button></div>
+          </div>
+        </div>
+      </div>`);
+    for(const l of lists){ api("GET",`/api/lists/${l.id}`).then(full => { const cb = document.querySelector(`[data-l="${l.id}"]`); if(cb) cb.checked = full.items.some(x => x.id === g.id); }); }
+    document.querySelectorAll("[data-l]").forEach(cb => cb.onchange = async () => {
+      try{ cb.checked ? await api("POST",`/api/lists/${cb.dataset.l}/items`,{game_id:g.id}) : await api("DELETE",`/api/lists/${cb.dataset.l}/items/${g.id}`); toast(cb.checked ? "Ajouté à la liste" : "Retiré de la liste"); }catch(e){ fail(e); }
+    });
+    document.querySelectorAll("#tabs2 button").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#tabs2 button").forEach(x => x.classList.toggle("on", x===b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== b.dataset.t));
+    });
+    document.querySelectorAll("#sb button").forEach(b => b.onclick = async () => {
+      await patch(g.id,{status:b.dataset.s});
+      document.querySelectorAll("#sb button").forEach(x => { const on = x===b; x.classList.toggle("on",on); x.style.background = on ? STATUS_COLOR[x.dataset.s] : ""; });
+    });
+    $("#favb").onclick = async () => { g.favorite = g.favorite ? 0 : 1; await patch(g.id,{favorite:g.favorite}); $("#favb").classList.toggle("on", !!g.favorite); };
+    setupRate(g);
+    STATE.afterClose = () => render();
+  }catch(e){ fail(e); }
+}
+function setupRate(g){
+  const el = $("#rate"), spans = [...el.children];
+  const paint = v => { spans.forEach((s,i) => s.querySelector("i").style.width = Math.max(0, Math.min(1, v - i))*100 + "%");
+    $("#rateTxt").textContent = v ? `${String(v).replace(".",",")} / 5` : "Pas encore noté"; };
+  const valAt = e => { const sp = e.target.closest("#rate > span"); const i = spans.indexOf(sp); if(i < 0) return null; const r = sp.getBoundingClientRect(); return i + (e.clientX - r.left < r.width/2 ? 0.5 : 1); };
+  el.onmousemove = e => { const v = valAt(e); if(v) paint(v); };
+  el.onmouseleave = () => paint(g.rating || 0);
+  el.onclick = async e => { const v = valAt(e); if(!v) return; g.rating = g.rating === v ? null : v; await patch(g.id,{rating:g.rating}); paint(g.rating||0); };
+  paint(g.rating || 0);
+}
+async function patch(id, data){ try{ return await api("PATCH",`/api/games/${id}`, data); }catch(e){ fail(e); } }
+async function saveReview(id){ await patch(id,{review:$("#rev").value}); toast("Critique enregistrée"); }
+async function saveInfo(id){
+  const g = await patch(id,{name:$("#oName").value, platform:$("#oPlat").value, release_year: +$("#oYear").value || null, install_dir:$("#oDir").value});
+  if(g){ toast(g.install_dir && !g.installed ? "Enregistré — attention, ce dossier est introuvable" : "Enregistré"); openGame(id); }
+}
+async function delGame(id){ if(!confirm("Supprimer ce jeu, ses sessions et sa critique ?")) return; try{ await api("DELETE",`/api/games/${id}`); closeModal(); toast("Jeu supprimé"); }catch(e){ fail(e); } }
+function reopenTab(id, tab){ openGame(id).then(() => document.querySelector(`[data-t="${tab}"]`)?.click()); }
+async function addSession(id){
+  const minutes = (+$("#sH").value||0)*60 + (+$("#sM").value||0);
+  try{ await api("POST","/api/sessions",{game_id:id, date:$("#sDate").value, minutes, note:$("#sNote").value}); toast("Session ajoutée"); reopenTab(id,"ses"); }catch(e){ fail(e); }
+}
+async function delSession(sid, gid){ if(!confirm("Supprimer cette session ?")) return; try{ await api("DELETE",`/api/sessions/${sid}`); if(gid) reopenTab(gid,"ses"); else render(); }catch(e){ fail(e); } }
+async function quickList(gid){
+  const name = $("#newList").value.trim(); if(!name) return;
+  try{ await api("POST","/api/lists",{name, game_ids:[gid]}); toast("Liste créée"); reopenTab(gid,"lst"); }catch(e){ fail(e); }
+}
+async function changeArt(id, kind){
+  const g = await api("GET",`/api/games/${id}`);
+  const hero = kind === "hero";
+  modal(`<div class="box-in"><h2 style="margin-top:0">${hero ? "Changer l'affiche" : "Changer la jaquette"}</h2>
+    <div class="row"><div class="search"><input class="input" id="cQ" value="${esc(g.name)}" placeholder="Nom du jeu"></div><button class="btn" onclick="artSearch()">Rechercher</button></div>
+    <div class="${hero ? "artgrid" : "results"}" id="cRes"></div>
+    <div class="field" style="margin-top:18px"><label>…ou colle l'adresse d'une image</label>
+      <div class="row"><input class="input" id="cUrl" style="flex:1" placeholder="https://…"><button class="btn" onclick="artSet({url:$('#cUrl').value})">Utiliser</button></div></div>
+  </div>`, hero ? "" : "sm");
+  window._art = {id, kind};
+  $("#cQ").onkeydown = e => { if(e.key === "Enter") artSearch(); };
+  artSearch();
+  STATE.afterClose = () => openGame(id);
+}
+async function artSearch(){
+  const hero = window._art.kind === "hero";
+  $("#cRes").innerHTML = `<p class="empty">Recherche…</p>`;
+  try{ const res = await api("GET","/api/search?q=" + encodeURIComponent($("#cQ").value));
+    window._cres = res;
+    $("#cRes").innerHTML = hero
+      ? res.filter(r => r.heroes && r.heroes.length).map((r,i) => `<div onclick="artSet({heroes:window._cres[${res.indexOf(r)}].heroes})"><img src="${esc(r.heroes[0])}" onerror="this.src='${esc((r.heroes[3]||r.heroes[r.heroes.length-1]))}'" loading="lazy" alt=""><span>${esc(r.name)}</span></div>`).join("") || `<p class="empty">Rien trouvé.</p>`
+      : res.map((r,i) => `<div class="res" onclick="artSet({covers:window._cres[${i}].covers})">
+      <img src="${esc(r.thumb||"")}" onerror="this.src='${esc(r.thumb_fallback||"")}'" alt=""><div><b>${esc(r.name)}</b><small>${esc((r.platforms||[]).slice(0,4).join(", "))}</small></div><span class="src">${r.source}</span></div>`).join("") || `<p class="empty">Rien trouvé.</p>`;
+  }catch(e){ $("#cRes").innerHTML = ""; fail(e); }
+}
+async function artSet(body){
+  const {id, kind} = window._art;
+  try{ await api("POST",`/api/games/${id}/cover`, {...body, kind}); toast(kind === "hero" ? "Affiche mise à jour" : "Jaquette mise à jour"); closeModal(); }catch(e){ fail(e); }
+}
+
+/* ======================================================= AJOUTER UN JEU */
+function openAdd(){
+  modal(`<div class="box-in"><h2 style="margin-top:0">Ajouter un jeu</h2>
+    <div class="row">
+      <div class="search"><input class="input" id="aQ" placeholder="Cherche un jeu (ex. Elden Ring, Astro Bot…)"></div>
+      <select class="input" id="aPlat">${PLATFORMS.map(p => `<option>${p}</option>`).join("")}</select>
+    </div>
+    <div class="results" id="aRes"></div>
+    <div id="aPick" class="hidden" style="margin-top:16px">
+      <div class="field"><label>Statut</label><select class="input" id="aSt">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+      <button class="btn primary" onclick="addGame()">Ajouter à ma ludothèque</button>
+    </div>
+    <p style="color:var(--dim);font-size:13px;margin:16px 0 0">Pas trouvé ? <a href="#" class="lnk" onclick="addManual();return false">Ajoute-le juste avec son nom</a>. Pour les jeux console, une clé RAWG (gratuite, voir Réglages) donne accès à tout le catalogue.</p>
+  </div>`, "sm");
+  let timer;
+  $("#aQ").oninput = () => { clearTimeout(timer); timer = setTimeout(addSearch, 350); };
+  $("#aPlat").onchange = addSearch;
+  setTimeout(() => $("#aQ").focus(), 30);
+}
+async function addSearch(){
+  const q = $("#aQ").value.trim(); if(q.length < 2){ $("#aRes").innerHTML = ""; return; }
+  $("#aRes").innerHTML = `<p class="empty">Recherche…</p>`;
+  try{
+    const res = await api("GET",`/api/search?q=${encodeURIComponent(q)}&platform=${encodeURIComponent($("#aPlat").value)}`);
+    window._ares = res; window._asel = null;
+    $("#aRes").innerHTML = res.map((r,i) => `<div class="res" data-i="${i}">
+      ${r.thumb ? `<img src="${esc(r.thumb)}" onerror="this.src='${esc(r.thumb_fallback||"")}'" alt="">` : `<div class="noimg"></div>`}
+      <div><b>${esc(r.name)}</b><small>${r.year ? r.year + " · " : ""}${esc((r.platforms||[]).slice(0,4).join(", "))}</small></div><span class="src">${r.source}</span></div>`).join("")
+      || `<p class="empty">Rien trouvé. Tu peux l'ajouter juste avec son nom.</p>`;
+    document.querySelectorAll("#aRes .res").forEach(el => el.onclick = () => {
+      document.querySelectorAll("#aRes .res").forEach(x => x.classList.toggle("on", x===el));
+      window._asel = window._ares[+el.dataset.i]; $("#aPick").classList.remove("hidden");
+    });
+  }catch(e){ $("#aRes").innerHTML = ""; fail(e); }
+}
+async function addGame(){
+  const r = window._asel; if(!r) return;
+  const btn = document.querySelector("#aPick .btn"); btn.disabled = true; btn.textContent = "Ajout + images…";
+  try{
+    const g = await api("POST","/api/games",{name:r.name, platform:$("#aPlat").value, status:$("#aSt").value,
+      steam_appid: r.steam_appid, rawg_id: r.rawg_id, year: r.year, covers: r.covers, heroes: r.heroes});
+    toast(`${g.name} ajouté`); STATE.afterClose = null; closeModal(); openGame(g.id);
+  }catch(e){ fail(e); btn.disabled = false; btn.textContent = "Ajouter à ma ludothèque"; }
+}
+async function addManual(){
+  const name = ($("#aQ").value || "").trim() || prompt("Nom du jeu ?"); if(!name) return;
+  try{ const g = await api("POST","/api/games",{name, platform:$("#aPlat").value, status:$("#aSt").value}); closeModal(); openGame(g.id); }catch(e){ fail(e); }
+}
+
+/* ======================================================= JOURNAL */
+async function renderDiary(){
+  const [sessions] = await Promise.all([api("GET","/api/sessions"), loadGames()]);
+  const byId = Object.fromEntries(GAMES.map(g => [g.id, g]));
+  const groups = {};
+  sessions.forEach(s => { const k = s.start.slice(0,7); (groups[k] = groups[k] || []).push(s); });
+  const total = sessions.reduce((a,s) => a + s.minutes, 0);
+  $("#app").innerHTML = `
+    <div class="pagehead"><div style="flex:1"><h1 class="page">Journal</h1><p>${sessions.length} sessions · ${fmtHours(total)} suivies</p></div>
+      <button class="btn" onclick="sessionFor()">＋ Ajouter une session</button></div>
+    ${Object.keys(groups).length ? Object.entries(groups).map(([k, list]) => {
+      const [y, m] = k.split("-"); const tot = list.reduce((a,s) => a + s.minutes, 0);
+      return `<div class="month"><h3><span>${MONTHS[+m-1]} ${y}</span><em>${fmtMin(tot)}</em></h3>
+      ${list.map(s => { const d = new Date(s.start), g = byId[s.game_id] || {}; return `<div class="drow">
+        ${g.hero ? `<div class="bgart" style="background-image:url('${esc(g.hero)}')"></div>` : ""}
+        <div class="day">${d.getDate()}<small>${DAYS[d.getDay()]}</small></div>
+        ${poster({id:s.game_id, name:s.name, cover: s.cover_file ? "/covers/" + s.cover_file : null})}
+        <div class="nm" onclick="openGame(${s.game_id})">${esc(s.name)}<small>${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · <span class="tag ${s.source}">${s.source}</span>${s.note ? " · " + esc(s.note) : ""}</small></div>
+        ${stars(g.rating) || "<span></span>"}
+        <div class="dur">${fmtMin(s.minutes)}</div>
+        <button class="x" onclick="delSession(${s.id})" title="Supprimer">×</button>
+      </div>`; }).join("")}</div>`; }).join("")
+    : `<p class="empty box">Ton journal est vide. Laisse gameLauncher ouvert pendant que tu joues (le chrono démarre tout seul pour les jeux PC installés), ou ajoute une session à la main.</p>`}`;
+}
+async function sessionFor(){
+  const all = await loadGames();
+  modal(`<div class="box-in"><h2 style="margin-top:0">Ajouter une session</h2>
+    <div class="search"><input class="input" id="pkQ" placeholder="À quoi as-tu joué ?" oninput="drawPick2()"></div>
+    <div class="picker" id="pk"></div></div>`);
+  window.drawPick2 = () => {
+    const q = ($("#pkQ").value||"").toLowerCase();
+    $("#pk").innerHTML = all.filter(g => g.name.toLowerCase().includes(q)).slice(0,90)
+      .map(g => `<div onclick="reopenTab(${g.id},'ses')">${poster(g,{click:false})}<div class="t">${esc(g.name)}</div></div>`).join("") || `<p class="empty">Aucun jeu.</p>`;
+  };
+  drawPick2(); setTimeout(() => $("#pkQ").focus(), 30);
+}
+
+/* ======================================================= LISTES */
+async function renderLists(){
+  const lists = await api("GET","/api/lists");
+  $("#app").innerHTML = `
+    <div class="pagehead"><div style="flex:1"><h1 class="page">Listes</h1><p>Tes classements et collections.</p></div><button class="btn primary" onclick="newList()">＋ Nouvelle liste</button></div>
+    ${lists.length ? `<div class="lists">${lists.map(l => `<div class="listcard" onclick="go('liste-${l.id}')">${stack(l.covers, l.names)}
+      <h3>${esc(l.name)}</h3><p>${l.count} jeu${l.count>1?"x":""}${l.ranked ? " · classée" : ""}${l.description ? " · " + esc(l.description.slice(0,80)) : ""}</p></div>`).join("")}</div>`
+      : `<p class="empty box">Aucune liste. Exemples : « Mon top 10 de tous les temps », « Jeux cosy », « À finir avant GTA 6 ».</p>`}`;
+}
+function newList(){
+  modal(`<div class="box-in"><h2 style="margin-top:0">Nouvelle liste</h2>
+    <div class="field"><label>Nom</label><input class="input" id="lName" placeholder="Mes meilleurs RPG"></div>
+    <div class="field"><label>Description</label><textarea class="input" id="lDesc" rows="3"></textarea></div>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" id="lRank"> Liste classée (numérotée)</label>
+    <div class="row"><button class="btn primary" onclick="createList()">Créer</button></div></div>`, "sm");
+  setTimeout(() => $("#lName").focus(), 30);
+}
+async function createList(){
+  try{ const l = await api("POST","/api/lists",{name:$("#lName").value, description:$("#lDesc").value, ranked:$("#lRank").checked}); closeModal(); go("liste-" + l.id); }catch(e){ fail(e); }
+}
+async function renderList(id){
+  const l = await api("GET",`/api/lists/${id}`);
+  const art = l.items.find(g => g.hero);
+  $("#app").innerHTML = `
+    <p style="margin:0 0 10px"><a href="#" onclick="go('listes');return false" style="color:var(--muted);font-size:13px;text-decoration:none">← Listes</a></p>
+    <div class="pagehead"><div style="flex:1"><h1 class="page">${esc(l.name)}</h1>${l.description ? `<p style="white-space:pre-wrap">${esc(l.description)}</p>` : `<p>${l.items.length} jeu${l.items.length>1?"x":""}</p>`}</div>
+      <button class="btn small ${l.ranked?"":"ghost"}" onclick="setListView(${id},${l.ranked?0:1})">${l.ranked ? "Classée ✓" : "Non classée"}</button>
+      <button class="btn" onclick="addToList(${id})">＋ Ajouter des jeux</button>
+      <button class="btn ghost" onclick="editList(${id})">Modifier</button></div>
+    ${l.items.length ? (l.ranked ? `<ul class="list-items">${l.items.map((g,i) => `<li>
+      <span class="rank">${i+1}</span>${poster(g)}<div class="nm">${esc(g.name)}<small>${esc(g.platform)} ${g.rating ? "· " + starsTxt(g.rating) : ""}</small></div>
+      <button class="btn small ghost" ${i===0?"disabled":""} onclick="moveItem(${id},${i},-1)">↑</button>
+      <button class="btn small ghost" ${i===l.items.length-1?"disabled":""} onclick="moveItem(${id},${i},1)">↓</button>
+      <button class="x" onclick="removeItem(${id},${g.id})">×</button></li>`).join("")}</ul>`
+      : `<div class="grid">${l.items.map(g => `<div class="card">${poster(g,{ov:true})}<div class="meta"><div class="t">${esc(g.name)}</div>
+         <div class="s">${stars(g.rating)}<span style="flex:1"></span><button class="x" onclick="removeItem(${id},${g.id})" title="Retirer">×</button></div></div></div>`).join("")}</div>`)
+      : `<p class="empty box">Liste vide.</p>`}`;
+  window._listItems = l.items.map(g => g.id);
+}
+async function setListView(id, ranked){ await api("PATCH",`/api/lists/${id}`,{ranked}); render(); }
+async function moveItem(id, i, d){ const a = window._listItems; [a[i], a[i+d]] = [a[i+d], a[i]]; await api("POST",`/api/lists/${id}/order`,{game_ids:a}); render(); }
+async function removeItem(id, gid){ await api("DELETE",`/api/lists/${id}/items/${gid}`); render(); }
+async function addToList(id){
+  const all = await loadGames();
+  modal(`<div class="box-in"><h2 style="margin-top:0">Ajouter à la liste</h2>
+    <div class="search"><input class="input" id="pkQ" placeholder="Filtrer…" oninput="drawPick3()"></div><div class="picker" id="pk"></div></div>`);
+  window.drawPick3 = () => {
+    const q = ($("#pkQ").value||"").toLowerCase(), inL = new Set(window._listItems);
+    $("#pk").innerHTML = all.filter(g => g.name.toLowerCase().includes(q)).slice(0,120).map(g => `
+      <div onclick="window._addL(${g.id}, this)" style="${inL.has(g.id) ? "opacity:.3" : ""}">${poster(g,{click:false})}<div class="t">${esc(g.name)}</div></div>`).join("");
+  };
+  window._addL = async (gid, el) => { if(window._listItems.includes(gid)) return; await api("POST",`/api/lists/${id}/items`,{game_id:gid}); window._listItems.push(gid); el.style.opacity = .3; toast("Ajouté"); };
+  drawPick3(); STATE.afterClose = () => render(); setTimeout(() => $("#pkQ").focus(), 30);
+}
+async function editList(id){
+  const l = await api("GET",`/api/lists/${id}`);
+  modal(`<div class="box-in"><h2 style="margin-top:0">Modifier la liste</h2>
+    <div class="field"><label>Nom</label><input class="input" id="lName" value="${esc(l.name)}"></div>
+    <div class="field"><label>Description</label><textarea class="input" id="lDesc" rows="3">${esc(l.description)}</textarea></div>
+    <div class="row"><button class="btn primary" onclick="saveList(${id})">Enregistrer</button><div class="spacer"></div><button class="btn danger" onclick="deleteList(${id})">Supprimer la liste</button></div></div>`, "sm");
+}
+async function saveList(id){ await api("PATCH",`/api/lists/${id}`,{name:$("#lName").value, description:$("#lDesc").value}); closeModal(); render(); }
+async function deleteList(id){ if(!confirm("Supprimer cette liste ? (les jeux restent dans ta ludothèque)")) return; await api("DELETE",`/api/lists/${id}`); closeModal(); go("listes"); }
+
+/* ======================================================= STATS */
+async function renderStats(){
+  const [s] = await Promise.all([api("GET","/api/stats"), loadGames()]);
+  const byId = Object.fromEntries(GAMES.map(g => [g.id, g]));
+  const max = Math.max(1, ...s.months.map(m => m.minutes));
+  const plat = Object.entries(s.by_platform).sort((a,b) => b[1]-a[1]);
+  const topMax = Math.max(1, ...s.top.map(g => g.mins)), steamMax = Math.max(1, ...s.top_steam.map(g => g.mins));
+  const statMax = Math.max(1, ...Object.values(s.by_status));
+  const top = (list, mx, fmt) => `<ol class="toplist">${list.map(g => `<li onclick="openGame(${g.id})">${thumb(byId[g.id]?.cover)}<span>${esc(g.name)}</span><span class="meter"><i style="width:${g.mins/mx*100}%"></i></span><b>${fmt(g.mins)}</b></li>`).join("")}</ol>`;
+  $("#app").innerHTML = `
+    <div class="pagehead"><div><h1 class="page">Statistiques</h1><p>Ton année de jeu en chiffres.</p></div></div>
+    <div class="kpis">
+      <div class="kpi"><b>${s.games}</b><span>jeux dans la ludothèque</span></div>
+      <div class="kpi"><b>${fmtHours(s.tracked_minutes)}</b><span>suivies par gameLauncher · ${s.sessions} sessions</span></div>
+      <div class="kpi"><b>${fmtHours(s.steam_minutes)}</b><span>de temps Steam</span></div>
+      <div class="kpi"><b>${s.avg_rating ? String(s.avg_rating).replace(".",",") : "–"}</b><span>note moyenne · ${s.rated} notés</span></div>
+      <div class="kpi"><b>${(s.by_status.termine||0) + (s.by_status.complete||0)}</b><span>jeux terminés</span></div>
+      <div class="kpi"><b>${s.by_status.backlog||0}</b><span>dans le backlog</span></div>
+    </div>
+    <div class="card-s"><h2 class="sec">Temps de jeu par mois</h2>
+    <div class="bars">${s.months.map(m => `<div><em>${m.minutes ? fmtHours(m.minutes) : ""}</em><i style="height:${m.minutes/max*100}%"></i></div>`).join("")}</div>
+    <div class="bars-l">${s.months.map(m => `<span>${MONTHS[+m.month.slice(5)-1].slice(0,4)}</span>`).join("")}</div></div>
+    <div class="two">
+      <div class="card-s"><h2 class="sec">Top jeux · sessions</h2>${s.top.length ? top(s.top, topMax, fmtMin) : `<p class="empty">Pas encore de sessions.</p>`}</div>
+      <div class="card-s"><h2 class="sec">Top jeux · temps Steam</h2>${s.top_steam.length ? top(s.top_steam, steamMax, fmtHours) : `<p class="empty">Importe ta bibliothèque Steam dans Réglages.</p>`}</div>
+    </div>
+    <div class="two">
+      <div class="card-s"><h2 class="sec">Par statut</h2><ol class="toplist" style="counter-reset:none">${Object.keys(STATUS).map(k => `<li style="cursor:default"><span>${stBadge(k)}</span><span class="meter"><i style="width:${(s.by_status[k]||0)/statMax*100}%;background:${STATUS_COLOR[k]}"></i></span><b>${s.by_status[k]||0}</b></li>`).join("")}</ol></div>
+      <div class="card-s"><h2 class="sec">Par plateforme</h2><ol class="toplist">${plat.map(([p,n]) => `<li style="cursor:default"><span>${esc(p)}</span><span class="meter"><i style="width:${n/(plat[0]?.[1]||1)*100}%"></i></span><b>${n}</b></li>`).join("")}</ol></div>
+    </div>`;
+}
+
+/* ======================================================= RÉGLAGES */
+async function renderSettings(){
+  const s = await api("GET","/api/settings");
+  $("#app").innerHTML = `
+    <div class="pagehead"><div><h1 class="page">Réglages</h1><p>Connexions, scan et chrono.</p></div></div>
+    <div class="panel">
+      <h3>Jeux installés sur ce PC</h3>
+      <p>gameLauncher lit les dossiers de Steam et d'Epic Games pour trouver tes jeux. Steam détecté : ${s.steam_detected ? `<span class="ok">${esc(s.steam_detected)}</span>` : `<span class="ko">non</span>`}</p>
+      <div class="field"><label>Dossier Steam (seulement si non détecté)</label><input class="input" id="stPath" value="${esc(s.steam_path)}" placeholder="C:\\Program Files (x86)\\Steam"></div>
+      <div class="row"><button class="btn" onclick="saveSettings().then(() => scanPC(this))">⟳ Scanner mon PC</button></div>
+    </div>
+    <div class="panel">
+      <h3>Connexion à ton compte Steam</h3>
+      <p>Importe <b>tous</b> les jeux que tu possèdes (même non installés) avec ton temps de jeu Steam.</p>
+      <ol class="steps">
+        <li>Récupère une clé API sur <a href="https://steamcommunity.com/dev/apikey" target="_blank">steamcommunity.com/dev/apikey</a> (nom de domaine : mets <code>localhost</code>).</li>
+        <li>Colle l'adresse de ton profil Steam (ex. <code>https://steamcommunity.com/id/tonpseudo</code>).</li>
+        <li>Dans Steam → Profil → Modifier → Confidentialité, mets <b>Détails du jeu</b> sur <b>Public</b>.</li>
+      </ol>
+      <div class="field"><label>Clé API Steam</label><input class="input" id="stKey" type="password" value="${esc(s.steam_api_key)}"></div>
+      <div class="field"><label>Profil Steam</label><input class="input" id="stId" value="${esc(s.steam_id)}" placeholder="https://steamcommunity.com/id/…"></div>
+      <div class="row"><button class="btn primary" id="impBtn" onclick="steamImport(this)">Importer ma bibliothèque Steam</button></div>
+    </div>
+    <div class="panel">
+      <h3>Catalogue toutes plateformes (RAWG)</h3>
+      <p>Sans clé, la recherche utilise le catalogue Steam (jeux PC). Avec une clé RAWG gratuite, tu trouves aussi les jeux PS5, Switch, Xbox… avec leurs images.
+      Crée un compte sur <a href="https://rawg.io/apidocs" target="_blank" class="lnk">rawg.io/apidocs</a> puis copie ta clé.</p>
+      <div class="field"><label>Clé RAWG</label><input class="input" id="rawg" type="password" value="${esc(s.rawg_key)}"></div>
+      <div class="row"><button class="btn" onclick="saveSettings().then(() => toast('Enregistré'))">Enregistrer</button>
+        <button class="btn ghost" onclick="api('POST','/api/covers/refresh').then(() => toast('Recherche des images manquantes lancée'))">Chercher les jaquettes et affiches manquantes</button></div>
+    </div>
+    <div class="panel">
+      <h3>Chrono automatique</h3>
+      <p>Toutes les 15 secondes, gameLauncher regarde si un programme lancé vient du dossier d'un de tes jeux installés. Si oui, une session démarre ; elle s'arrête quand tu quittes le jeu (les sessions de moins de 2 min sont ignorées).
+      Laisse la fenêtre noire de gameLauncher ouverte (tu peux la réduire).</p>
+      <p>Détection : ${s.psutil ? `<span class="ok">rapide (psutil)</span>` : `standard — optionnel : <code>pip install psutil</code> pour la rendre plus légère`}.</p>
+      <p style="margin:0">Base de données : <code>${esc(s.db)}</code></p>
+    </div>`;
+}
+async function saveSettings(){
+  await api("POST","/api/settings",{steam_path:$("#stPath").value, steam_api_key:$("#stKey").value, steam_id:$("#stId").value, rawg_key:$("#rawg").value});
+}
+async function steamImport(btn){
+  btn.disabled = true; btn.textContent = "Import en cours…";
+  try{ await saveSettings(); const r = await api("POST","/api/steam/import"); toast(`${r.total} jeux Steam : ${r.added} ajoutés, ${r.updated} mis à jour. Les images arrivent…`); }
+  catch(e){ fail(e); } finally{ btn.disabled = false; btn.textContent = "Importer ma bibliothèque Steam"; }
+}
+
+/* ======================================================= fenêtres + direct */
+function modal(html, size){ const b = $("#box"); b.className = "box" + (size ? " " + size : ""); b.innerHTML = `<button class="close" onclick="closeModal()">×</button>` + html; $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden"; $("#modal").scrollTop = 0; }
+function closeModal(){ $("#modal").classList.add("hidden"); document.body.style.overflow = ""; const f = STATE.afterClose; STATE.afterClose = null; if(f) f(); }
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").classList.contains("hidden")) closeModal(); });
+
+let lastPending = 0;
+async function pollLive(){
+  try{
+    const r = await api("GET","/api/live");
+    const el = $("#live");
+    if(r.live.length){
+      const g = GAMES.find(x => x.id === r.live[0].game_id);
+      el.classList.remove("hidden");
+      el.innerHTML = (g && g.cover ? `<img src="${esc(g.cover)}" alt="">` : "") + esc(r.live.map(l => `${l.name} · ${fmtMin(l.minutes)}`).join("  |  "));
+      el.onclick = () => openGame(r.live[0].game_id);
+    } else el.classList.add("hidden");
+    if(lastPending > 0 && r.covers_pending === 0 && $("#modal").classList.contains("hidden") && ["jeux","profil"].includes(STATE.page)) render();
+    lastPending = r.covers_pending;
+  }catch(e){}
+  setTimeout(pollLive, 10000);
+}
+
+STATE.page = (location.hash.slice(1) || "profil");
+loadGames().catch(() => {});
+render(); pollLive();
+api("GET","/api/games").then(g => { if(!g.length){ toast("Premier lancement : je scanne tes jeux installés…"); scanPC(null); } });
+</script>
+</body>
+</html>

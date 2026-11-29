@@ -1,0 +1,51 @@
+GAMELAUNCHER — ta ludothèque perso (façon Backloggd + profil façon Letterboxd)
+=========================================================================
+
+DÉMARRER
+  1. Dézippe le dossier où tu veux (ex. Documents\gameLauncher). Garde les fichiers ensemble.
+  2. Double-clique sur gameLauncher.exe.
+     Une fenêtre noire s'ouvre, puis gameLauncher s'ouvre dans ton navigateur
+     (adresse : http://127.0.0.1:8765).
+  3. Au premier lancement, tes jeux Steam et Epic installés sont scannés tout seuls.
+
+  Laisse la fenêtre noire ouverte (tu peux la réduire) : c'est elle qui
+  chronomètre tes sessions. La fermer quitte gameLauncher.
+  Si Windows affiche « Windows a protégé votre ordinateur » : « Informations
+  complémentaires » puis « Exécuter quand même » (le .exe n'est pas signé).
+
+CE QUE ÇA FAIT
+  - Profil : avatar, pseudo, bio, 4 jeux favoris, activité récente, critiques,
+    histogramme de tes notes, compteurs, listes.
+  - Jeux : toute ta ludothèque avec jaquettes, filtres par statut, plateforme
+    et tri. Chaque jeu a un statut (À jouer, En cours, Joué, Terminé, 100 %,
+    En pause, Abandonné, Envie), une note de ½ à 5 étoiles, un coup de cœur
+    et une critique.
+  - Journal : toutes tes sessions, mois par mois.
+  - Listes : crée des listes (classées ou non) comme sur Letterboxd.
+  - Stats : heures par mois, top jeux, répartition.
+
+CHRONO AUTOMATIQUE
+  Quand tu lances un jeu PC installé (Steam, Epic, ou un jeu dont tu as
+  indiqué le dossier dans sa fiche > Infos), une session démarre toute seule,
+  et elle s'arrête quand tu quittes le jeu. Pour la PS5 ou ailleurs, ajoute
+  tes sessions à la main dans la fiche du jeu > Sessions.
+
+CONNEXION STEAM (optionnelle, dans Réglages)
+  Importe tous les jeux que tu possèdes, même non installés, avec ton temps
+  de jeu. Il te faut une clé API gratuite (steamcommunity.com/dev/apikey),
+  l'adresse de ton profil, et « Détails du jeu » réglé sur Public dans la
+  confidentialité de ton profil Steam.
+
+CATALOGUE ET JAQUETTES
+  - Sans rien régler, la recherche utilise le catalogue Steam (jeux PC).
+  - Avec une clé RAWG gratuite (rawg.io/apidocs, à coller dans Réglages),
+    tu trouves aussi les jeux PS5, Switch, Xbox…
+  - Les jaquettes sont téléchargées une fois pour toutes dans le dossier covers\.
+
+TES DONNÉES
+  Tout est sur ton PC : gamelauncher.db (la base de données SQLite), covers\ et
+  avatar.*. Pour sauvegarder, copie ces fichiers. Rien n'est envoyé en ligne.
+
+SANS LE .EXE
+  Tu peux aussi lancer gameLauncher avec : python gamelauncher.py
+  (optionnel : pip install psutil, pour un chrono encore plus léger)

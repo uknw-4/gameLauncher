@@ -1,0 +1,9 @@
+# données perso (restent sur ton PC)
+gamelauncher.db
+gamelauncher.db-journal
+covers/
+avatar.*
+# fichiers générés
+*.exe
+dist/
+__pycache__/

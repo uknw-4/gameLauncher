@@ -1,0 +1,45 @@
+# Publie automatiquement gameLauncher à chaque mise à jour de la branche main :
+# compile gameLauncher.exe, prépare gameLauncher.zip et l'ajoute aux Releases.
+name: Publier gameLauncher
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Compiler gameLauncher.exe
+        run: |
+          cd launcher
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../gameLauncher.exe .
+
+      - name: Préparer le zip
+        run: |
+          mkdir -p dist/gameLauncher
+          cp gameLauncher.exe gamelauncher.py index.html LISEZMOI.txt gamelauncher.ico icon.png dist/gameLauncher/
+          cd dist && zip -r gameLauncher.zip gameLauncher
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(tr -d '[:space:]' < VERSION)"
+          git log -1 --pretty=%B | grep -v -e '^Co-Authored-By' -e '^Claude-Session' > notes.md
+          printf '\n---\nTélécharge **gameLauncher.zip**, dézippe-le et lance `gameLauncher.exe` (Python 3 requis).\n' >> notes.md
+          if gh release view "$V" > /dev/null 2>&1; then
+            gh release upload "$V" dist/gameLauncher.zip --clobber
+          else
+            gh release create "$V" dist/gameLauncher.zip --title "gameLauncher $V" --notes-file notes.md --latest
+          fi

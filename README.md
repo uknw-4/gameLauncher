@@ -36,3 +36,7 @@ Tes données restent sur ta machine : `gamelauncher.db` (base SQLite), `covers/`
 Recompiler le lanceur : `cd launcher && GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o ../gameLauncher.exe .`
 
 La fenêtre utilise le mode application de Microsoft Edge (présent sur Windows 10/11), ou de Chrome.
+
+## Publication
+
+À chaque mise à jour de `main`, GitHub Actions compile `gameLauncher.exe`, prépare `gameLauncher.zip` et le publie dans les Releases (version lue dans le fichier `VERSION`).

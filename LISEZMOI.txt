@@ -63,8 +63,12 @@ ACTUS
 
 CARTES (mini-jeu)
   Chaque jeu a son propre set de cartes : personnages, boss, armes, lieux,
-  ennemis et objets, tirés du wiki communautaire du jeu (Fandom ou wiki.gg),
-  plus une carte « Collector » holographique. Sans wiki, le set est fait
+  ennemis et objets, tirés du wiki communautaire du jeu, plus une carte
+  « Collector » holographique. Pour trouver le wiki, gameLauncher essaie
+  tout : variantes du nom et sigles (wow, gta, bg3…) sur Fandom et wiki.gg,
+  la recherche de tous les wikis Fandom, puis une recherche web qui trouve
+  aussi les wikis indépendants. Les jeux sans wiki sont recherchés à
+  nouveau tous les 3 jours. Sans wiki, le set est fait
   avec les captures d'écran Steam, les succès et la jaquette du jeu.
   Raretés : commune, rare, épique, légendaire (holographique).
   - Boosters de jeu (comme sur Steam) : plus tu joues à un jeu, plus il te

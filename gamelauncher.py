@@ -1720,42 +1720,168 @@ def wiki_api(base, params, timeout=20):
     return http_json(base.rstrip("/") + "/api.php?" + urllib.parse.urlencode(p), timeout)
 
 
-def wiki_candidates(g):
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+
+def http_text(url, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "fr,en;q=0.8"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "ignore")
+
+
+def name_variants(name):
+    """« Baldur's Gate 3 » → baldursgate3, baldurs-gate-3, baldursgate, bg3…"""
+    clean = re.sub(r"[™®©]", "", name).strip()
+    main = re.split(r"\s*[:–—]\s+|\s+-\s+", clean)[0]
+    roman = {" ii": " 2", " iii": " 3", " iv": " 4", " v": " 5"}
     out = []
-    custom = (g.get("wiki_url") or "").strip().rstrip("/")
-    if custom:
-        out.append(re.sub(r"/wiki(/.*)?$", "", custom))
+    for n in (clean, main, re.sub(r"^the\s+", "", main, flags=re.I)):
+        low = n.lower().replace("&", "and").replace("'", "").replace("’", "")
+        for k, v in roman.items():
+            if low.endswith(k):
+                low = low[: -len(k)] + v
+        no_num = re.sub(r"\s*\d+$", "", low)
+        words = re.findall(r"[a-z0-9]+", low)
+        for v in (low, no_num):
+            out += [re.sub(r"[^a-z0-9]", "", v), re.sub(r"[^a-z0-9]+", "-", v).strip("-")]
+        if len(words) > 2:  # sigles : wow, gta5, bg3…
+            out.append("".join(w[0] if not w.isdigit() else w for w in words))
+            out.append("".join(w[0] if not w.isdigit() else w for w in words if w not in ("of", "the", "and", "a")))
+    seen, res = set(), []
+    for s in out:
+        if s and len(s) >= 2 and s not in seen:
+            seen.add(s)
+            res.append(s)
+    return res
+
+
+def mw_base(url):
+    """Trouve l'adresse de l'API MediaWiki d'un site (…/api.php ou …/w/api.php)."""
+    m = re.match(r"(https?://[^/]+)(/[a-z]{2}(?:-[a-z]+)?)?(?=/|$)", url)
+    if not m:
+        return None
+    host, lang = m.group(1), m.group(2) or ""
+    for base in ([host + lang] if lang else []) + [host, host + "/w", host + "/wiki"]:
+        try:
+            d = wiki_api(base, {"action": "query", "meta": "siteinfo", "siprop": "general"}, 10)
+            site = (d.get("query") or {}).get("general") or {}
+            if site.get("sitename"):
+                return base, site
+        except Exception:
+            continue
+    return None
+
+
+def search_wiki_hosts(g):
+    """Recherche : moteur commun de Fandom, puis recherche web « nom du jeu wiki »."""
     name = re.sub(r"[™®©]", "", g["name"]).strip()
-    low = name.lower()
-    for k, v in WIKI_OVERRIDES.items():
-        if low.startswith(k):
-            out.append(v)
-    main = re.split(r"\s*[:–—]\s+|\s+-\s+", name)[0]
-    for n in (name, main):
-        for slug in (re.sub(r"[^a-z0-9]", "", n.lower().replace("&", "and")), re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")):
-            if len(slug) < 3:
-                continue
-            for host in (f"https://{slug}.wiki.gg", f"https://{slug}.fandom.com"):
-                if host not in out:
-                    out.append(host)
-    return out[:8]
+    hosts = []
+
+    def add(h):
+        h = h.rstrip("/")
+        if h not in hosts and not re.search(r"//(community|www|auth|services|static|ucp|about)\.", h):
+            hosts.append(h)
+
+    try:
+        html = http_text("https://community.fandom.com/wiki/Special:Search?" + urllib.parse.urlencode(
+            {"query": name, "scope": "cross-wiki", "navigationSearch": "true"}), 20)
+        counts = {}
+        for h in re.findall(r"https://([a-z0-9-]+)\.fandom\.com(/[a-z]{2}(?:-[a-z]+)?)?/wiki/", html):
+            k = f"https://{h[0]}.fandom.com{h[1] or ''}"
+            counts[k] = counts.get(k, 0) + 1
+        for k, _ in sorted(counts.items(), key=lambda x: -x[1])[:5]:
+            add(k)
+    except Exception as e:
+        print("Recherche Fandom :", e)
+    for q in (f"{name} wiki", f"{name} wiki characters"):
+        try:
+            html = urllib.parse.unquote(http_text("https://html.duckduckgo.com/html/?" + urllib.parse.urlencode({"q": q}), 20))
+        except Exception as e:
+            print("Recherche web :", e)
+            continue
+        for h in re.findall(r"https?://((?:[a-z0-9-]+\.)+(?:fandom\.com|wiki\.gg|wikia\.com))", html):
+            add("https://" + h.replace("wikia.com", "fandom.com"))
+        for h in re.findall(r"https?://((?:[a-z0-9-]+\.)*[a-z0-9-]*wiki[a-z0-9-]*\.(?:com|org|net|gg|fr|io))/", html):
+            if not re.search(r"wikipedia|wikimedia|wikidata|wikihow|wiktionary|wikiwand|duckduckgo", h):
+                add("https://" + h)
+        if len(hosts) >= 6:
+            break
+    return hosts[:10]
+
+
+GENERIC_WORDS = {"the", "and", "edition", "remastered", "definitive", "game", "world", "legend", "legends", "tales",
+                 "story", "saga", "simulator", "online", "ultimate", "collection", "deluxe", "complete", "chronicles",
+                 "forever", "remake", "new", "super", "battle", "war", "wars", "age", "life", "dark", "last", "final"}
+
+
+def site_matches(g, site, base):
+    words = [w for w in re.findall(r"[a-z0-9]+", g["name"].lower().replace("'", "")) if len(w) > 3 and w not in GENERIC_WORDS]
+    hay = ((site.get("sitename") or "") + " " + base + " " + (site.get("mainpage") or "")).lower().replace(" ", "").replace("-", "")
+    if any(w in hay for w in words) or any(len(v) > 4 and v.replace("-", "") in hay for v in name_variants(g["name"])[:4]):
+        return True
+    sub = re.sub(r"^https?://", "", base).split(".")[0].lower()  # gta.fandom.com ↔ « gta5 », bg3.wiki ↔ « bg3 »
+    variants = name_variants(g["name"])
+    return len(sub) >= 3 and (sub in variants or sub in {re.sub(r"\d+$", "", v) for v in variants if len(v) >= 4})
 
 
 def find_wiki(g):
-    """Trouve le wiki du jeu et vérifie qu'il parle bien de ce jeu."""
-    words = [w for w in re.findall(r"[a-z0-9]+", g["name"].lower()) if len(w) > 2 and w not in ("the", "and", "edition", "remastered")]
-    for base in wiki_candidates(g):
-        try:
-            d = wiki_api(base, {"action": "query", "meta": "siteinfo", "siprop": "general"}, 12)
-            site = (d.get("query") or {}).get("general") or {}
-            sitename = (site.get("sitename") or "").lower()
-        except Exception:
-            continue
-        if not sitename:
-            continue
-        if (g.get("wiki_url") or "").strip() or not words or any(w in sitename or w in base.lower() for w in words):
-            return base, site.get("sitename") or base
+    """Cherche le wiki du jeu par tous les moyens, et vérifie qu'il parle bien de ce jeu."""
+    custom = (g.get("wiki_url") or "").strip().rstrip("/")
+    if custom:
+        r = mw_base(custom if custom.startswith("http") else "https://" + custom)
+        if r:
+            return r[0], r[1].get("sitename") or r[0]
+    tried = set()
+    low = g["name"].lower()
+    guesses = [v for k, v in WIKI_OVERRIDES.items() if low.startswith(k)]
+    for slug in name_variants(g["name"])[:8]:
+        guesses += [f"https://{slug}.wiki.gg", f"https://{slug}.fandom.com"]
+    for stage in (guesses, None):
+        for base in (stage if stage is not None else search_wiki_hosts(g)):
+            if base in tried:
+                continue
+            tried.add(base)
+            r = mw_base(base)
+            if r and site_matches(g, r[1], r[0]):
+                return r[0], r[1].get("sitename") or r[0]
     return None, None
+
+
+# repère les catégories utiles, quel que soit leur nom exact (anglais ou français)
+KIND_PATTERNS = [
+    ("boss", re.compile(r"^(bosse?s?|boss fights?|boss enemies|mini-?bosses|bosses and .*|.*\bbosses)$", re.I)),
+    ("perso", re.compile(r"^((playable |main |non-playable |major |minor |recurring )?characters?|npcs?|personnages?( jouables)?|companions?|heroes|héros|protagonists|villagers|villageois|residents|citizens|cast|people|survivors|champions|agents|operators|.*\b(characters|npcs))$", re.I)),
+    ("arme", re.compile(r"^(weapons?|armes?|guns?|firearms|swords?|melee weapons|ranged weapons|.*\bweapons)$", re.I)),
+    ("lieu", re.compile(r"^(locations?|areas?|regions?|maps?|levels?|zones?|biomes?|worlds?|places?|lieux|cartes|chapters?|chapitres|stages?|dungeons?|donjons|cities|towns|villes|planets?|planètes|islands?|.*\b(locations|areas|maps|dungeons))$", re.I)),
+    ("ennemi", re.compile(r"^(enemies|ennemis|monsters?|monstres|creatures?|.*\benemies)$", re.I)),
+    ("objet", re.compile(r"^(items?|objets?|equipment|équipements?|charms?|vehicles?|véhicules|artifacts?|armou?rs?|consumables|tools?|outils|relics?|reliques|spells?|sorts|abilities|.*\bitems)$", re.I)),
+]
+KIND_TAKE = {k: n for k, _, n in WIKI_CATEGORIES}
+
+
+def wiki_find_categories(base):
+    """Liste les catégories du wiki et garde la meilleure pour chaque type de carte."""
+    found, cont = {}, {}
+    for _ in range(6):  # jusqu'à 3 000 catégories
+        params = {"action": "query", "list": "allcategories", "aclimit": 500, "acmin": 3, "acprop": "size", **cont}
+        try:
+            d = wiki_api(base, params, 20)
+        except Exception:
+            break
+        for c in (d.get("query") or {}).get("allcategories") or []:
+            title = c.get("category") or c.get("*") or ""
+            size = c.get("pages", c.get("size", 0)) or 0
+            for kind, pat in KIND_PATTERNS:
+                if pat.match(title.strip()):
+                    exact = title.lower() in [x.lower() for x in dict((k, v) for k, v, _ in WIKI_CATEGORIES)[kind]]
+                    score = (1 if exact else 0, size)
+                    if kind not in found or score > found[kind][1]:
+                        found[kind] = (title, score)
+                    break
+        cont = d.get("continue") or {}
+        if not cont:
+            break
+    return {k: v[0] for k, v in found.items()}
 
 
 def wiki_category_items(base, cat):
@@ -1765,8 +1891,40 @@ def wiki_category_items(base, cat):
     pages = (d.get("query") or {}).get("pages") or []
     if isinstance(pages, dict):
         pages = list(pages.values())
-    return [(p["title"], p["thumbnail"]["source"]) for p in pages
-            if p.get("thumbnail") and not WIKI_SKIP.search(p.get("title", ""))]
+    pages = [p for p in pages if not WIKI_SKIP.search(p.get("title", ""))]
+    items = [(p["title"], p["thumbnail"]["source"]) for p in pages if p.get("thumbnail")]
+    if len(items) < 3 and pages:  # wiki sans PageImages : on prend la première image de chaque page
+        items += wiki_first_images(base, [p["title"] for p in pages if not p.get("thumbnail")][:20])
+    return items
+
+
+def wiki_first_images(base, titles):
+    if not titles:
+        return []
+    try:
+        d = wiki_api(base, {"action": "query", "titles": "|".join(titles), "prop": "images", "imlimit": "max"})
+    except Exception:
+        return []
+    firsts = {}
+    for p in (d.get("query") or {}).get("pages") or []:
+        for im in p.get("images") or []:
+            t = im.get("title", "")
+            if re.search(r"\.(png|jpe?g|webp|gif)$", t, re.I) and not re.search(r"icon|logo|button|flag|arrow|sprite_?sheet|banner|placeholder", t, re.I):
+                firsts[p["title"]] = t
+                break
+    if not firsts:
+        return []
+    try:
+        d = wiki_api(base, {"action": "query", "titles": "|".join(firsts.values()), "prop": "imageinfo",
+                            "iiprop": "url", "iiurlwidth": 480})
+    except Exception:
+        return []
+    urls = {}
+    for p in (d.get("query") or {}).get("pages") or []:
+        ii = (p.get("imageinfo") or [{}])[0]
+        if ii.get("thumburl") or ii.get("url"):
+            urls[p["title"]] = ii.get("thumburl") or ii.get("url")
+    return [(page, urls[f]) for page, f in firsts.items() if f in urls]
 
 
 def steam_screenshots(appid):
@@ -1791,8 +1949,13 @@ def build_card_set(gid, force=False):
     except Exception as e:
         print("Wiki :", e)
     if base:
+        discovered = {}
+        try:
+            discovered = wiki_find_categories(base)
+        except Exception as e:
+            print("Catégories :", e)
         for kind, cats, n in WIKI_CATEGORIES:
-            for cat in cats:
+            for cat in ([discovered[kind]] if kind in discovered else []) + [c for c in cats if c != discovered.get(kind)]:
                 try:
                     items = wiki_category_items(base, cat)
                 except Exception:
@@ -1887,10 +2050,15 @@ cardset_worker = JobQueue(lambda gid: build_card_set(gid), pause=1.0)
 
 def queue_card_sets():
     with conn() as con:
+        if get_setting("cards_discovery", "") != "v2":
+            con.execute("UPDATE games SET cards_built_at=NULL WHERE cards_built_at IS NOT NULL AND COALESCE(wiki_found,'')=''")
+        con.execute("UPDATE games SET cards_built_at=NULL WHERE COALESCE(wiki_found,'')='' AND cards_built_at < ?",
+                    ((datetime.now() - timedelta(days=3)).isoformat(),))
         ids = [r["id"] for r in con.execute(
             """SELECT g.id FROM games g WHERE g.cards_built_at IS NULL AND g.status != 'wishlist'
                ORDER BY (SELECT COUNT(*) FROM cards c WHERE c.game_id=g.id) DESC, g.steam_minutes DESC""").fetchall()]
     cardset_worker.add(ids)
+    set_setting("cards_discovery", "v2")
     return {"queued": len(ids)}
 
 
